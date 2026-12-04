@@ -377,16 +377,18 @@
   <div class="workspace">
     <!-- Left Control Panel -->
     <div class="controls">
-      <div class="section-title">1. Pinterest Trending Designs & Photo</div>
-      <div class="theme-grid" id="themeGrid">
-        <button type="button" class="theme-chip active" onclick="applyTheme('winter3d', this)">❄️ 3D Snow Toy</button>
-        <button type="button" class="theme-chip" onclick="applyTheme('coquette', this)">🎀 Coquette Bow</button>
-        <button type="button" class="theme-chip" onclick="applyTheme('boho', this)">🧸 Boho Teddy</button>
-        <button type="button" class="theme-chip" onclick="applyTheme('groovy', this)">🌼 Retro Groovy</button>
-        <button type="button" class="theme-chip" onclick="applyTheme('fairy', this)">🦋 Fairy Garden</button>
-        <button type="button" class="theme-chip" onclick="applyTheme('space', this)">🚀 Space Galaxy</button>
+      <div class="section-title">1. Pinterest Trending Designs & Photo</div>     
+      <div class="form-group" style="margin-bottom:12px;">
+        <label style="font-size:0.8rem; color:#94a3b8; display:block; margin-bottom:5px;">Choose Invitation Background Design:</label>
+        <select id="themeSelect" onchange="handleThemeSelectChange(this.value)" style="width:100%; padding:11px 12px; border-radius:10px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.9rem; font-weight:700; cursor:pointer;">
+          <option value="winter3d">❄️ 3D Snow Toy</option>
+          <option value="coquette">🎀 Coquette Bow</option>
+          <option value="boho">🧸 Boho Teddy</option>
+          <option value="groovy">🌼 Retro Groovy</option>
+          <option value="fairy">🧚 Fairy Garden</option>
+          <option value="space">🚀 Space Galaxy</option>
+        </select>
       </div>
-
       <div class="row-2">
         <div class="form-group">
           <label>Upload Custom 3D Image</label>
