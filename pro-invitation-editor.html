@@ -132,7 +132,7 @@
     .frame-coquette { border: 3px dashed #f472b6; border-radius: 24px !important; }
     .frame-arch { border: 3px solid rgba(255,255,255,0.85); border-radius: 180px 180px 16px 16px !important; }
 
-    /* Diagonal Watermark Overlay (Hidden when 7-Day Pass is Active) */
+    /* Diagonal Watermark Overlay */
     #watermark-layer {
       position: absolute;
       inset: 0;
@@ -417,4 +417,509 @@
         </div>
         <div class="form-group">
           <label>Title Font Size</label>
-          <input type="range" id="titleSize" min="1.5" max
+          <input type="range" id="titleSize" min="1.5" max="3.0" step="0.05" value="2.15" oninput="updateStyles()">
+        </div>
+      </div>
+
+      <div class="row-3">
+        <div class="form-group">
+          <label>Title Color</label>
+          <input type="color" id="titleColor" value="#1e3a8a" oninput="updateStyles()">
+        </div>
+        <div class="form-group">
+          <label>Body Text Color</label>
+          <input type="color" id="bodyColor" value="#1e293b" oninput="updateStyles()">
+        </div>
+        <div class="form-group">
+          <label>Accent / Header Color</label>
+          <input type="color" id="accentColor" value="#0284c7" oninput="updateStyles()">
+        </div>
+      </div>      <div class="section-title">4. Text Box Style, Frame & Party Stickers</div>
+      <div class="row-3">
+        <div class="form-group">
+          <label>Text Box Shape</label>
+          <select id="boxShape" onchange="updateStyles()">
+            <option value="rounded">Soft Rounded</option>
+            <option value="arch">Pinterest Arch</option>
+            <option value="glass">Frosted Glass Blur</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Box Bg Color</label>
+          <input type="color" id="boxBgColor" value="#ffffff" oninput="updateStyles()">
+        </div>
+        <div class="form-group">
+          <label>Box Opacity</label>
+          <input type="range" id="boxOpacity" min="0" max="1" step="0.05" value="0.75" oninput="updateStyles()">
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Card Overlay Border</label>
+          <select id="cardOverlay" onchange="updateStyles()">
+            <option value="none">None</option>
+            <option value="frame-gold">Luxury Gold Frame</option>
+            <option value="frame-coquette">Pink Coquette Dashed</option>
+            <option value="frame-arch">White Arch Frame</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Text Box Border</label>
+          <select id="boxBorder" onchange="updateStyles()">
+            <option value="none">No Border</option>
+            <option value="2px solid #93c5fd">Soft Blue Solid</option>
+            <option value="2px dashed #f59e0b">Gold Dashed</option>
+            <option value="2px solid #f472b6">Coquette Pink</option>
+            <option value="3px double #d97706">Royal Double Gold</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Add Cute Decorative Stickers (Tap to Toggle)</label>
+        <div class="sticker-bar">
+          <button type="button" class="sticker-btn" onclick="toggleSticker('crown', this)">👑 Crown</button>
+          <button type="button" class="sticker-btn" onclick="toggleSticker('bow', this)">🎀 Pink Bow</button>
+          <button type="button" class="sticker-btn" onclick="toggleSticker('cake', this)">🎂 Birthday Cake</button>
+          <button type="button" class="sticker-btn" onclick="toggleSticker('stars', this)">✨ Sparkles</button>
+          <button type="button" class="sticker-btn" onclick="toggleSticker('balloons', this)">🎈 Balloons</button>
+        </div>
+      </div>
+
+      <div class="btn-actions">
+        <button class="btn-pro-dl" onclick="handleExport('single')">⬇️ Download 5"x7" Print PNG</button>
+        <button class="btn-story-dl" onclick="handleExport('story')">📱 Download Mobile Evite (9:16 Text/WhatsApp)</button>
+        <button class="btn-sheet-dl" onclick="handleExport('sheet')">🖨️ Download 2-on-1 Print Sheet (8.5"x11")</button>
+      </div>
+    </div>
+
+    <!-- Right Live Preview -->
+    <div class="preview-area">
+      <div id="invitation-card">
+        <img id="bg-img" crossorigin="anonymous" src="https://raw.githubusercontent.com/Tharlin29/Col2/refs/heads/main/birthday.jpg" alt="Background">
+        <div id="card-frame-overlay"></div>
+
+        <!-- Watermark Layer (Removed automatically when 7-Day Pass is active) -->
+        <div id="watermark-layer">
+          <div class="wm-line">GBTK STUDIO PREVIEW</div>
+          <div class="wm-line">GBTK STUDIO PREVIEW</div>
+          <div class="wm-line">GBTK STUDIO PREVIEW</div>
+        </div>
+
+        <!-- Decorative Stickers -->
+        <div class="card-sticker" id="st-tl">✨</div>
+        <div class="card-sticker" id="st-tr">✨</div>
+        <div class="card-sticker" id="st-bl">🎈</div>
+        <div class="card-sticker" id="st-br">🎂</div>
+        <div id="st-top-center">👑</div>
+
+        <!-- Child Photo -->
+        <div id="child-photo-wrap">
+          <img id="child-img" src="" alt="Child">
+        </div>
+
+        <!-- Text Content -->
+        <div class="inv-content" id="invBox">
+          <div class="inv-top" id="outTop">YOU ARE INVITED TO</div>
+          <div class="inv-name" id="outName">LEO'S 1ST BIRTHDAY</div>
+          <div class="inv-sub" id="outSub">Join us for fun, cake & snow toys!</div>
+          <div class="inv-divider"></div>
+          <div class="inv-details" id="outDetails">
+            <div id="outDate">Saturday, Dec 20, 2026</div>
+            <div id="outTime">2:00 PM - 5:00 PM</div>
+            <div id="outLoc" style="margin-top:4px;">123 Snowfall Lane, Winter Town</div>
+          </div>
+          <div class="inv-rsvp" id="outRsvp">RSVP to Mom: 555-0199</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Plan Selection Modal -->
+  <div id="upgradeModal" class="modal-backdrop">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeUpgradeModal()">×</button>
+      <h3>✨ Your Invitation Looks Amazing!</h3>
+      <p>Choose how you want to export your custom birthday invitation:</p>
+
+      <div class="plan-box">
+        <div style="font-weight:800; color:#fbbf24; font-size:0.95rem; margin-bottom:6px;">🎟️ 7-Day Party Pass — $2.99 (One-Time)</div>
+        <ul>
+          <li>✅ <strong>Zero Watermark</strong> Ultra-HD 300 DPI Exports</li>
+          <li>✅ Unlimited edits & downloads for <strong>7 Full Days</strong></li>
+          <li>✅ Includes 5"x7" Card, Mobile Evite & 2-on-1 Print Sheet</li>
+          <li>✅ Instant Magic Link activation (No password needed)</li>
+        </ul>
+      </div>
+
+      <a href="index.html#store-section" class="btn-buy-pass">
+        🛒 Get 7-Day Party Pass ($2.99) →
+      </a>
+
+      <button class="btn-free-wm" onclick="exportWithWatermark()">
+        Download Free Preview (With Watermark)
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_3D_IMG = "https://raw.githubusercontent.com/Tharlin29/Col2/refs/heads/main/birthday.jpg";
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+    let isPassActive = false;
+    let pendingExportType = 'single';
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+
+      if (params.get('admin') === '1') {
+        document.getElementById('admin-pass-panel').style.display = 'block';
+      }
+
+      const passParam = params.get('pass');
+      if (passParam) {
+        const expiry = validatePassToken(passParam);
+        if (expiry && expiry > Date.now()) {
+          localStorage.setItem('gbtk_party_pass_exp', expiry.toString());
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      }
+
+      const savedExp = parseInt(localStorage.getItem('gbtk_party_pass_exp') || '0', 10);
+      if (savedExp > Date.now()) {
+        activateSevenDayPass(savedExp);
+      }
+    });
+
+    function generateSevenDayLink() {
+      const expTimestamp = Date.now() + SEVEN_DAYS_MS;
+      const payload = `GBTK7D-${expTimestamp}`;
+      const encoded = btoa(payload).replace(/=/g, '');
+      const fullUrl = `${window.location.origin}${window.location.pathname}?pass=${encoded}`;
+      const box = document.getElementById('generated-link-box');
+      const input = document.getElementById('magicLinkOutput');
+      box.style.display = 'block';
+      input.value = fullUrl;
+      input.select();
+      navigator.clipboard?.writeText(fullUrl);
+    }
+
+    function validatePassToken(token) {
+      try {
+        const decoded = atob(token);
+        if (decoded.startsWith('GBTK7D-')) {
+          const ts = parseInt(decoded.split('-')[1], 10);
+          if (!isNaN(ts)) return ts;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function activateSevenDayPass(expTimestamp) {
+      isPassActive = true;
+      document.getElementById('watermark-layer').style.display = 'none';
+
+      const remainingMs = expTimestamp - Date.now();
+      const days = Math.floor(remainingMs / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((remainingMs / (1000 * 60 * 60)) % 24);
+
+      const badge = document.getElementById('passStatusBadge');
+      badge.className = 'status-pill status-pro';
+      badge.onclick = null;
+      badge.innerText = `⏳ 7-Day Party Pass Active (${days}d ${hours}h left)`;
+    }
+
+    function handleExport(type) {
+      pendingExportType = type;
+      if (isPassActive) {
+        runExport(type);
+      } else {
+        openUpgradeModal(type);
+      }
+    }
+
+    function openUpgradeModal(type) {
+      pendingExportType = type;
+      document.getElementById('upgradeModal').style.display = 'flex';
+    }
+
+    function closeUpgradeModal() {
+      document.getElementById('upgradeModal').style.display = 'none';
+    }
+
+    function exportWithWatermark() {
+      closeUpgradeModal();
+      runExport(pendingExportType);
+    }
+
+    function runExport(type) {
+      if (type === 'single') downloadSingle();
+      else if (type === 'story') downloadMobileEvite();
+      else if (type === 'sheet') downloadTwoUpSheet();
+    }
+
+    function updateText() {
+      document.getElementById('outTop').innerText = document.getElementById('inTop').value;
+      document.getElementById('outName').innerText = document.getElementById('inName').value;
+      document.getElementById('outSub').innerText = document.getElementById('inSub').value;
+      document.getElementById('outDate').innerText = document.getElementById('inDate').value;
+      document.getElementById('outTime').innerText = document.getElementById('inTime').value;
+      document.getElementById('outLoc').innerText = document.getElementById('inLoc').value;
+      document.getElementById('outRsvp').innerText = document.getElementById('inRsvp').value;
+    }
+
+    function hexToRgb(hex) {
+      const bigint = parseInt(hex.slice(1), 16);
+      return `${(bigint >> 16) & 255}, ${(bigint >> 8) & 255}, ${bigint & 255}`;
+    }
+
+    function applyTheme(theme, btn) {
+      document.querySelectorAll('.theme-chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      const card = document.getElementById('invitation-card');
+      const img = document.getElementById('bg-img');
+
+      if (theme === 'winter3d') {
+        img.src = DEFAULT_3D_IMG;
+        img.style.display = 'block';
+        document.getElementById('titleColor').value = '#1e3a8a';
+        document.getElementById('bodyColor').value = '#1e293b';
+        document.getElementById('accentColor').value = '#0284c7';
+        document.getElementById('boxBgColor').value = '#ffffff';
+        document.getElementById('boxOpacity').value = '0.75';
+        document.getElementById('cardOverlay').value = 'none';
+      } else if (theme === 'coquette') {
+        img.style.display = 'none';
+        card.style.background = 'radial-gradient(circle at top, #fff1f2 0%, #fce7f3 55%, #fbcfe8 100%)';
+        document.getElementById('titleFont').value = "'Playfair Display', serif";
+        document.getElementById('titleEffect').value = 'effect-rosegold';
+        document.getElementById('bodyColor').value = '#831843';
+        document.getElementById('accentColor').value = '#db2777';
+        document.getElementById('boxShape').value = 'arch';
+        document.getElementById('boxBgColor').value = '#ffffff';
+        document.getElementById('boxOpacity').value = '0.88';
+        document.getElementById('cardOverlay').value = 'frame-coquette';
+      } else if (theme === 'boho') {
+        img.style.display = 'none';
+        card.style.background = 'linear-gradient(180deg, #faf5f0 0%, #f3e5d8 50%, #e6ccb2 100%)';
+        document.getElementById('titleFont').value = "'Cinzel', serif";
+        document.getElementById('titleEffect').value = 'none';
+        document.getElementById('titleColor').value = '#7f5539';
+        document.getElementById('bodyColor').value = '#582f0e';
+        document.getElementById('accentColor').value = '#9c6644';
+        document.getElementById('boxShape').value = 'arch';
+        document.getElementById('boxBgColor').value = '#fffcf9';
+        document.getElementById('boxOpacity').value = '0.85';
+        document.getElementById('cardOverlay').value = 'frame-gold';
+      } else if (theme === 'groovy') {
+        img.style.display = 'none';
+        card.style.background = 'linear-gradient(135deg, #fef08a 0%, #fed7aa 45%, #fbcfe8 100%)';
+        document.getElementById('titleFont').value = "'Righteous', cursive";
+        document.getElementById('titleEffect').value = 'effect-retro';
+        document.getElementById('titleColor').value = '#ea580c';
+        document.getElementById('bodyColor').value = '#7c2d12';
+        document.getElementById('accentColor').value = '#db2777';
+        document.getElementById('boxShape').value = 'rounded';
+        document.getElementById('boxBgColor').value = '#fffbeb';
+        document.getElementById('boxOpacity').value = '0.88';
+        document.getElementById('cardOverlay').value = 'none';
+      } else if (theme === 'fairy') {
+        img.style.display = 'none';
+        card.style.background = 'linear-gradient(180deg, #ecfdf5 0%, #f3e8ff 55%, #dcfce7 100%)';
+        document.getElementById('titleFont').value = "'Great Vibes', cursive";
+        document.getElementById('titleEffect').value = 'effect-gold';
+        document.getElementById('bodyColor').value = '#064e3b';
+        document.getElementById('accentColor').value = '#059669';
+        document.getElementById('boxShape').value = 'arch';
+        document.getElementById('boxBgColor').value = '#ffffff';
+        document.getElementById('boxOpacity').value = '0.82';
+        document.getElementById('cardOverlay').value = 'frame-gold';
+      } else if (theme === 'space') {
+        img.style.display = 'none';
+        card.style.background = 'radial-gradient(circle at center, #312e81 0%, #1e1b4b 60%, #090d16 100%)';
+        document.getElementById('titleFont').value = "'Fredoka', sans-serif";
+        document.getElementById('titleEffect').value = 'effect-gold';
+        document.getElementById('bodyColor').value = '#f8fafc';
+        document.getElementById('accentColor').value = '#38bdf8';
+        document.getElementById('boxShape').value = 'glass';
+        document.getElementById('boxBgColor').value = '#1e293b';
+        document.getElementById('boxOpacity').value = '0.65';
+        document.getElementById('cardOverlay').value = 'frame-gold';
+      }
+      updateStyles();
+    }
+
+    function updateStyles() {
+      const nameEl = document.getElementById('outName');
+      const boxEl = document.getElementById('invBox');
+      const photoWrap = document.getElementById('child-photo-wrap');
+      const overlayEl = document.getElementById('card-frame-overlay');
+
+      nameEl.style.fontFamily = document.getElementById('titleFont').value;
+      nameEl.style.fontSize = document.getElementById('titleSize').value + 'rem';
+
+      const bFont = document.getElementById('bodyFont').value;
+      document.getElementById('outDetails').style.fontFamily = bFont;
+      document.getElementById('outSub').style.fontFamily = bFont;
+
+      const effect = document.getElementById('titleEffect').value;
+      nameEl.className = 'inv-name ' + (effect !== 'none' ? effect : '');
+      const gradientEffects = ['effect-gold', 'effect-rosegold', 'effect-silver', 'effect-rainbow'];
+      if (!gradientEffects.includes(effect)) {
+        nameEl.style.color = document.getElementById('titleColor').value;
+      }
+
+      const bColor = document.getElementById('bodyColor').value;
+      const aColor = document.getElementById('accentColor').value;
+      document.getElementById('outTop').style.color = aColor;
+      document.getElementById('outRsvp').style.color = aColor;
+      document.getElementById('outSub').style.color = bColor;
+      document.getElementById('outDetails').style.color = bColor;
+
+      const bShape = document.getElementById('boxShape').value;
+      boxEl.className = 'inv-content' + (bShape === 'arch' ? ' box-arch' : bShape === 'glass' ? ' box-glass' : '');
+      const rgb = hexToRgb(document.getElementById('boxBgColor').value);
+      const op = document.getElementById('boxOpacity').value;
+      boxEl.style.background = `rgba(${rgb}, ${op})`;
+      boxEl.style.border = document.getElementById('boxBorder').value;
+
+      const ov = document.getElementById('cardOverlay').value;
+      overlayEl.className = ov !== 'none' ? ov : '';
+
+      const pShape = document.getElementById('photoShape').value;
+      const pSize = document.getElementById('photoSize').value + 'px';
+      photoWrap.style.width = pSize;
+      photoWrap.style.height = pSize;
+      photoWrap.style.borderColor = document.getElementById('photoBorder').value;
+      photoWrap.className = '';
+
+      if (pShape === 'hide') {
+        photoWrap.style.display = 'none';
+      } else if (document.getElementById('child-img').src) {
+        photoWrap.style.display = 'block';
+        if (pShape === 'circle') photoWrap.style.borderRadius = '50%';
+        else if (pShape === 'square') photoWrap.style.borderRadius = '16px';
+        else if (pShape === 'arch') photoWrap.classList.add('shape-arch');
+        else if (pShape === 'heart') photoWrap.classList.add('shape-heart');
+      }
+    }
+
+    function toggleSticker(type, btn) {
+      btn.classList.toggle('active');
+      const active = btn.classList.contains('active');
+      if (type === 'crown') {
+        const el = document.getElementById('st-top-center');
+        el.innerText = '👑';
+        el.style.display = active ? 'block' : 'none';
+      } else if (type === 'bow') {
+        const el = document.getElementById('st-top-center');
+        el.innerText = '🎀';
+        el.style.display = active ? 'block' : 'none';
+      } else if (type === 'stars') {
+        document.getElementById('st-tl').innerText = '✨';
+        document.getElementById('st-tr').innerText = '✨';
+        document.getElementById('st-tl').style.display = active ? 'block' : 'none';
+        document.getElementById('st-tr').style.display = active ? 'block' : 'none';
+      } else if (type === 'balloons') {
+        document.getElementById('st-bl').innerText = '🎈';
+        document.getElementById('st-bl').style.display = active ? 'block' : 'none';
+      } else if (type === 'cake') {
+        document.getElementById('st-br').innerText = '🎂';
+        document.getElementById('st-br').style.display = active ? 'block' : 'none';
+      }
+    }
+
+    function uploadBg(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = document.getElementById('bg-img');
+        img.src = e.target.result;
+        img.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function uploadChildPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('child-img').src = e.target.result;
+        document.getElementById('child-photo-wrap').style.display = 'block';
+        updateStyles();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function downloadSingle() {
+      const card = document.getElementById('invitation-card');
+      html2canvas(card, { scale: 3, useCORS: true }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = isPassActive ? 'GBTK-PRO-Invitation-5x7.png' : 'GBTK-Preview-Invitation-5x7.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+    }
+
+    function downloadMobileEvite() {
+      const card = document.getElementById('invitation-card');
+      html2canvas(card, { scale: 3, useCORS: true }).then(cardCanvas => {
+        const story = document.createElement('canvas');
+        story.width = 1080;
+        story.height = 1920;
+        const ctx = story.getContext('2d');
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, story.width, story.height);
+
+                const targetW = 940;
+        const targetH = Math.round(targetW * (7 / 5));
+        const x = (story.width - targetW) / 2;
+        const y = (story.height - targetH) / 2;
+
+        ctx.shadowColor = 'rgba(0,0,0,0.18)';
+        ctx.shadowBlur = 35;
+        ctx.drawImage(cardCanvas, x, y, targetW, targetH);
+
+        const link = document.createElement('a');
+        link.download = isPassActive ? 'GBTK-PRO-Mobile-Evite.png' : 'GBTK-Preview-Mobile-Evite.png';
+        link.href = story.toDataURL('image/png');
+        link.click();
+      });
+    }
+
+    function downloadTwoUpSheet() {
+      const card = document.getElementById('invitation-card');
+      html2canvas(card, { scale: 3, useCORS: true }).then(cardCanvas => {
+        const sheet = document.createElement('canvas');
+        sheet.width = 3300;
+        sheet.height = 2550;
+        const ctx = sheet.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, sheet.width, sheet.height);
+
+        const cardW = 1500;
+        const cardH = 2100;
+        const yPos = (sheet.height - cardH) / 2;
+
+        ctx.drawImage(cardCanvas, 100, yPos, cardW, cardH);
+        ctx.drawImage(cardCanvas, 1700, yPos, cardW, cardH);
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.setLineDash([15, 15]);
+        ctx.beginPath();
+        ctx.moveTo(1650, 100);
+        ctx.lineTo(1650, 2450);
+        ctx.stroke();
+
+        const link = document.createElement('a');
+        link.download = isPassActive ? 'GBTK-PRO-2Up-PrintSheet-8.5x11.png' : 'GBTK-Preview-2Up-PrintSheet.png';
+        link.href = sheet.toDataURL('image/png');
+        link.click();
+      });
+    }
+  </script>
+</body>
+</html>
