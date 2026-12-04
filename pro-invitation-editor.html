@@ -536,32 +536,82 @@
     </div>
   </div>
 
-  <!-- Export Plan Selection Modal -->
+  <!-- Export Plan Selection Modal with Direct Payment -->
   <div id="upgradeModal" class="modal-backdrop">
-    <div class="modal-card">
+    <div class="modal-card" style="max-height: 92vh; overflow-y: auto;">
       <button class="modal-close" onclick="closeUpgradeModal()">×</button>
       <h3>✨ Your Invitation Looks Amazing!</h3>
-      <p>Choose how you want to export your custom birthday invitation:</p>
+      <p>Unlock <strong>Zero Watermark</strong> Ultra-HD downloads for 7 full days ($2.99 one-time):</p>
 
-      <div class="plan-box">
-        <div style="font-weight:800; color:#fbbf24; font-size:0.95rem; margin-bottom:6px;">🎟️ 7-Day Party Pass — $2.99 (One-Time)</div>
-        <ul>
-          <li>✅ <strong>Zero Watermark</strong> Ultra-HD 300 DPI Exports</li>
-          <li>✅ Unlimited edits & downloads for <strong>7 Full Days</strong></li>
-          <li>✅ Includes 5"x7" Card, Mobile Evite & 2-on-1 Print Sheet</li>
-          <li>✅ Instant Magic Link activation (No password needed)</li>
-        </ul>
+      <!-- Step 1: Plan Info -->
+      <div id="step-plan-info">
+        <div class="plan-box">
+          <div style="font-weight:800; color:#fbbf24; font-size:0.95rem; margin-bottom:6px;">🎟️ 7-Day Party Pass — $2.99 (One-Time)</div>
+          <ul>
+            <li>✅ <strong>Zero Watermark</strong> 300 DPI Print & Mobile Evite</li>
+            <li>✅ Unlimited edits & downloads for <strong>7 Full Days</strong></li>
+            <li>✅ Keep your current design — no work lost!</li>
+          </ul>
+        </div>
+
+        <button type="button" class="btn-buy-pass" style="border:none; cursor:pointer;" onclick="document.getElementById('step-plan-info').style.display='none'; document.getElementById('step-payment-box').style.display='block';">
+          💳 Proceed to Payment ($2.99) →
+        </button>
+
+        <button type="button" class="btn-free-wm" onclick="exportWithWatermark()">
+          Download Free Preview (With Watermark)
+        </button>
       </div>
 
-      <a href="index.html#store-section" class="btn-buy-pass">
-        🛒 Get 7-Day Party Pass ($2.99) →
-      </a>
+      <!-- Step 2: Direct Payment Selection (Opens inside Modal) -->
+      <div id="step-payment-box" style="display:none; text-align:left;">
+        <label style="font-size:0.82rem; font-weight:700; color:#fde68a; display:block; margin-bottom:6px;">Select Payment Method ($2.99 / 10,000 MMK):</label>
+        <select id="modalPayMethod" onchange="switchModalPay(this.value)" style="width:100%; padding:10px; border-radius:10px; background:#0f172a; color:#fff; border:1.5px solid #f59e0b; font-weight:700; margin-bottom:12px;">
+          <option value="crypto_direct">🪙 Direct USDT (BEP20) / BNB</option>
+          <option value="mm_qr">🇲🇲 KBZ Pay / Wave Money (Myanmar)</option>
+          <option value="gateway">💳 Card / Global Crypto (Rocketr / NOWPayments)</option>
+        </select>
 
-      <button class="btn-free-wm" onclick="exportWithWatermark()">
-        Download Free Preview (With Watermark)
-      </button>
+        <!-- Option A: Direct USDT / BNB -->
+        <div id="pay-crypto_direct" style="background:#0f172a; padding:12px; border-radius:12px; border:1px solid #334155; font-size:0.82rem; margin-bottom:12px;">
+          <div style="color:#34d399; font-weight:700; margin-bottom:4px;">Send $2.99 USDT (BEP20) or BNB:</div>
+          <input type="text" readonly value="0x0ed6952e661723008713B2729A8AaADFfcF64dc1" onclick="this.select(); navigator.clipboard?.writeText(this.value);" style="width:100%; padding:8px; border-radius:8px; background:#1e293b; color:#fde047; border:1px solid #475569; font-size:0.78rem; margin-bottom:6px;">
+          <div style="color:#94a3b8; font-size:0.75rem;">Tap address above to copy. Send payment screenshot to Telegram below for your instant 7-Day Magic Link!</div>
+        </div>
+
+        <!-- Option B: KBZ Pay / Wave Money -->
+        <div id="pay-mm_qr" style="display:none; background:#0f172a; padding:12px; border-radius:12px; border:1px solid #334155; font-size:0.82rem; margin-bottom:12px;">
+          <div style="color:#38bdf8; font-weight:700; margin-bottom:4px;">KBZ Pay / Wave Money — 15,000 MMK:</div>
+          <div style="color:#e2e8f0; margin-bottom:4px;">Account / Phone: <strong>YOUR_PHONE_NUMBER</strong></div>
+          <div style="color:#94a3b8; font-size:0.75rem;">ငွေလွှဲပြီးပါက Screenshot ကို Telegram သို့ ပို့ပေးပါ။ ၇ ရက်သုံး Magic Link ချက်ချင်း ပြန်ပို့ပေးပါမယ်။</div>
+        </div>
+
+        <!-- Option C: Rocketr / NOWPayments -->
+        <div id="pay-gateway" style="display:none; background:#0f172a; padding:12px; border-radius:12px; border:1px solid #334155; font-size:0.82rem; margin-bottom:12px;">
+          <a href="YOUR_ROCKETR_OR_NOWPAYMENTS_LINK" target="_blank" style="display:block; text-align:center; background:#4f46e5; color:#fff; padding:10px; border-radius:10px; text-decoration:none; font-weight:700;">
+            🌐 Pay $2.99 Online Now →
+          </a>
+        </div>
+
+        <!-- Instant Telegram Delivery Button -->
+        <a href="https://t.me/tharlin29" target="_blank" style="display:block; text-align:center; background:#0284c7; color:#fff; padding:11px; border-radius:12px; text-decoration:none; font-weight:700; font-size:0.9rem; margin-bottom:8px;">
+          ✈️ Send Receipt on Telegram (Get Instant Pass Link)
+        </a>
+
+        <button type="button" onclick="document.getElementById('step-payment-box').style.display='none'; document.getElementById('step-plan-info').style.display='block';" style="width:100%; background:none; border:none; color:#94a3b8; font-size:0.8rem; cursor:pointer;">
+          ← Back
+        </button>
+      </div>
     </div>
   </div>
+
+  <script>
+    function switchModalPay(val) {
+      document.getElementById('pay-crypto_direct').style.display = (val === 'crypto_direct') ? 'block' : 'none';
+      document.getElementById('pay-mm_qr').style.display = (val === 'mm_qr') ? 'block' : 'none';
+      document.getElementById('pay-gateway').style.display = (val === 'gateway') ? 'block' : 'none';
+    }
+  </script>
 
   <script>
     const DEFAULT_3D_IMG = "https://raw.githubusercontent.com/Tharlin29/Col2/refs/heads/main/birthday.jpg";
