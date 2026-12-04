@@ -280,21 +280,71 @@
 </head>
 <body>
 
-  <!-- Admin 7-Day Pass Link Generator (Open via ?admin=1) -->
+  <!-- Admin Control Center (Open via ?admin=1) -->
   <div id="admin-pass-panel">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; border-bottom:1px solid #334155; padding-bottom:10px;">
       <div>
-        <strong style="color:#34d399; font-size:1rem;">🛠️ GBTK Admin — 7-Day Party Pass Generator</strong>
-        <p style="font-size:0.82rem; color:#cbd5e1;">Generate a unique 7-Day (168-Hour) Magic Link to send to buyers after payment:</p>
+        <strong style="color:#34d399; font-size:1.05rem;">🛠️ GBTK Admin Control Center</strong>
+        <p style="font-size:0.8rem; color:#cbd5e1;">Edit live pricing, promo text & payment details without touching HTML.</p>
       </div>
-      <button onclick="generateSevenDayLink()" style="background:#10b981; color:#fff; border:none; padding:10px 16px; border-radius:10px; font-weight:700; cursor:pointer;">
-        ⚡ Generate New 7-Day Pass Link
+      <button onclick="generateSevenDayLink()" style="background:#10b981; color:#fff; border:none; padding:9px 14px; border-radius:10px; font-weight:700; cursor:pointer;">
+        ⚡ Generate 7-Day Pass Link
       </button>
     </div>
-    <div id="generated-link-box" style="margin-top:10px; display:none;">
-      <input type="text" id="magicLinkOutput" readonly style="width:100%; padding:9px; border-radius:8px; background:#0f172a; color:#fde047; border:1px solid #475569; font-size:0.85rem;">
+
+    <div id="generated-link-box" style="margin-bottom:14px; display:none;">
+      <input type="text" id="magicLinkOutput" readonly style="width:100%; padding:9px; border-radius:8px; background:#0f172a; color:#fde047; border:1px solid #475569; font-size:0.82rem;">
     </div>
+
+    <!-- Live Pricing & Promo Editor -->
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:12px;">
+      <div>
+        <label style="font-size:0.75rem; color:#94a3b8;">Pass Title & Price (USD)</label>
+        <input type="text" id="admPriceTitle" value="🎟️ 7-Day Party Pass — $2.99 (One-Time)" style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.82rem;">
+      </div>
+      <div>
+        <label style="font-size:0.75rem; color:#94a3b8;">Button Text</label>
+        <input type="text" id="admBtnText" value="💳 Proceed to Payment ($2.99) →" style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.82rem;">
+      </div>
+      <div>
+        <label style="font-size:0.75rem; color:#94a3b8;">Top Bar Badge Text</label>
+        <input type="text" id="admTopBadge" value="🎨 Free Preview Mode — Remove Watermark ($2.99 / 7-Day Pass)" style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.82rem;">
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label style="font-size:0.75rem; color:#94a3b8;">Promo Bullet Points (တစ်ကြောင်းချင်းစီ ရေးပါ)</label>
+      <textarea id="admBullets" rows="3" style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.82rem;">✅ Zero Watermark 300 DPI Print & Mobile Evite
+✅ Unlimited edits & downloads for 7 Full Days
+✅ Keep your current design — no work lost!</textarea>
+    </div>
+
+    <!-- Payment Details Editor -->
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:12px;">
+      <div>
+        <label style="font-size:0.75rem; color:#94a3b8;">USDT (BEP20) / BNB Address</label>
+        <input type="text" id="admUsdt" placeholder="0x..." style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fde047; border:1px solid #475569; font-size:0.82rem;">
+      </div>
+      <div>
+        <label style="font-size:0.75rem; color:#94a3b8;">KBZ Pay / Wave Info & MMK Price</label>
+        <input type="text" id="admMmPay" placeholder="10,000 MMK - 09xxxxxxxxx" style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.82rem;">
+      </div>
+      <div>
+        <label style="font-size:0.75rem; color:#94a3b8;">Rocketr / NOWPayments URL</label>
+        <input type="text" id="admGatewayUrl" placeholder="https://..." style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.82rem;">
+      </div>
+      <div>
+        <label style="font-size:0.75rem; color:#94a3b8;">Telegram Link</label>
+        <input type="text" id="admTgUrl" placeholder="https://t.me/..." style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.82rem;">
+      </div>
+    </div>
+
+    <button onclick="saveAdminPromoSettings()" style="width:100%; background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; border:none; padding:11px; border-radius:10px; font-weight:800; cursor:pointer;">
+      💾 Save & Publish Live Changes
+    </button>
+    <div id="admSaveMsg" style="color:#34d399; font-size:0.82rem; margin-top:6px; text-align:center; display:none;">✅ Saved! All visitors now see your updated price & promo text.</div>
   </div>
+
 
   <!-- Top Bar -->
   <div class="top-bar">
@@ -984,7 +1034,74 @@
         link.href = sheet.toDataURL('image/png');
         link.click();
       });
+    }    // Load Live Pricing & Promo Settings from Firestore for All Visitors
+    async function loadLivePromoSettings() {
+      try {
+        const doc = await db.collection('settings').doc('invitation_pro').get();
+        if (!doc.exists) return;
+        const d = doc.data();
+
+        if (!isPassActive && d.topBadge) {
+          document.getElementById('passStatusBadge').innerText = d.topBadge;
+        }
+        if (d.priceTitle) {
+          document.querySelector('#step-plan-info .plan-box div').innerText = d.priceTitle;
+        }
+        if (d.btnText) {
+          document.querySelector('#step-plan-info .btn-buy-pass').innerText = d.btnText;
+        }
+        if (d.bullets) {
+          const lines = d.bullets.split('\n').filter(l => l.trim() !== '');
+          document.querySelector('#step-plan-info .plan-box ul').innerHTML =
+            lines.map(line => `<li>${line}</li>`).join('');
+        }
+        if (d.usdt) document.querySelector('#pay-crypto_direct input').value = d.usdt;
+        if (d.mmPay) document.querySelector('#pay-mm_qr strong').innerText = d.mmPay;
+        if (d.gatewayUrl) document.querySelector('#pay-gateway a').href = d.gatewayUrl;
+        if (d.tgUrl) document.querySelector('#step-payment-box a[href*="t.me"]').href = d.tgUrl;
+
+        // Pre-fill Admin Inputs
+        if (document.getElementById('admPriceTitle')) {
+          document.getElementById('admPriceTitle').value = d.priceTitle || '';
+          document.getElementById('admBtnText').value = d.btnText || '';
+          document.getElementById('admTopBadge').value = d.topBadge || '';
+          document.getElementById('admBullets').value = d.bullets || '';
+          document.getElementById('admUsdt').value = d.usdt || '';
+          document.getElementById('admMmPay').value = d.mmPay || '';
+          document.getElementById('admGatewayUrl').value = d.gatewayUrl || '';
+          document.getElementById('admTgUrl').value = d.tgUrl || '';
+        }
+      } catch (err) {
+        console.log('Promo settings load error:', err);
+      }
     }
+
+    // Save Admin Changes to Firestore
+    async function saveAdminPromoSettings() {
+      const payload = {
+        priceTitle: document.getElementById('admPriceTitle').value.trim(),
+        btnText: document.getElementById('admBtnText').value.trim(),
+        topBadge: document.getElementById('admTopBadge').value.trim(),
+        bullets: document.getElementById('admBullets').value.trim(),
+        usdt: document.getElementById('admUsdt').value.trim(),
+        mmPay: document.getElementById('admMmPay').value.trim(),
+        gatewayUrl: document.getElementById('admGatewayUrl').value.trim(),
+        tgUrl: document.getElementById('admTgUrl').value.trim(),
+        updatedAt: Date.now()
+      };
+      try {
+        await db.collection('settings').doc('invitation_pro').set(payload, { merge: true });
+        await loadLivePromoSettings();
+        const msg = document.getElementById('admSaveMsg');
+        msg.style.display = 'block';
+        setTimeout(() => { msg.style.display = 'none'; }, 3500);
+      } catch (err) {
+        alert('Error saving settings: ' + err.message);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', loadLivePromoSettings);
+    
   </script>
 </body>
 </html>
