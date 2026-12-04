@@ -338,10 +338,30 @@
         <input type="text" id="admTgUrl" placeholder="https://t.me/..." style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.82rem;">
       </div>
     </div>
+              <!-- Manage Invitation Designs (Add / Edit / Delete) -->
+    <div style="background:#0f172a; border:1px solid #334155; border-radius:12px; padding:12px; margin-bottom:12px;">
+      <div style="font-weight:800; color:#fbbf24; font-size:0.88rem; margin-bottom:8px;">
+        🖼️ Manage Invitation Designs (Add / Edit Image URLs)
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:8px; margin-bottom:8px;">
+        <input type="text" id="newDesignName" placeholder="Design Name (e.g. 🦄 Unicorn 3D)" style="padding:8px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.8rem;">
+        <input type="text" id="newDesignImg" placeholder="Image URL (https://raw.github...)" style="padding:8px; border-radius:8px; background:#1e293b; color:#fde047; border:1px solid #475569; font-size:0.8rem;">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <label style="font-size:0.72rem; color:#94a3b8;">Title Color:</label>
+          <input type="color" id="newDesignTitleColor" value="#1e3a8a" style="height:32px; width:45px;">
+          <button type="button" id="btnAddDesign" onclick="addOrUpdateDesign()" style="flex:1; background:#4f46e5; color:#fff; border:none; padding:8px 10px; border-radius:8px; font-weight:700; font-size:0.8rem; cursor:pointer;">
+            + Add Design
+          </button>
+        </div>
+      </div>
+      <input type="hidden" id="editDesignIndex" value="-1">
+      <div id="adminDesignList" style="display:flex; flex-direction:column; gap:6px; max-height:190px; overflow-y:auto;"></div>
+    </div>
 
     <button onclick="saveAdminPromoSettings()" style="width:100%; background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; border:none; padding:11px; border-radius:10px; font-weight:800; cursor:pointer;">
       💾 Save & Publish Live Changes
     </button>
+
     <div id="admSaveMsg" style="color:#34d399; font-size:0.82rem; margin-top:6px; text-align:center; display:none;">✅ Saved! All visitors now see your updated price & promo text.</div>
   </div>
 
@@ -358,7 +378,7 @@
     <!-- Left Control Panel -->
     <div class="controls">
       <div class="section-title">1. Pinterest Trending Designs & Photo</div>
-      <div class="theme-grid">
+      <div class="theme-grid" id="themeGrid">
         <button type="button" class="theme-chip active" onclick="applyTheme('winter3d', this)">❄️ 3D Snow Toy</button>
         <button type="button" class="theme-chip" onclick="applyTheme('coquette', this)">🎀 Coquette Bow</button>
         <button type="button" class="theme-chip" onclick="applyTheme('boho', this)">🧸 Boho Teddy</button>
@@ -1034,33 +1054,114 @@
         link.href = sheet.toDataURL('image/png');
         link.click();
       });
-    }    // Load Live Pricing & Promo Settings from Firestore for All Visitors
+    }        let customDesigns = [];
+
+    function renderThemeGrid() {
+      const grid = document.getElementById('themeGrid');
+      if (!grid) return;
+      // Keep built-in 6 themes + append Admin custom designs
+      grid.querySelectorAll('.custom-admin-chip').forEach(el => el.remove());
+      customDesigns.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'theme-chip custom-admin-chip';
+        btn.innerText = item.name;
+        btn.onclick = function() {
+          document.querySelectorAll('.theme-chip').forEach(c => c.classList.remove('active'));
+          btn.classList.add('active');
+          const img = document.getElementById('bg-img');
+          img.src = item.img;
+          img.style.display = 'block';
+          document.getElementById('titleColor').value = item.titleColor || '#1e3a8a';
+          document.getElementById('titleEffect').value = 'none';
+          document.getElementById('boxBgColor').value = '#ffffff';
+          document.getElementById('boxOpacity').value = '0.78';
+          updateStyles();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderAdminDesignList() {
+      const list = document.getElementById('adminDesignList');
+      if (!list) return;
+      if (customDesigns.length === 0) {
+        list.innerHTML = '<div style="font-size:0.75rem; color:#64748b;">No custom image designs added yet. Add above & click Save!</div>';
+        return;
+      }
+      list.innerHTML = customDesigns.map((d, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:6px 10px; border-radius:8px; font-size:0.78rem; gap:8px;">
+          <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            <strong style="color:#fff;">${d.name}</strong>
+            <span style="color:#94a3b8; margin-left:6px;">${d.img}</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button type="button" onclick="editDesignItem(${i})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:0.72rem;">Edit</button>
+            <button type="button" onclick="deleteDesignItem(${i})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:0.72rem;">Del</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addOrUpdateDesign() {
+      const name = document.getElementById('newDesignName').value.trim();
+      const img = document.getElementById('newDesignImg').value.trim();
+      const titleColor = document.getElementById('newDesignTitleColor').value;
+      const editIdx = parseInt(document.getElementById('editDesignIndex').value, 10);
+
+      if (!name || !img) return alert('Design Name နှင့် Image URL နှစ်ခုလုံး ဖြည့်ပါ။');
+      const entry = { name, img, titleColor };
+
+      if (editIdx >= 0) {
+        customDesigns[editIdx] = entry;
+        document.getElementById('editDesignIndex').value = '-1';
+        document.getElementById('btnAddDesign').innerText = '+ Add Design';
+      } else {
+        customDesigns.push(entry);
+      }
+      document.getElementById('newDesignName').value = '';
+      document.getElementById('newDesignImg').value = '';
+      renderAdminDesignList();
+      renderThemeGrid();
+    }
+
+    function editDesignItem(i) {
+      const d = customDesigns[i];
+      document.getElementById('newDesignName').value = d.name;
+      document.getElementById('newDesignImg').value = d.img;
+      document.getElementById('newDesignTitleColor').value = d.titleColor || '#1e3a8a';
+      document.getElementById('editDesignIndex').value = i;
+      document.getElementById('btnAddDesign').innerText = '✓ Update';
+    }
+
+    function deleteDesignItem(i) {
+      customDesigns.splice(i, 1);
+      renderAdminDesignList();
+      renderThemeGrid();
+    }
+
     async function loadLivePromoSettings() {
       try {
         const doc = await db.collection('settings').doc('invitation_pro').get();
         if (!doc.exists) return;
         const d = doc.data();
 
-        if (!isPassActive && d.topBadge) {
-          document.getElementById('passStatusBadge').innerText = d.topBadge;
-        }
-        if (d.priceTitle) {
-          document.querySelector('#step-plan-info .plan-box div').innerText = d.priceTitle;
-        }
-        if (d.btnText) {
-          document.querySelector('#step-plan-info .btn-buy-pass').innerText = d.btnText;
-        }
+        if (!isPassActive && d.topBadge) document.getElementById('passStatusBadge').innerText = d.topBadge;
+        if (d.priceTitle) document.querySelector('#step-plan-info .plan-box div').innerText = d.priceTitle;
+        if (d.btnText) document.querySelector('#step-plan-info .btn-buy-pass').innerText = d.btnText;
         if (d.bullets) {
           const lines = d.bullets.split('\n').filter(l => l.trim() !== '');
-          document.querySelector('#step-plan-info .plan-box ul').innerHTML =
-            lines.map(line => `<li>${line}</li>`).join('');
+          document.querySelector('#step-plan-info .plan-box ul').innerHTML = lines.map(line => `<li>${line}</li>`).join('');
         }
         if (d.usdt) document.querySelector('#pay-crypto_direct input').value = d.usdt;
         if (d.mmPay) document.querySelector('#pay-mm_qr strong').innerText = d.mmPay;
         if (d.gatewayUrl) document.querySelector('#pay-gateway a').href = d.gatewayUrl;
         if (d.tgUrl) document.querySelector('#step-payment-box a[href*="t.me"]').href = d.tgUrl;
 
-        // Pre-fill Admin Inputs
+        customDesigns = Array.isArray(d.customDesigns) ? d.customDesigns : [];
+        renderThemeGrid();
+        renderAdminDesignList();
+
         if (document.getElementById('admPriceTitle')) {
           document.getElementById('admPriceTitle').value = d.priceTitle || '';
           document.getElementById('admBtnText').value = d.btnText || '';
@@ -1076,7 +1177,6 @@
       }
     }
 
-    // Save Admin Changes to Firestore
     async function saveAdminPromoSettings() {
       const payload = {
         priceTitle: document.getElementById('admPriceTitle').value.trim(),
@@ -1087,6 +1187,7 @@
         mmPay: document.getElementById('admMmPay').value.trim(),
         gatewayUrl: document.getElementById('admGatewayUrl').value.trim(),
         tgUrl: document.getElementById('admTgUrl').value.trim(),
+        customDesigns: customDesigns,
         updatedAt: Date.now()
       };
       try {
@@ -1101,6 +1202,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', loadLivePromoSettings);
+
     
   </script>
 </body>
