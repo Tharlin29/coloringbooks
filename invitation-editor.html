@@ -20,6 +20,24 @@
       color: #1f2937;
       padding: 20px;
     }
+    .top-nav {
+      max-width: 1050px;
+      margin: 0 auto 12px auto;
+    }
+    .back-link {
+      display: inline-block;
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: #e0e7ff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+    .back-link:hover {
+      background: #c7d2fe;
+    }
     .header {
       text-align: center;
       margin-bottom: 24px;
@@ -135,28 +153,34 @@
       width: 100%;
       max-width: 420px;
       aspect-ratio: 5 / 7;
-      background: linear-gradient(180deg, #e0f2fe 0%, #ffffff 50%, #bae6fd 100%);
-      background-size: cover;
-      background-position: center;
+      background-color: #e0f2fe;
       border-radius: 12px;
       box-shadow: 0 12px 30px rgba(0,0,0,0.15);
       position: relative;
       overflow: hidden;
-      padding: 36px 28px;
+      padding: 32px 24px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: center;
+      align-items: center;
       text-align: center;
       border: 8px solid #ffffff;
+    }
+    #bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
     }
     .inv-content {
       position: relative;
       z-index: 2;
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(4px);
-      padding: 22px 16px;
-      border-radius: 20px;
-      margin: auto 0;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.45);
+      padding: 18px 14px;
+      border-radius: 18px;
     }
     .inv-top {
       font-size: 0.85rem;
@@ -168,7 +192,7 @@
     }
     .inv-name {
       font-family: 'Fredoka', sans-serif;
-      font-size: 2.3rem;
+      font-size: 2.2rem;
       line-height: 1.1;
       color: #1e3a8a;
       margin-bottom: 6px;
@@ -178,23 +202,23 @@
       font-size: 0.95rem;
       font-weight: 700;
       color: #334155;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .inv-divider {
       height: 2px;
       width: 60%;
       background: #93c5fd;
-      margin: 0 auto 16px auto;
+      margin: 0 auto 14px auto;
       border-radius: 2px;
     }
     .inv-details {
       font-size: 0.95rem;
-      line-height: 1.65;
+      line-height: 1.6;
       color: #1e293b;
       font-weight: 700;
     }
     .inv-rsvp {
-      margin-top: 14px;
+      margin-top: 12px;
       font-size: 0.85rem;
       font-weight: 700;
       color: #0369a1;
@@ -220,6 +244,10 @@
 </head>
 <body>
 
+  <div class="top-nav">
+    <a href="index.html" class="back-link">← Back to GBTK STUDIO</a>
+  </div>
+
   <div class="header">
     <h1>GBTK STUDIO Invitation Editor</h1>
     <p>Edit the details below and download your ready-to-print 5" x 7" invitation!</p>
@@ -231,16 +259,17 @@
       <h2>Customize Your Invitation</h2>
 
       <div class="form-group">
-        <label>Background Theme (Or Upload 3D Image)</label>
+        <label>Background Theme (Or Upload Custom Image)</label>
         <select id="bgSelect" onchange="changeBgPreset()">
-          <option value="winter">Winter Wonderland Blue (Default)</option>
+          <option value="default3d">GBTK 3D Birthday Design (Default)</option>
+          <option value="winter">Winter Wonderland Blue</option>
           <option value="space">Magical Space Purple</option>
           <option value="pastel">Sweet Pastel Pink & Cream</option>
         </select>
       </div>
 
       <div class="form-group">
-        <label>Upload Custom 3D Background Image (Optional)</label>
+        <label>Upload Custom Background Image (Optional)</label>
         <input type="file" id="bgUpload" accept="image/*" onchange="uploadBg(event)">
       </div>
 
@@ -256,7 +285,7 @@
 
       <div class="form-group">
         <label>Subtitle</label>
-        <input type="text" id="inSub" value="Join us for fun, cake & snow toys!" oninput="updateCard()">
+        <input type="text" id="inSub" value="Join us for fun, cake & games!" oninput="updateCard()">
       </div>
 
       <div class="row-2">
@@ -272,7 +301,7 @@
 
       <div class="form-group">
         <label>Location / Address</label>
-        <input type="text" id="inLoc" value="123 Snowfall Lane, Winter Town" oninput="updateCard()">
+        <input type="text" id="inLoc" value="123 Party Lane, Happy Town" oninput="updateCard()">
       </div>
 
       <div class="form-group">
@@ -289,8 +318,8 @@
           </div>
         </div>
         <div class="form-group">
-          <label>Card Box Opacity</label>
-          <input type="range" id="inOpacity" min="0" max="1" step="0.05" value="0.78" oninput="updateCard()">
+          <label>Text Box Opacity</label>
+          <input type="range" id="inOpacity" min="0" max="1" step="0.05" value="0.45" oninput="updateCard()">
         </div>
       </div>
 
@@ -303,15 +332,16 @@
     <!-- Right: Live Preview -->
     <div class="preview-wrapper">
       <div id="invitation-card">
+        <img id="bg-img" crossorigin="anonymous" src="https://raw.githubusercontent.com/Tharlin29/Col2/refs/heads/main/birthday.jpg" alt="Birthday Background">
         <div class="inv-content" id="invBox">
           <div class="inv-top" id="outTop">YOU ARE INVITED TO</div>
           <div class="inv-name" id="outName">LEO'S 1ST BIRTHDAY</div>
-          <div class="inv-sub" id="outSub">Join us for fun, cake & snow toys!</div>
+          <div class="inv-sub" id="outSub">Join us for fun, cake & games!</div>
           <div class="inv-divider"></div>
           <div class="inv-details">
             <div id="outDate">Saturday, Dec 20, 2026</div>
             <div id="outTime">2:00 PM - 5:00 PM</div>
-            <div id="outLoc" style="margin-top:6px;">123 Snowfall Lane, Winter Town</div>
+            <div id="outLoc" style="margin-top:6px;">123 Party Lane, Happy Town</div>
           </div>
           <div class="inv-rsvp" id="outRsvp">RSVP to Mom: 555-0199</div>
         </div>
@@ -320,6 +350,8 @@
   </div>
 
   <script>
+    const DEFAULT_IMG = "https://raw.githubusercontent.com/Tharlin29/Col2/refs/heads/main/birthday.jpg";
+
     function updateCard() {
       document.getElementById('outTop').innerText = document.getElementById('inTop').value;
       document.getElementById('outName').innerText = document.getElementById('inName').value;
@@ -339,13 +371,20 @@
     function changeBgPreset() {
       const val = document.getElementById('bgSelect').value;
       const card = document.getElementById('invitation-card');
-      card.style.backgroundImage = '';
-      if (val === 'winter') {
-        card.style.background = 'linear-gradient(180deg, #e0f2fe 0%, #ffffff 50%, #bae6fd 100%)';
-      } else if (val === 'space') {
-        card.style.background = 'linear-gradient(180deg, #312e81 0%, #6d28d9 50%, #1e1b4b 100%)';
-      } else if (val === 'pastel') {
-        card.style.background = 'linear-gradient(180deg, #fce7f3 0%, #fffbeb 50%, #fbcfe8 100%)';
+      const img = document.getElementById('bg-img');
+
+      if (val === 'default3d') {
+        img.src = DEFAULT_IMG;
+        img.style.display = 'block';
+      } else {
+        img.style.display = 'none';
+        if (val === 'winter') {
+          card.style.background = 'linear-gradient(180deg, #e0f2fe 0%, #ffffff 50%, #bae6fd 100%)';
+        } else if (val === 'space') {
+          card.style.background = 'linear-gradient(180deg, #312e81 0%, #6d28d9 50%, #1e1b4b 100%)';
+        } else if (val === 'pastel') {
+          card.style.background = 'linear-gradient(180deg, #fce7f3 0%, #fffbeb 50%, #fbcfe8 100%)';
+        }
       }
     }
 
@@ -354,17 +393,16 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function(e) {
-        const card = document.getElementById('invitation-card');
-        card.style.backgroundImage = `url('${e.target.result}')`;
-        card.style.backgroundSize = 'cover';
-        card.style.backgroundPosition = 'center';
+        const img = document.getElementById('bg-img');
+        img.src = e.target.result;
+        img.style.display = 'block';
       };
       reader.readAsDataURL(file);
     }
 
     function downloadPNG() {
       const card = document.getElementById('invitation-card');
-      html2canvas(card, { scale: 3, useCORS: true }).then(canvas => {
+      html2canvas(card, { scale: 3, useCORS: true, allowTaint: false }).then(canvas => {
         const link = document.createElement('a');
         link.download = 'GBTK-Birthday-Invitation-5x7.png';
         link.href = canvas.toDataURL('image/png');
@@ -373,5 +411,4 @@
     }
   </script>
 </body>
-  </html>
-  
+</html>
