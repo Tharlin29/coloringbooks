@@ -1199,7 +1199,164 @@
         editingBuiltInKey = null;
         document.getElementById('btnAddDesign').innerText = '+ Add Design';
       } else if (editIdx >= 0) {
+    const builtInList = [
+      { key: 'winter3d', defaultName: '❄️ 3D Snow Toy' },
+      { key: 'coquette', defaultName: '🎀 Coquette Bow' },
+      { key: 'boho',     defaultName: '🧸 Boho Teddy' },
+      { key: 'groovy',   defaultName: '🌼 Retro Groovy' },
+      { key: 'fairy',    defaultName: '🧚 Fairy Garden' },
+      { key: 'space',    defaultName: '🚀 Space Galaxy' }
+    ];
+    let builtInOverrides = {};
+    let customDesigns = [];
+    let editingBuiltInKey = null;
+
+    // Wrap original applyTheme so Admin URL changes apply automatically
+    const _origApplyTheme = window.applyTheme;
+    window.applyTheme = function(key, btn) {
+      if (typeof _origApplyTheme === 'function') {
+        _origApplyTheme(key, btn || document.createElement('button'));
+      }
+      if (builtInOverrides[key]) {
+        const ov = builtInOverrides[key];
+        if (ov.img) {
+          const img = document.getElementById('bg-img');
+          img.src = ov.img;
+          img.style.display = 'block';
+        }
+        if (ov.titleColor) {
+          document.getElementById('titleColor').value = ov.titleColor;
+          if (typeof updateStyles === 'function') updateStyles();
+        }
+      }
+    };
+
+    // Handle Dropdown Select Change
+    function handleThemeSelectChange(val) {
+      if (val.startsWith('custom_')) {
+        const idx = parseInt(val.replace('custom_', ''), 10);
+        const item = customDesigns[idx];
+        if (!item) return;
+        const img = document.getElementById('bg-img');
+        img.src = item.img;
+        img.style.display = 'block';
+        document.getElementById('titleColor').value = item.titleColor || '#1e3a8a';
+        document.getElementById('titleEffect').value = 'none';
+        document.getElementById('boxBgColor').value = '#ffffff';
+        document.getElementById('boxOpacity').value = '0.78';
+        if (typeof updateStyles === 'function') updateStyles();
+      } else {
+        window.applyTheme(val, document.createElement('button'));
+      }
+    }
+
+    function renderThemeGrid() {
+      const select = document.getElementById('themeSelect');
+      if (!select) return;
+      const currentVal = select.value || 'winter3d';
+
+      builtInList.forEach(item => {
+        const opt = select.querySelector(`option[value="${item.key}"]`);
+        if (opt) {
+          opt.innerText = (builtInOverrides[item.key] && builtInOverrides[item.key].name)
+            ? builtInOverrides[item.key].name
+            : item.defaultName;
+        }
+      });
+
+      select.querySelectorAll('.custom-admin-opt').forEach(el => el.remove());
+      customDesigns.forEach((item, idx) => {
+        const opt = document.createElement('option');
+        opt.value = `custom_${idx}`;
+        opt.className = 'custom-admin-opt';
+        opt.innerText = item.name;
+        select.appendChild(opt);
+      });
+
+      if (select.querySelector(`option[value="${currentVal}"]`)) {
+        select.value = currentVal;
+      }
+    }
+
+    function renderAdminDesignList() {
+      const list = document.getElementById('adminDesignList');
+      if (!list) return;
+
+      const builtInHtml = builtInList.map(item => {
+        const ov = builtInOverrides[item.key] || {};
+        const displayName = ov.name || item.defaultName;
+        const displayUrl = ov.img ? ov.img : '(Default Built-in Image)';
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:6px 10px; border-radius:8px; font-size:0.78rem; gap:8px; border-left:3px solid #10b981;">
+            <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              <strong style="color:#34d399;">${displayName}</strong>
+              <span style="color:#94a3b8; margin-left:6px;">${displayUrl}</span>
+            </div>
+            <button type="button" onclick="editBuiltInItem('${item.key}')" style="background:#0284c7; color:#fff; border:none; padding:4px 10px; border-radius:6px; cursor:pointer; font-size:0.72rem; flex-shrink:0;">Edit</button>
+          </div>
+        `;
+      }).join('');
+
+      const customHtml = customDesigns.map((d, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:6px 10px; border-radius:8px; font-size:0.78rem; gap:8px; border-left:3px solid #f59e0b;">
+          <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            <strong style="color:#fff;">${d.name}</strong>
+            <span style="color:#94a3b8; margin-left:6px;">${d.img}</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button type="button" onclick="editDesignItem(${i})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:0.72rem;">Edit</button>
+            <button type="button" onclick="deleteDesignItem(${i})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:0.72rem;">Del</button>
+          </div>
+        </div>
+      `).join('');
+
+      list.innerHTML = builtInHtml + customHtml;
+    }
+
+    function editBuiltInItem(key) {
+      const meta = builtInList.find(b => b.key === key);
+      const ov = builtInOverrides[key] || {};
+      const origTheme = (typeof themes !== 'undefined' && themes[key]) ? themes[key] : {};
+
+      editingBuiltInKey = key;
+      document.getElementById('editDesignIndex').value = '-1';
+      document.getElementById('newDesignName').value = ov.name || (meta ? meta.defaultName : '');
+      document.getElementById('newDesignImg').value = ov.img || origTheme.img || origTheme.bg || '';
+      document.getElementById('newDesignTitleColor').value = ov.titleColor || origTheme.titleColor || '#1e3a8a';
+      document.getElementById('btnAddDesign').innerText = '✓ Update Default';
+    }
+
+    function editDesignItem(i) {
+      const d = customDesigns[i];
+      editingBuiltInKey = null;
+      document.getElementById('newDesignName').value = d.name;
+      document.getElementById('newDesignImg').value = d.img;
+      document.getElementById('newDesignTitleColor').value = d.titleColor || '#1e3a8a';
+      document.getElementById('editDesignIndex').value = i;
+      document.getElementById('btnAddDesign').innerText = '✓ Update';
+    }
+
+    function addOrUpdateDesign() {
+      const name = document.getElementById('newDesignName').value.trim();
+      const img = document.getElementById('newDesignImg').value.trim();
+      const titleColor = document.getElementById('newDesignTitleColor').value;
+      const editIdx = parseInt(document.getElementById('editDesignIndex').value, 10);
+      const select = document.getElementById('themeSelect');
+
+      if (!name || !img) return alert('Design Name နှင့် Image URL နှစ်ခုလုံး ဖြည့်ပါ။');
+
+      if (editingBuiltInKey) {
+        builtInOverrides[editingBuiltInKey] = { name, img, titleColor };
+        if (select && select.value === editingBuiltInKey) {
+          handleThemeSelectChange(editingBuiltInKey);
+        }
+        editingBuiltInKey = null;
+        document.getElementById('btnAddDesign').innerText = '+ Add Design';
+      } else if (editIdx >= 0) {
         customDesigns[editIdx] = { name, img, titleColor };
+        if (select && select.value === `custom_${editIdx}`) {
+          handleThemeSelectChange(`custom_${editIdx}`);
+        }
         document.getElementById('editDesignIndex').value = '-1';
         document.getElementById('btnAddDesign').innerText = '+ Add Design';
       } else {
@@ -1214,6 +1371,11 @@
 
     function deleteDesignItem(i) {
       customDesigns.splice(i, 1);
+      const select = document.getElementById('themeSelect');
+      if (select && select.value.startsWith('custom_')) {
+        select.value = 'winter3d';
+        handleThemeSelectChange('winter3d');
+      }
       renderAdminDesignList();
       renderThemeGrid();
     }
@@ -1254,10 +1416,8 @@
       }
       renderThemeGrid();
       renderAdminDesignList();
-      // If default winter3d was overridden, refresh preview immediately
       if (builtInOverrides['winter3d']) {
-        const firstBtn = document.querySelector(`#themeGrid button[onclick*="'winter3d'"]`);
-        window.applyTheme('winter3d', firstBtn);
+        handleThemeSelectChange('winter3d');
       }
     }
 
@@ -1287,7 +1447,6 @@
     }
 
     window.addEventListener('DOMContentLoaded', loadLivePromoSettings);
-
   </script>
 </body>
 </html>
