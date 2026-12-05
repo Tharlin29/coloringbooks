@@ -235,6 +235,107 @@
       background: #1e293b; border: 2px dashed #10b981; border-radius: 16px;
       padding: 16px; display: none;
     }
+        /* === 2027 FULL-YEAR POSTER MODE === */
+    .layout-switch-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #0f172a; padding: 5px; border-radius: 12px; margin-bottom: 12px;
+      border: 1px solid #334155;
+    }
+    .layout-tab-btn {
+      padding: 8px 6px; border: none; border-radius: 9px; font-size: 0.76rem;
+      font-weight: 800; cursor: pointer; background: transparent; color: #94a3b8;
+      transition: all 0.2s;
+    }
+    .layout-tab-btn.active {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6); color: #ffffff;
+      box-shadow: 0 4px 12px rgba(236,72,153,0.35);
+    }
+
+    #full-year-sheet {
+      display: none; position: relative; width: 100%; background: #ffffff;
+      border-radius: 10px; box-shadow: 0 12px 35px rgba(0,0,0,0.28);
+      padding: 18px; box-sizing: border-box; color: #1e293b; overflow: hidden;
+    }
+    /* Gold Glitter Frame Style */
+    #full-year-sheet.fy-gold {
+      border: 12px solid transparent;
+      border-image: repeating-linear-gradient(45deg, #d97706 0%, #fde047 15%, #b45309 30%, #fef08a 45%, #d97706 60%) 30;
+      background: #fffbeb;
+    }
+    #full-year-sheet.fy-navy {
+      background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc; border: 8px solid #d97706;
+    }
+    #full-year-sheet.fy-blush {
+      background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%);
+      border: 8px solid #fda4af;
+    }
+
+    /* Landscape vs Portrait Layout inside Full-Year */
+    .fy-inner.fy-landscape {
+      display: grid; grid-template-columns: 36% 64%; gap: 14px; align-items: center;
+    }
+    .fy-inner.fy-portrait {
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .fy-photos-box {
+      display: grid; grid-template-columns: 1fr; gap: 8px;
+    }
+    .fy-photos-box.two-photos {
+      grid-template-columns: 1fr 1fr;
+    }
+    .fy-photo-slot {
+      width: 100%; aspect-ratio: 4/3; border-radius: 14px; overflow: hidden;
+      background: #f1f5f9; border: 2px solid rgba(217,119,6,0.35);
+    }
+    .fy-photo-slot img {
+      width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;
+    }
+    .fy-text-block { text-align: center; padding: 4px 2px; }
+    .fy-greeting {
+      font-family: 'Pacifico', 'Fredoka', cursive, sans-serif;
+      font-size: 1.25rem; color: #b45309; line-height: 1.2;
+    }
+    .fy-navy .fy-greeting { color: #fde047; }
+    .fy-blush .fy-greeting { color: #e11d48; }
+    .fy-year-big {
+      font-size: 1.75rem; font-weight: 900; letter-spacing: 2px; color: #92400e; margin: 2px 0;
+    }
+    .fy-navy .fy-year-big { color: #fef08a; }
+    .fy-blush .fy-year-big { color: #be123c; }
+    .fy-family-name {
+      font-size: 0.78rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
+    }
+    .fy-members-list {
+      font-size: 0.68rem; opacity: 0.85; margin-top: 4px; line-height: 1.35;
+    }
+
+    /* 12-Month Mini Grid */
+    .fy-months-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .fy-portrait .fy-months-grid {
+      grid-template-columns: repeat(4, 1fr); gap: 6px;
+    }
+    .fy-mini-month {
+      background: rgba(255,255,255,0.88); border-radius: 8px; padding: 5px;
+      border: 1px solid rgba(148,163,184,0.28);
+    }
+    .fy-navy .fy-mini-month {
+      background: rgba(30,41,59,0.85); border-color: rgba(253,224,71,0.25);
+    }
+    .fy-mini-mtitle {
+      font-size: 0.65rem; font-weight: 800; text-align: center; padding: 2px 4px;
+      border-radius: 5px; margin-bottom: 3px; color: #1e293b;
+    }
+    .fy-navy .fy-mini-mtitle { color: #fde047; }
+    .fy-rainbow .fy-mini-mtitle { color: #ffffff !important; }
+    .fy-mini-days {
+      display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;
+      font-size: 0.48rem; line-height: 1.35; font-weight: 600;
+    }
+    .fy-mini-days span.wk-hdr { opacity: 0.6; font-weight: 800; }
+
   </style>
 </head>
 <body>
@@ -316,6 +417,58 @@
     <!-- Left Controls -->
     <div class="controls">
       <div class="section-title">1. 2027 Month & Artwork Theme</div>
+             <!-- Layout Mode Switcher -->
+        <div class="layout-switch-bar">
+          <button type="button" id="btnModeMonthly" class="layout-tab-btn active" onclick="switchCalendarLayoutMode('monthly')">📅 Monthly Page</button>
+          <button type="button" id="btnModeFullYear" class="layout-tab-btn" onclick="switchCalendarLayoutMode('fullyear')">🗓️ 2027 12-Month Poster</button>
+        </div>
+
+        <!-- Full-Year Poster Options (Shown when 12-Month Poster is selected) -->
+        <div id="fullYearControls" style="display:none; background:rgba(15,23,42,0.55); border:1px solid #334155; border-radius:12px; padding:10px; margin-bottom:10px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <div>
+              <label style="font-size:0.72rem; color:#cbd5e1; display:block; margin-bottom:3px;">Poster Style Theme</label>
+              <select id="fyThemeSelect" onchange="renderFullYear2027()" style="width:100%; padding:7px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.78rem;">
+                <option value="fy-gold">✨ Gold Glitter Border</option>
+                <option value="fy-rainbow">🌈 Colorful Rainbow 12-Mo</option>
+                <option value="fy-blush">🌸 Modern Blush & Rose</option>
+                <option value="fy-navy">🌌 Midnight Navy & Gold</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:0.72rem; color:#cbd5e1; display:block; margin-bottom:3px;">Card Orientation</label>
+              <select id="fyOrientSelect" onchange="renderFullYear2027()" style="width:100%; padding:7px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.78rem;">
+                <option value="fy-landscape">🖼️ Landscape (Side-by-Side)</option>
+                <option value="fy-portrait">📄 Portrait (Top Photos + Grid)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <div>
+              <label style="font-size:0.72rem; color:#cbd5e1; display:block; margin-bottom:3px;">Greeting Title</label>
+              <input type="text" id="fyGreetingInput" value="Happy New Year" oninput="renderFullYear2027()" style="width:100%; padding:7px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.78rem;">
+            </div>
+            <div>
+              <label style="font-size:0.72rem; color:#cbd5e1; display:block; margin-bottom:3px;">Photo Count</label>
+              <select id="fyPhotoCount" onchange="renderFullYear2027()" style="width:100%; padding:7px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.78rem;">
+                <option value="1">1 Family Photo</option>
+                <option value="2">2-Photo Collage</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <label style="font-size:0.72rem; color:#cbd5e1; display:block; margin-bottom:3px;">Family Members / Subtitle</label>
+            <input type="text" id="fyMembersInput" value="Kevin, Emma, David, Mike & pets" oninput="renderFullYear2027()" style="width:100%; padding:7px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.78rem;">
+          </div>
+
+          <div id="fySecondPhotoRow" style="display:none;">
+            <label style="font-size:0.72rem; color:#fde047; display:block; margin-bottom:3px;">📸 Upload 2nd Family Photo (For Collage)</label>
+            <input type="file" accept="image/*" onchange="uploadSecondCalPhoto(event)" style="width:100%; font-size:0.75rem; color:#cbd5e1;">
+          </div>
+        </div>
+
       <div class="row-2">
         <div class="form-group">
           <label>Select 2027 Month</label>
@@ -485,6 +638,29 @@
         </div>
       </div>
     </div>
+            <!-- 2027 Full-Year 12-Month Poster Sheet -->
+        <div id="full-year-sheet" class="fy-gold">
+          <div id="fyInnerContainer" class="fy-inner fy-landscape">
+            <div>
+              <div id="fyPhotosBox" class="fy-photos-box">
+                <div class="fy-photo-slot">
+                  <img id="fyPhoto1" src="" alt="Family Photo 1">
+                </div>
+                <div id="fyPhoto2Slot" class="fy-photo-slot" style="display:none;">
+                  <img id="fyPhoto2" src="" alt="Family Photo 2">
+                </div>
+              </div>
+              <div class="fy-text-block">
+                <div id="outFyGreeting" class="fy-greeting">Happy New Year</div>
+                <div class="fy-year-big">2027</div>
+                <div id="outFyFamily" class="fy-family-name">THE MILLER FAMILY</div>
+                <div id="outFyMembers" class="fy-members-list">Kevin, Emma, David, Mike & pets</div>
+              </div>
+            </div>
+            <div id="fyMonthsGrid" class="fy-months-grid"></div>
+          </div>
+        </div>
+    
   </div>
   <!-- Upgrade Modal ($3.00 / 7-Day Pass) -->
   <div id="upgradeModal" class="modal-backdrop">
@@ -1022,6 +1198,110 @@
         alert('Save error: ' + err.message);
       }
     }
+        let currentCalLayoutMode = 'monthly';
+    const RAINBOW_MONTH_COLORS = [
+      '#f59e0b', '#65a30d', '#14b8a6', '#c084fc',
+      '#f43f5e', '#f97316', '#16a34a', '#0284c7',
+      '#7e22ce', '#dc2626', '#1e3a8a', '#6b21a8'
+    ];
+    const MONTH_NAMES_2027 = [
+      'January','February','March','April','May','June',
+      'July','August','September','October','November','December'
+    ];
+
+    function switchCalendarLayoutMode(mode) {
+      currentCalLayoutMode = mode;
+      const mSheet = document.getElementById('calendar-sheet');
+      const fySheet = document.getElementById('full-year-sheet');
+      const fyCtrl = document.getElementById('fullYearControls');
+      document.getElementById('btnModeMonthly').classList.toggle('active', mode === 'monthly');
+      document.getElementById('btnModeFullYear').classList.toggle('active', mode === 'fullyear');
+
+      if (mode === 'fullyear') {
+        mSheet.style.display = 'none';
+        fySheet.style.display = 'block';
+        fyCtrl.style.display = 'block';
+        renderFullYear2027();
+      } else {
+        fySheet.style.display = 'none';
+        fyCtrl.style.display = 'none';
+        mSheet.style.display = 'block';
+      }
+    }
+
+    function uploadSecondCalPhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        document.getElementById('fyPhoto2').src = ev.target.result;
+      };
+      r.readAsDataURL(file);
+    }
+
+    function renderFullYear2027() {
+      const sheet = document.getElementById('full-year-sheet');
+      const inner = document.getElementById('fyInnerContainer');
+      const theme = document.getElementById('fyThemeSelect').value;
+      const orient = document.getElementById('fyOrientSelect').value;
+      const photoCount = document.getElementById('fyPhotoCount').value;
+
+      sheet.className = theme;
+      inner.className = 'fy-inner ' + orient;
+
+      // Sync photos from main uploader
+      const mainImg = document.getElementById('cal-img');
+      if (mainImg && mainImg.src) {
+        document.getElementById('fyPhoto1').src = mainImg.src;
+        if (!document.getElementById('fyPhoto2').src) {
+          document.getElementById('fyPhoto2').src = mainImg.src;
+        }
+      }
+
+      const photosBox = document.getElementById('fyPhotosBox');
+      const p2Slot = document.getElementById('fyPhoto2Slot');
+      const p2Row = document.getElementById('fySecondPhotoRow');
+      if (photoCount === '2') {
+        photosBox.classList.add('two-photos');
+        p2Slot.style.display = 'block';
+        p2Row.style.display = 'block';
+      } else {
+        photosBox.classList.remove('two-photos');
+        p2Slot.style.display = 'none';
+        p2Row.style.display = 'none';
+      }
+
+      // Sync greeting, family badge & members
+      document.getElementById('outFyGreeting').innerText = document.getElementById('fyGreetingInput').value || 'Happy New Year';
+      const badgeInput = document.getElementById('captionBadge');
+      const famRaw = badgeInput ? badgeInput.value.replace(/•\s*2027/i, '').trim() : 'THE MILLER FAMILY';
+      document.getElementById('outFyFamily').innerText = famRaw || 'THE MILLER FAMILY';
+      document.getElementById('outFyMembers').innerText = document.getElementById('fyMembersInput').value || '';
+
+      // Render all 12 months of 2027
+      const startMon = document.getElementById('weekStart') && document.getElementById('weekStart').value === '1';
+      const dayHdrs = startMon ? ['M','T','W','T','F','S','S'] : ['S','M','T','W','T','F','S'];
+      let allHtml = '';
+
+      for (let m = 0; m < 12; m++) {
+        const hdrBg = theme === 'fy-rainbow' ? `background:${RAINBOW_MONTH_COLORS[m]};` : '';
+        const firstDay = new Date(2027, m, 1).getDay();
+        const offset = startMon ? (firstDay === 0 ? 6 : firstDay - 1) : firstDay;
+        const daysInMonth = new Date(2027, m + 1, 0).getDate();
+
+        let cells = dayHdrs.map(d => `<span class="wk-hdr">${d}</span>`).join('');
+        for (let i = 0; i < offset; i++) cells += '<span></span>';
+        for (let d = 1; d <= daysInMonth; d++) cells += `<span>${d}</span>`;
+
+        allHtml += `
+          <div class="fy-mini-month">
+            <div class="fy-mini-mtitle" style="${hdrBg}">${MONTH_NAMES_2027[m]}</div>
+            <div class="fy-mini-days">${cells}</div>
+          </div>`;
+      }
+      document.getElementById('fyMonthsGrid').innerHTML = allHtml;
+                                                                 }
+        
   </script>
 </body>
 </html>
