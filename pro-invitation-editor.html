@@ -1412,7 +1412,7 @@
       status.innerText = 'Preparing image and loading AI cutout model...';
 
       try {
-                const resizedBlob = await resizeImageForAI(childImg.src, 512);
+                const resizedBlob = await resizeImageForAI(childImg.src, 384);
 
         if (!imglyRemoveBgFn) {
           const mod = await import('https://esm.sh/@imgly/background-removal@1.4.5');
