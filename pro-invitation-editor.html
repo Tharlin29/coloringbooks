@@ -1414,16 +1414,16 @@
       try {
         const resizedBlob = await resizeImageForAI(childImg.src, 768);
 
-        if (!imglyRemoveBgFn) {
-          const mod = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm');
+                if (!imglyRemoveBgFn) {
+          const mod = await import('https://esm.sh/@imgly/background-removal@1.4.5');
           imglyRemoveBgFn = mod.removeBackground || mod.default;
         }
 
         status.innerText = 'Removing photo background with AI...';
         const blob = await imglyRemoveBgFn(resizedBlob, {
-          model: 'small',
-          publicPath: 'https://cdn.jsdelivr.net/npm/@imgly/background-removal-data@1.4.5/dist/'
+          model: 'small'
         });
+
 
         const reader = new FileReader();
         reader.onloadend = function() {
