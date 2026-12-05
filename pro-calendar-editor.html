@@ -963,6 +963,8 @@
         wrap.classList.remove('cutout-mode');
         wrap.style.display = 'block';
         updateCalStyles();
+                if (typeof renderFullYear2027 === 'function') renderFullYear2027();
+                                        
       };
       r.readAsDataURL(file);
     }
@@ -1250,13 +1252,15 @@
       inner.className = 'fy-inner ' + orient;
 
       // Sync photos from main uploader
-      const mainImg = document.getElementById('cal-img');
-      if (mainImg && mainImg.src) {
+            const mainImg = document.getElementById('cal-img');
+      if (mainImg && mainImg.src && mainImg.src.startsWith('data:')) {
         document.getElementById('fyPhoto1').src = mainImg.src;
-        if (!document.getElementById('fyPhoto2').src) {
-          document.getElementById('fyPhoto2').src = mainImg.src;
+        const p2 = document.getElementById('fyPhoto2');
+        if (!p2.src || !p2.src.startsWith('data:')) {
+          p2.src = mainImg.src;
         }
       }
+
 
       const photosBox = document.getElementById('fyPhotosBox');
       const p2Slot = document.getElementById('fyPhoto2Slot');
