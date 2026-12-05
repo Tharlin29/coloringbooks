@@ -640,7 +640,9 @@
     </div>
             <!-- 2027 Full-Year 12-Month Poster Sheet -->
         <div id="full-year-sheet" class="fy-gold">
-          <div id="fyInnerContainer" class="fy-inner fy-landscape">
+                    <img id="fyBgImg" crossorigin="anonymous" src="" alt="" style="display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.35; pointer-events:none; z-index:0;">
+          
+          <div id="fyInnerContainer" class="fy-inner fy-landscape" style="position:relative; z-index:1;">
             <div>
               <div id="fyPhotosBox" class="fy-photos-box">
                 <div class="fy-photo-slot">
@@ -874,6 +876,7 @@
           img.src = item.img;
           img.style.display = 'block';
         }
+        if (typeof renderFullYear2027 === 'function') renderFullYear2027();
         return;
       }
       img.style.display = 'none';
@@ -894,6 +897,8 @@
         document.getElementById('accentColor').value = '#e11d48';
       }
       updateCalStyles();
+        if (typeof renderFullYear2027 === 'function') renderFullYear2027();
+      
     }
 
         function updateCalStyles() {
@@ -949,6 +954,8 @@
         const img = document.getElementById('hero-bg-img');
         img.src = ev.target.result;
         img.style.display = 'block';
+        if (typeof renderFullYear2027 === 'function') renderFullYear2027();
+        
       };
       r.readAsDataURL(file);
     }
@@ -1072,6 +1079,7 @@
           document.getElementById('photoShape').value = 'cutout';
         }
         updateCalStyles();
+              if (typeof renderFullYear2027 === 'function') renderFullYear2027();
         status.style.color = '#34d399';
         status.innerText = '✨ HD Background removed!';
       } catch (err) {
@@ -1092,28 +1100,42 @@
     }
     function closeUpgradeModal() { document.getElementById('upgradeModal').style.display = 'none'; }
     function exportWithWatermark() { closeUpgradeModal(); runExport(pendingExportType); }
+    function triggerBlobDownload(canvas, filename) {
+      canvas.toBlob(blob => {
+        if (!blob) return alert('Export failed. Please try again.');
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      }, 'image/png');
+    }
 
     function runExport(type) {
-      const sheet = document.getElementById('calendar-sheet');
-      const mName = MONTHS[parseInt(document.getElementById('monthSelect').value, 10)];
-      html2canvas(sheet, { scale: 3, useCORS: true }).then(canvas => {
+      const isFullYear = (typeof currentCalLayoutMode !== 'undefined' && currentCalLayoutMode === 'fullyear');
+      const sheet = document.getElementById(isFullYear ? 'full-year-sheet' : 'calendar-sheet');
+      const mName = isFullYear ? 'FullYear-12Month' : MONTHS[parseInt(document.getElementById('monthSelect').value, 10)];
+
+      html2canvas(sheet, { scale: 3, useCORS: true, allowTaint: true }).then(canvas => {
         if (type === 'single') {
-          const a = document.createElement('a');
-          a.download = isPassActive ? `GBTK-PRO-2027-${mName}-Calendar.png` : `GBTK-Preview-2027-${mName}.png`;
-          a.href = canvas.toDataURL('image/png');
-          a.click();
+          const fname = isPassActive ? `GBTK-PRO-2027-${mName}-Calendar.png` : `GBTK-FREE-2027-${mName}-Calendar.png`;
+          triggerBlobDownload(canvas, fname);
         } else {
           const wall = document.createElement('canvas');
           wall.width = 1080; wall.height = 1920;
           const ctx = wall.getContext('2d');
           ctx.fillStyle = '#fdf2f8';
           ctx.fillRect(0, 0, 1080, 1920);
-          const w = 960, h = Math.round(w * (11 / 8.5));
-          ctx.drawImage(canvas, (1080 - w) / 2, (1920 - h) / 2 + 80, w, h);
-          const a = document.createElement('a');
-          a.download = isPassActive ? `GBTK-PRO-2027-${mName}-Wallpaper.png` : `GBTK-Preview-2027-${mName}-Wallpaper.png`;
-          a.href = wall.toDataURL('image/png');
-          a.click();
+          const maxW = 980, maxH = 1650;
+          const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
+          const w = Math.round(canvas.width * ratio);
+          const h = Math.round(canvas.height * ratio);
+          ctx.drawImage(canvas, (1080 - w) / 2, (1920 - h) / 2, w, h);
+          const fname = isPassActive ? `GBTK-PRO-2027-${mName}-Wallpaper.png` : `GBTK-FREE-2027-${mName}-Wallpaper.png`;
+          triggerBlobDownload(wall, fname);
         }
       });
     }
@@ -1250,7 +1272,17 @@
 
       sheet.className = theme;
       inner.className = 'fy-inner ' + orient;
-
+const heroBg = document.getElementById('hero-bg-img');
+const fyBg = document.getElementById('fyBgImg');
+if (heroBg && fyBg) {
+  if (heroBg.style.display !== 'none' && heroBg.src && !heroBg.src.endsWith('.html')) {
+    fyBg.src = heroBg.src;
+    fyBg.style.display = 'block';
+  } else {
+    fyBg.style.display = 'none';
+  }
+}
+      
       // Sync photos from main uploader
             const mainImg = document.getElementById('cal-img');
       if (mainImg && mainImg.src && mainImg.src.startsWith('data:')) {
