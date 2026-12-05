@@ -122,7 +122,25 @@
     }
     #cal-photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
     #cal-photo-wrap.cutout-mode img { width: 140px; height: auto; object-fit: contain; }
-
+    #cal-photo-wrap.shape-square { border-radius: 16px !important; }
+    #cal-photo-wrap.shape-arch { border-radius: 75px 75px 12px 12px !important; }
+    #cal-photo-wrap.shape-heart {
+      border: none !important;
+      border-radius: 0 !important;
+      clip-path: path('M59,110 C59,110 6,74 6,36 C6,17 21,5 37,5 C47,5 54,10 59,18 C64,10 71,5 81,5 C97,5 112,17 112,36 C112,74 59,110 59,110 Z');
+    }
+    #cal-photo-wrap.shape-full {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      transform: none !important;
+      z-index: 2 !important;
+    }
+    
     .hero-badge {
       position: absolute; bottom: 10px; right: 12px; z-index: 4;
       background: rgba(255,255,255,0.88); color: #1e293b;
@@ -347,17 +365,30 @@
         </div>
       </div>
 
-      <div class="row-2" style="align-items:end; margin-bottom:8px;">
+            <div class="row-3" style="align-items:end; margin-bottom:8px;">
         <div class="form-group">
-          <button type="button" id="btnRemoveCalBg" onclick="removeCalPhotoBackground()" style="width:100%; background:linear-gradient(135deg,#ec4899,#8b5cf6); color:#fff; border:none; padding:10px; border-radius:10px; font-weight:700; font-size:0.82rem; cursor:pointer;">
-            ✂️ Auto Remove Photo BG
+          <label>AI Cutout</label>
+          <button type="button" id="btnRemoveCalBg" onclick="removeCalPhotoBackground()" style="width:100%; background:linear-gradient(135deg,#ec4899,#8b5cf6); color:#fff; border:none; padding:9px 6px; border-radius:10px; font-weight:700; font-size:0.78rem; cursor:pointer;">
+            ✂️ Remove BG
           </button>
         </div>
         <div class="form-group">
+          <label>Photo Style</label>
+          <select id="photoShape" onchange="updateCalStyles()">
+            <option value="circle">⭕ Circle</option>
+            <option value="heart">❤️ Heart</option>
+            <option value="square">⬜ Square</option>
+            <option value="arch">🏛️ Arch</option>
+            <option value="full">🖼️ Full Banner</option>
+            <option value="cutout">✨ Cutout / No Border</option>
+          </select>
+        </div>
+        <div class="form-group">
           <label>Photo Size</label>
-          <input type="range" id="photoSize" min="75" max="165" value="118" oninput="updateCalStyles()">
+          <input type="range" id="photoSize" min="75" max="175" value="118" oninput="updateCalStyles()">
         </div>
       </div>
+
       <div id="bgRemoveStatus" style="font-size:0.75rem; color:#38bdf8; margin-bottom:8px; display:none;"></div>
 
       <div class="row-2">
@@ -689,7 +720,7 @@
       updateCalStyles();
     }
 
-    function updateCalStyles() {
+        function updateCalStyles() {
       const accent = document.getElementById('accentColor').value;
       const yearCol = document.getElementById('yearColor').value;
       const mTitle = document.getElementById('outMonth');
@@ -700,15 +731,34 @@
 
       const wrap = document.getElementById('cal-photo-wrap');
       const img = document.getElementById('cal-img');
-      const sz = document.getElementById('photoSize').value;
-      if (wrap.classList.contains('cutout-mode')) {
+      const sz = parseInt(document.getElementById('photoSize').value, 10);
+      const shape = document.getElementById('photoShape') ? document.getElementById('photoShape').value : 'circle';
+
+      wrap.className = '';
+      img.style.width = '100%';
+      img.style.height = '100%';
+
+      if (shape === 'full') {
+        wrap.classList.add('shape-full');
+        return;
+      } else if (shape === 'cutout') {
+        wrap.classList.add('cutout-mode');
         img.style.width = (sz * 1.25) + 'px';
+        img.style.height = 'auto';
       } else {
         wrap.style.width = sz + 'px';
         wrap.style.height = sz + 'px';
+        if (shape === 'square') wrap.classList.add('shape-square');
+        else if (shape === 'arch') wrap.classList.add('shape-arch');
+        else if (shape === 'heart') {
+          wrap.classList.add('shape-heart');
+          wrap.style.width = '118px';
+          wrap.style.height = '118px';
+        }
       }
       updatePhotoPosition();
     }
+
 
     function updatePhotoPosition() {
       const wrap = document.getElementById('cal-photo-wrap');
