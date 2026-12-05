@@ -276,20 +276,18 @@
       background: #1e293b; border: 2px dashed #10b981; border-radius: 16px;
       padding: 16px; display: none;
     }    /* New Side-by-Side Full Photo Layout (Preserves Classic Center Layout) */
-    #invitation-card.layout-side-photo #child-photo-wrap {
+        #invitation-card.layout-side-photo #child-photo-wrap {
       position: absolute !important;
-      left: 8px !important;
-      bottom: 10px !important;
+      left: 12px !important;
+      bottom: 12px !important;
       top: auto !important;
-      transform: none !important;
       margin: 0 !important;
       z-index: 4;
       pointer-events: none;
     }
     #invitation-card.layout-side-photo #child-photo {
-      width: 175px !important;
       height: auto !important;
-      max-height: 360px !important;
+      max-height: 380px !important;
       object-fit: contain !important;
       border-radius: 0 !important;
       border: none !important;
@@ -461,7 +459,17 @@
           <input type="color" id="photoBorder" value="#ffffff" oninput="updateStyles()">
         </div>
       </div>
-
+      <div class="row-2" style="margin-top:8px; margin-bottom:6px;">
+        <div class="form-group">
+          <label>Photo Left / Right (X)</label>
+          <input type="range" id="photoPosX" min="-150" max="220" value="0" oninput="updatePhotoPosition()" />
+        </div>
+        <div class="form-group">
+          <label>Photo Up / Down (Y)</label>
+          <input type="range" id="photoPosY" min="-250" max="150" value="0" oninput="updatePhotoPosition()" />
+        </div>
+      </div>
+      
       <div class="section-title">2. Party Details</div>
       <div class="row-2">
         <div class="form-group">
@@ -1405,6 +1413,26 @@
         btn.innerText = '✂️ Auto Remove Photo Background (AI Cutout)';
       }
             }
+        function updatePhotoPosition() {
+      const wrap = document.getElementById('child-photo-wrap');
+      const xEl = document.getElementById('photoPosX');
+      const yEl = document.getElementById('photoPosY');
+      if (!wrap || !xEl || !yEl) return;
+      wrap.style.transform = `translate(${xEl.value}px, ${yEl.value}px)`;
+    }
+
+    const _origUpdateStyles = window.updateStyles;
+    window.updateStyles = function() {
+      if (typeof _origUpdateStyles === 'function') _origUpdateStyles();
+      const card = document.getElementById('invitation-card');
+      const img = document.getElementById('child-photo');
+      const sizeEl = document.getElementById('photoSize');
+      if (card && card.classList.contains('layout-side-photo') && img && sizeEl) {
+        img.style.width = (parseInt(sizeEl.value, 10) * 1.45) + 'px';
+        img.style.height = 'auto';
+      }
+      updatePhotoPosition();
+    };
     
   </script>
 </body>
