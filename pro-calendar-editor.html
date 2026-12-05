@@ -1135,7 +1135,8 @@
             const parent = origWrap.offsetParent || origWrap.parentElement;
             const pRect = parent.getBoundingClientRect();
             const wRect = origWrap.getBoundingClientRect();
-
+            if (cWrap.parentElement) cWrap.parentElement.style.position = 'relative';
+            cWrap.style.position = 'absolute';
             cWrap.style.transform = 'none';
             cWrap.style.margin = '0';
             cWrap.style.right = 'auto';
