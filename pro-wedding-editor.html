@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GBTK STUDIO PRO - Luxury Wedding Invitation Designer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@600;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Montserrat:wght@500;700;800&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@500;600&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBS6G-mexA_toDRo9RAAFDm1_ExtZj_PMc",
+      authDomain: "coloring-book-b154e.firebaseapp.com",
+      projectId: "coloring-book-b154e",
+      storageBucket: "coloring-book-b154e.appspot.com",
+      messagingSenderId: "949610623419",
+      appId: "1:949610623419:web:10deda5e9c8fda63c9949e"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+  </script>
+  <style>
+    :root {
+      --gold: #d4af37;
+      --gold-light: #fef08a;
+      --rose: #e11d48;
+      --bg: #0c0a09;
+      --panel: #1c1917;
+      --card-border: #332d29;
+      --text-light: #fafaf9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: radial-gradient(circle at top, #1c1917 0%, #0c0a09 100%);
+      color: var(--text-light);
+      padding: 16px;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      max-width: 1240px; margin: 0 auto 16px auto;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .back-btn {
+      text-decoration: none; color: #f5f5f4; background: #292524; border: 1px solid #44403c;
+      padding: 8px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700;
+    }
+    .status-pill {
+      padding: 8px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .status-free {
+      background: rgba(212, 175, 55, 0.16); border: 1px solid #d4af37; color: #fde68a; cursor: pointer;
+    }
+    .status-pro {
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      max-width: 1240px; margin: 0 auto;
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: start;
+    }
+    @media (max-width: 900px) { .workspace { grid-template-columns: 1fr; } }
+
+    .controls {
+      background: var(--panel); padding: 22px; border-radius: 22px;
+      border: 1px solid var(--card-border); box-shadow: 0 15px 40px rgba(0,0,0,0.45);
+    }
+    .section-title {
+      font-family: 'Cinzel', serif; color: #f5d061; font-size: 0.98rem; letter-spacing: 0.8px;
+      margin: 18px 0 10px 0; border-bottom: 1px solid #332d29; padding-bottom: 6px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .section-title:first-child { margin-top: 0; }
+    .form-group { margin-bottom: 11px; }
+    .form-group label { display: block; font-size: 0.78rem; font-weight: 700; color: #d6d3d1; margin-bottom: 4px; }
+    .form-group input[type="text"], .form-group select, .form-group input[type="file"] {
+      width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid #44403c;
+      background: #0c0a09; color: #fff; font-family: 'Quicksand', sans-serif; font-size: 0.86rem; font-weight: 600;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    input[type="color"] { width: 100%; height: 36px; border: none; border-radius: 8px; cursor: pointer; background: transparent; }
+    input[type="range"] { width: 100%; accent-color: #d4af37; cursor: pointer; }
+
+    /* Sticker Toggles */
+    .sticker-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sticker-btn {
+      background: #0c0a09; border: 1px solid #44403c; color: #f5f5f4;
+      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .sticker-btn.active { background: linear-gradient(135deg, #b45309, #d97706); border-color: #fbbf24; }
+
+    /* Export Buttons */
+    .btn-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+    .btn-pro-dl {
+      padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #d4af37 0%, #b45309 100%);
+      color: #fff; font-family: 'Cinzel', serif; font-weight: 800; font-size: 0.94rem; cursor: pointer;
+    }
+    .btn-story-dl {
+      padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #be185d 0%, #9d174d 100%);
+      color: #fff; font-family: 'Cinzel', serif; font-weight: 800; font-size: 0.9rem; cursor: pointer;
+    }
+    .btn-sheet-dl {
+      padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+      color: #fff; font-family: 'Cinzel', serif; font-weight: 800; font-size: 0.9rem; cursor: pointer;
+    }
+
+    /* Preview Canvas Area */
+    .preview-area { display: flex; flex-direction: column; align-items: center; position: sticky; top: 16px; }
+    #invitation-card {
+      width: 100%; max-width: 420px; aspect-ratio: 5 / 7;
+      background: linear-gradient(180deg, #fffdf9 0%, #f9f3e6 55%, #f3e6cf 100%);
+      border-radius: 12px; position: relative; overflow: hidden;
+      padding: 24px 20px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; border: 8px solid #ffffff; box-shadow: 0 22px 55px rgba(0,0,0,0.65);
+      transition: background 0.3s;
+    }
+    #bg-img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; display: none;
+    }
+    #card-frame-overlay {
+      position: absolute; inset: 12px; z-index: 2; pointer-events: none; transition: 0.2s;
+    }
+    .frame-royal { border: 2px solid #b45309; box-shadow: inset 0 0 0 4px rgba(212, 175, 55, 0.35); }
+    .frame-double { border: 4px double #b45309; }
+    .frame-arch { border: 2.5px solid #d4af37; border-radius: 190px 190px 12px 12px !important; }
+    .frame-rose { border: 2px solid #f43f5e; border-radius: 20px !important; box-shadow: inset 0 0 0 3px rgba(251, 207, 232, 0.5); }
+
+    /* Diagonal Watermark */
+    #watermark-layer {
+      position: absolute; inset: 0; z-index: 8; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-around; align-items: center; overflow: hidden;
+    }
+    .wm-line {
+      font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.02rem; letter-spacing: 3px;
+      color: rgba(28, 25, 23, 0.22); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+      transform: rotate(-28deg); white-space: nowrap; user-select: none;
+    }
+
+    /* Decorative Stickers */
+    .card-sticker {
+      position: absolute; z-index: 4; font-size: 1.55rem; pointer-events: none;
+      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.16)); display: none;
+    }
+    #st-tl { top: 16px; left: 18px; }
+    #st-tr { top: 16px; right: 18px; }
+    #st-bl { bottom: 16px; left: 18px; }
+    #st-br { bottom: 16px; right: 18px; }
+    #st-top-center { font-size: 1.65rem; margin-bottom: 4px; position: relative; z-index: 4; display: none; }
+
+    /* Couple Photo Frame */
+    #couple-photo-wrap {
+      position: relative; z-index: 4; width: 92px; height: 92px; margin-bottom: 8px;
+      border-radius: 50%; border: 3px solid #d4af37; box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+      overflow: hidden; display: none; background: #fff;
+    }
+    #couple-photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .shape-heart {
+      border: none !important;
+      clip-path: path('M46,86 C46,86 6,58 6,29 C6,14 18,4 30,4 C38,4 43,8 46,14 C49,8 54,4 62,4 C74,4 86,14 86,29 C86,58 46,86 46,86 Z');
+    }
+    .shape-arch { border-radius: 55px 55px 8px 8px !important; }
+    .shape-oval { border-radius: 50% / 60% !important; }
+
+    /* Side Full Photo Layout */
+    #invitation-card.layout-side-photo #couple-photo-wrap {
+      position: absolute !important;
+      left: 12px !important;
+      bottom: 12px !important;
+      top: auto !important;
+      width: auto !important;
+      height: auto !important;
+      margin: 0 !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      overflow: visible !important;
+      z-index: 4;
+      pointer-events: none;
+    }
+    #invitation-card.layout-side-photo #couple-img {
+      width: 145px;
+      height: auto !important;
+      max-height: 380px !important;
+      object-fit: contain !important;
+      border-radius: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    #invitation-card.layout-side-photo #invBox {
+      margin-left: auto !important;
+      margin-right: 10px !important;
+      width: 57% !important;
+      padding: 14px 10px !important;
+    }
+
+    /* Invitation Text Container */
+    .inv-content {
+      position: relative; z-index: 3; width: 100%;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 18px 14px; border-radius: 16px; transition: all 0.2s;
+    }
+    .box-arch { border-radius: 160px 160px 16px 16px !important; padding-top: 26px !important; }
+    .box-glass { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+    /* Monogram Crest Badge */
+    .inv-crest {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 1.5px solid #b45309; color: #92400e;
+      font-family: 'Cinzel', serif; font-size: 0.85rem; font-weight: 800; letter-spacing: 1px;
+      margin: 0 auto 8px auto; background: rgba(255,255,255,0.65);
+    }
+
+    .inv-top { font-size: 0.7rem; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase; margin-bottom: 5px; }
+    .inv-name {
+      font-family: 'Great Vibes', cursive; font-size: 2.35rem; line-height: 1.15;
+      margin-bottom: 6px; word-wrap: break-word;
+    }
+    .inv-sub { font-size: 0.76rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+    .inv-divider { height: 1.5px; width: 52%; background: currentColor; opacity: 0.35; margin: 0 auto 10px auto; }
+    .inv-details { font-size: 0.85rem; line-height: 1.55; font-weight: 700; }
+    .inv-rsvp { margin-top: 9px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.8px; }
+
+    /* Luxury Metallic Foil Text Effects */
+    .effect-gold {
+      background: linear-gradient(180deg, #fef08a 0%, #d4af37 48%, #854d0e 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0px 1px 1px rgba(0,0,0,0.22));
+    }
+    .effect-rosegold {
+      background: linear-gradient(180deg, #fbcfe8 0%, #e11d48 50%, #881337 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0px 1px 1px rgba(0,0,0,0.2));
+    }
+    .effect-silver {
+      background: linear-gradient(180deg, #f8fafc 0%, #94a3b8 50%, #334155 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0px 1px 1px rgba(0,0,0,0.22));
+    }
+    .effect-champagne {
+      background: linear-gradient(180deg, #fffbeb 0%, #f59e0b 52%, #78350f 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .effect-glow { text-shadow: 0 0 10px #ffffff, 0 0 20px rgba(212, 175, 55, 0.75); }
+
+    /* Upgrade Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(12, 10, 9, 0.88);
+      backdrop-filter: blur(6px); z-index: 9999;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      background: #1c1917; border: 2px solid #d4af37; border-radius: 24px;
+      padding: 26px 22px; max-width: 440px; width: 100%; text-align: center;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.7); position: relative;
+    }
+    .modal-close {
+      position: absolute; top: 14px; right: 16px; background: none; border: none;
+      color: #a8a29e; font-size: 1.4rem; cursor: pointer;
+    }
+    .modal-card h3 { font-family: 'Cinzel', serif; color: #f5d061; font-size: 1.35rem; margin-bottom: 8px; }
+    .modal-card p { font-size: 0.86rem; color: #d6d3d1; line-height: 1.5; margin-bottom: 16px; }
+    .plan-box {
+      background: rgba(212, 175, 55, 0.12); border: 1.5px solid #d4af37;
+      border-radius: 16px; padding: 14px; margin-bottom: 14px; text-align: left;
+    }
+    .plan-box ul { list-style: none; font-size: 0.82rem; color: #fef3c7; line-height: 1.65; }
+    .btn-buy-pass {
+      display: block; width: 100%; padding: 13px; border-radius: 12px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, #d4af37 0%, #b45309 100%);
+      color: #fff; font-family: 'Cinzel', serif; font-weight: 800; font-size: 0.96rem;
+      margin-bottom: 10px; box-shadow: 0 6px 18px rgba(212, 175, 55, 0.35);
+    }
+    .btn-free-wm {
+      width: 100%; padding: 11px; border-radius: 12px; background: #292524; border: none;
+      color: #e7e5e4; font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 0.86rem; cursor: pointer;
+    }
+
+    /* Hidden Admin Control Panel (?admin=1) */
+    #admin-pass-panel {
+      max-width: 1240px; margin: 0 auto 16px auto;
+      background: #1c1917; border: 2px dashed #10b981; border-radius: 16px;
+      padding: 16px; display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Admin Control Center (Open via ?admin=1) -->
+  <div id="admin-pass-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; border-bottom:1px solid #44403c; padding-bottom:10px;">
+      <div>
+        <strong style="color:#34d399; font-size:1.05rem;">💍 GBTK Wedding Admin Control Center</strong>
+        <p style="font-size:0.8rem; color:#d6d3d1;">Edit live pricing, promo text, payment details & wedding templates without touching HTML.</p>
+      </div>
+      <button onclick="generateSevenDayLink()" style="background:#10b981; color:#fff; border:none; padding:9px 14px; border-radius:10px; font-weight:700; cursor:pointer;">
+        ⚡ Generate 7-Day Pass Link
+      </button>
+    </div>
+
+    <div id="generated-link-box" style="margin-bottom:14px; display:none;">
+      <input type="text" id="magicLinkOutput" readonly style="width:100%; padding:9px; border-radius:8px; background:#0c0a09; color:#fde047; border:1px solid #57534e; font-size:0.82rem;">
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:12px;">
+      <div>
+        <label style="font-size:0.75rem; color:#a8a29e;">Pass Title & Price (USD)</label>
+        <input type="text" id="admPriceTitle" value="💍 7-Day Wedding Pass — $3.00 (One-Time)" style="width:100%; padding:8px; border-radius:8px; background:#0c0a09; color:#fff; border:1px solid #57534e; font-size:0.82rem;">
+      </div>
+      <div>
+        <label style="font-size:0.75rem; color:#a8a29e;">Button Text</label>
+        <input type="text" id="admBtnText" value="💳 Proceed to Payment ($3.00) →" style="width:100%; padding:8px; border-radius:8px; background:#0c0a09; color:#fff; border:1px solid #57534e; font-size:0.82rem;">
+      </div>
+      <div>
+        <label style="font-size:0.75rem; color:#a8a29e;">Top Bar Badge Text</label>
+        <input type="text" id="admTopBadge" value="💍 Free Preview Mode — Remove Watermark ($3.00 / 7-Day Pass)" style="width:100%; padding:8px; border-radius:8px; background:#0c0a09; color:#fff; border:1px solid #57534e; font-size:0.82rem;">
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label style="font-size:0.75rem; color:#a8a29e;">Promo Bullet Points (One per line)</label>
+      <textarea id="admBullets" rows="3" style="width:100%; padding:8px; border-radius:8px; background:#0c0a09; color:#fff; border:1px solid #57534e; font-size:0.82rem;">✅ Zero Watermark 300 DPI Print & Mobile Evite
+✅ Unlimited edits & downloads for 7 Full Days
+✅ Keep your current wedding design — no work lost!</textarea>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:12px;">
+      <div>
+        <label style="font-size:0.75rem; color:#a8a29e;">USDT (BEP20) / BNB Address</label>
+        <input type="text" id="admUsdt" placeholder="0x..." style="width:100%; padding:8px; border-radius:8px; background:#0c0a09; color:#fde047; border:1px solid #57534e; font-size:0.82rem;">
+      </div>
+      <div>
+        <label style="font-size:0.75rem; color:#a8a29e;">KBZ Pay / Wave Info & MMK Price</label>
+        <input type="text" id="admMmPay" placeholder="15,000 MMK - 09xxxxxxxxx" style="width:100%; padding:8px; border-radius:8px; background:#0c0a09; color:#fff; border:1px solid #57534e; font-size:0.82rem;">
+      </div>
+      <div>
+        <label style="font-size:0.75rem; color:#a8a29e;">Rocketr / NOWPayments URL</label>
+        <input type="text" id="admGatewayUrl" placeholder="https://..." style="width:100%; padding:8px; border-radius:8px; background:#0c0a09; color:#fff; border:1px solid #57534e; font-size:0.82rem;">
+      </div>
+      <div>
+        <label style="font-size:0.75rem; color:#a8a29e;">Telegram Link</label>
+        <input type="text" id="admTgUrl" placeholder="https://t.me/..." style="width:100%; padding:8px; border-radius:8px; background:#0c0a09; color:#fff; border:1px solid #57534e; font-size:0.82rem;">
+      </div>
+    </div>
+
+    <!-- Manage Wedding Designs -->
+    <div style="background:#0c0a09; border:1px solid #44403c; border-radius:12px; padding:12px; margin-bottom:12px;">
+      <div style="font-weight:800; color:#f5d061; font-size:0.88rem; margin-bottom:8px;">
+        🖼️ Manage Wedding Templates (Add / Edit Image URLs)
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:8px; margin-bottom:8px;">
+        <input type="text" id="newDesignName" placeholder="Theme Name (e.g. 🌸 Sakura Gold)" style="padding:8px; border-radius:8px; background:#1c1917; color:#fff; border:1px solid #57534e; font-size:0.8rem;">
+        <input type="text" id="newDesignImg" placeholder="Image URL (https://raw.github...)" style="padding:8px; border-radius:8px; background:#1c1917; color:#fde047; border:1px solid #57534e; font-size:0.8rem;">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <label style="font-size:0.72rem; color:#a8a29e;">Title Color:</label>
+          <input type="color" id="newDesignTitleColor" value="#78350f" style="height:32px; width:45px;">
+          <button type="button" id="btnAddDesign" onclick="addOrUpdateDesign()" style="flex:1; background:#b45309; color:#fff; border:none; padding:8px 10px; border-radius:8px; font-weight:700; font-size:0.8rem; cursor:pointer;">
+            + Add Theme
+          </button>
+        </div>
+      </div>
+      <input type="hidden" id="editDesignIndex" value="-1">
+      <div id="adminDesignList" style="display:flex; flex-direction:column; gap:6px; max-height:190px; overflow-y:auto;"></div>
+    </div>
+
+    <button onclick="saveAdminPromoSettings()" style="width:100%; background:linear-gradient(135deg,#d4af37,#b45309); color:#fff; border:none; padding:11px; border-radius:10px; font-weight:800; cursor:pointer;">
+      💾 Save & Publish Live Wedding Settings
+    </button>
+    <div id="admSaveMsg" style="color:#34d399; font-size:0.82rem
+        <!-- Top Bar -->
+  <div class="top-bar">
+    <a href="index.html" class="back-btn">← Back to GBTK STUDIO</a>
+    <div id="passStatusBadge" class="status-pill status-free" onclick="openUpgradeModal('single')">
+      💍 Free Preview Mode — Remove Watermark ($3.00 / 7-Day Pass)
+    </div>
+  </div>
+
+  <div class="workspace">
+    <!-- Left Control Panel -->
+    <div class="controls">
+      <div class="section-title">1. Luxury Wedding Themes & Couple Photo</div>
+      <div class="form-group">
+        <label>Choose Wedding Invitation Theme:</label>
+        <select id="themeSelect" onchange="handleThemeSelectChange(this.value)" style="font-weight:700; cursor:pointer;">
+          <option value="ivorygold">🕊️ Royal Ivory & Gold Foil</option>
+          <option value="blushrose">🌸 Blush Peony & Rose Gold</option>
+          <option value="sagegarden">🌿 Sage Botanical Garden</option>
+          <option value="midnight">✨ Midnight Starry Velvet</option>
+          <option value="vogue">🤍 Minimalist Vogue Editorial</option>
+          <option value="champagne">🥂 Champagne Pearl Arch</option>
+        </select>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Upload Custom Background</label>
+          <input type="file" accept="image/*" onchange="uploadBg(event)">
+        </div>
+        <div class="form-group">
+          <label>Upload Couple Photo</label>
+          <input type="file" accept="image/*" onchange="uploadCouplePhoto(event)">
+        </div>
+      </div>
+
+      <div class="row-2" style="margin-top:6px; margin-bottom:8px; align-items:end;">
+        <div class="form-group">
+          <label>Card Layout Style</label>
+          <select id="cardLayoutSelect" onchange="changeCardLayout(this.value)">
+            <option value="classic">🎯 Classic Center</option>
+            <option value="side-photo">💑 Side Full Photo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <button type="button" id="btnRemoveCoupleBg" onclick="removeCouplePhotoBackground()" style="width:100%; background:linear-gradient(135deg,#be185d,#9333ea); color:#fff; border:none; padding:10px 12px; border-radius:10px; font-weight:700; font-size:0.82rem; cursor:pointer;">
+            ✂️ Auto Remove BG
+          </button>
+        </div>
+      </div>
+      <div id="bgRemoveStatus" style="font-size:0.75rem; color:#38bdf8; margin-bottom:8px; display:none;"></div>
+
+      <div class="row-3">
+        <div class="form-group">
+          <label>Photo Frame Shape</label>
+          <select id="photoShape" onchange="updateStyles()">
+            <option value="circle">Circle Frame</option>
+            <option value="oval">Classic Oval</option>
+            <option value="arch">Cathedral Arch</option>
+            <option value="heart">Heart Shape ♥</option>
+            <option value="hide">Hide Photo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Photo Size</label>
+          <input type="range" id="photoSize" min="65" max="135" value="92" oninput="updateStyles()">
+        </div>
+        <div class="form-group">
+          <label>Frame Border</label>
+          <input type="color" id="photoBorder" value="#d4af37" oninput="updateStyles()">
+        </div>
+      </div>
+
+      <div class="row-2" style="margin-top:6px; margin-bottom:6px;">
+        <div class="form-group">
+          <label>Photo Left / Right (X)</label>
+          <input type="range" id="photoPosX" min="-150" max="220" value="0" oninput="updatePhotoPosition()" />
+        </div>
+        <div class="form-group">
+          <label>Photo Up / Down (Y)</label>
+          <input type="range" id="photoPosY" min="-250" max="150" value="0" oninput="updatePhotoPosition()" />
+        </div>
+      </div>
+
+      <div class="section-title">2. Couple & Ceremony Details</div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>Monogram Crest (e.g. E & L)</label>
+          <input type="text" id="inCrest" value="E & L" maxlength="7" oninput="updateText()">
+        </div>
+        <div class="form-group">
+          <label>Show Crest Badge</label>
+          <select id="showCrest" onchange="updateStyles()">
+            <option value="yes">Show Monogram Crest</option>
+            <option value="no">Hide Crest</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Top Invitation Line</label>
+          <input type="text" id="inTop" value="TOGETHER WITH THEIR FAMILIES" oninput="updateText()">
+        </div>
+        <div class="form-group">
+          <label>Couple Names</label>
+          <input type="text" id="inName" value="Emma & Liam" oninput="updateText()">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Ceremony Subtitle</label>
+        <input type="text" id="inSub" value="REQUEST THE HONOR OF YOUR PRESENCE AT THEIR WEDDING" oninput="updateText()">
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Wedding Date</label>
+          <input type="text" id="inDate" value="Saturday, October 24, 2026" oninput="updateText()">
+        </div>
+        <div class="form-group">
+          <label>Ceremony Time</label>
+          <input type="text" id="inTime" value="At Four O'Clock in the Afternoon" oninput="updateText()">
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Venue & City</label>
+          <input type="text" id="inLoc" value="The Grand Rose Conservatory, NY" oninput="updateText()">
+        </div>
+        <div class="form-group">
+          <label>Reception / RSVP</label>
+          <input type="text" id="inRsvp" value="Reception to Follow • RSVP by Oct 1" oninput="updateText()">
+        </div>
+      </div>
+
+      <div class="section-title">3. Bridal Calligraphy & Metallic Foil Effects</div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>Couple Names Font</label>
+          <select id="titleFont" onchange="updateStyles()">
+            <option value="'Great Vibes', cursive">Great Vibes (Royal Script)</option>
+            <option value="'Alex Brush', cursive">Alex Brush (Classic Bridal)</option>
+            <option value="'Pinyon Script', cursive">Pinyon Script (Aristocrat)</option>
+            <option value="'Cinzel', serif">Cinzel (Luxury Editorial)</option>
+            <option value="'Playfair Display', serif">Playfair Display (Vogue Serif)</option>
+            <option value="'Cormorant Garamond', serif">Cormorant (Romantic Serif)</option>
+            <option value="'Montserrat', sans-serif">Montserrat (Modern Minimal)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Metallic Foil Effect</label>
+          <select id="titleEffect" onchange="updateStyles()">
+            <option value="effect-gold">✨ Luxury Gold Foil</option>
+            <option value="effect-rosegold">🌸 Rose Gold Foil</option>
+            <option value="effect-silver">🪙 Platinum Silver</option>
+            <option value="effect-champagne">🥂 Warm Champagne</option>
+            <option value="effect-glow">💫 Soft Bridal Glow</option>
+            <option value="none">Solid Classic Color</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Details Serif / Sans Font</label>
+          <select id="bodyFont" onchange="updateStyles()">
+            <option value="'Cormorant Garamond', serif">Cormorant Garamond (Elegant)</option>
+            <option value="'Playfair Display', serif">Playfair Display (Classic)</option>
+            <option value="'Cinzel', serif">Cinzel (Formal Caps)</option>
+            <option value="'Montserrat', sans-serif">Montserrat (Clean Modern)</option>
+            <option value="'Quicksand', sans-serif">Quicksand (Soft Rounded)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Names Font Size</label>
+          <input type="range" id="titleSize" min="1.6" max="3.2" step="0.05" value="2.35" oninput="updateStyles()">
+        </div>
+      </div>
+
+      <div class="row-3">
+        <div class="form-group">
+          <label>Solid Title Color</label>
+          <input type="color" id="titleColor" value="#78350f" oninput="updateStyles()">
+        </div>
+        <div class="form-group">
+          <label>Details Text Color</label>
+          <input type="color" id="bodyColor" value="#292524" oninput="updateStyles()">
+        </div>
+        <div class="form-group">
+          <label>Accent / Crest Color</label>
+          <input type="color" id="accentColor" value="#b45309" oninput="updateStyles()">
+        </div>
+      </div>
+
+      <div class="section-title">4. Card Box, Royal Frame & Wedding Motifs</div>
+      <div class="row-3">
+        <div class="form-group">
+          <label>Inner Box Shape</label>
+          <select id="boxShape" onchange="updateStyles()">
+            <option value="rounded">Soft Classic</option>
+            <option value="arch">Cathedral Arch</option>
+            <option value="glass">Frosted Glass</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Box Bg Color</label>
+          <input type="color" id="boxBgColor" value="#ffffff" oninput="updateStyles()">
+        </div>
+        <div class="form-group">
+          <label>Box Opacity</label>
+          <input type="range" id="boxOpacity" min="0" max="1" step="0.05" value="0.78" oninput="updateStyles()">
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Outer Card Border</label>
+          <select id="cardOverlay" onchange="updateStyles()">
+            <option value="frame-royal">Royal Gold Frame</option>
+            <option value="frame-double">Double Gold Line</option>
+            <option value="frame-arch">Golden Arch Frame</option>
+            <option value="frame-rose">Blush Rose Frame</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Inner Box Border</label>
+          <select id="boxBorder" onchange="updateStyles()">
+            <option value="1px solid rgba(212, 175, 55, 0.45)">Subtle Gold Line</option>
+            <option value="3px double #b45309">Royal Double Gold</option>
+            <option value="1.5px solid #f43f5e">Blush Rose Solid</option>
+            <option value="none">No Border</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Add Romantic Motifs (Tap to Toggle)</label>
+        <div class="sticker-bar">
+          <button type="button" class="sticker-btn" onclick="toggleSticker('rings', this)">💍 Rings</button>
+          <button type="button" class="sticker-btn" onclick="toggleSticker('doves', this)">🕊️ White Doves</button>
+          <button type="button" class="sticker-btn" onclick="toggleSticker('bouquet', this)">💐 Bouquet</button>
+          <button type="button" class="sticker-btn" onclick="toggleSticker('toast', this)">🥂 Champagne</button>
+          <button type="button" class="sticker-btn" onclick="toggleSticker('sparkles', this)">✨ Gold Sparkles</button>
+        </div>
+      </div>
+
+      <div class="btn-actions">
+        <button class="btn-pro-dl" onclick="handleExport('single')">⬇️ Download 5"x7" Print PNG</button>
+        <button class="btn-story-dl" onclick="handleExport('story')">📱 Download Mobile Evite (9:16 WhatsApp/SMS)</button>
+        <button class="btn-sheet-dl" onclick="handleExport('sheet')">🖨️ Download 2-on-1 Print Sheet (8.5"x11")</button>
+      </div>
+    </div>
+
+    <!-- Right Live Preview -->
+    <div class="preview-area">
+      <div id="invitation-card">
+        <img id="bg-img" crossorigin="anonymous" src="" alt="Wedding Background">
+        <div id="card-frame-overlay" class="frame-royal"></div>
+
+        <!-- Diagonal Watermark -->
+        <div id="watermark-layer">
+          <div class="wm-line">GBTK STUDIO PREVIEW</div>
+          <div class="wm-line">GBTK STUDIO PREVIEW</div>
+          <div class="wm-line">GBTK STUDIO PREVIEW</div>
+        </div>
+
+        <!-- Decorative Motifs -->
+        <div class="card-sticker" id="st-tl">✨</div>
+        <div class="card-sticker" id="st-tr">✨</div>
+        <div class="card-sticker" id="st-bl">💐</div>
+        <div class="card-sticker" id="st-br">🥂</div>
+        <div id="st-top-center">💍</div>
+
+        <!-- Couple Photo -->
+        <div id="couple-photo-wrap">
+          <img id="couple-img" src="" alt="Couple">
+        </div>
+
+        <!-- Invitation Content -->
+        <div class="inv-content" id="invBox">
+          <div class="inv-crest" id="outCrest">E & L</div>
+          <div class="inv-top" id="outTop">TOGETHER WITH THEIR FAMILIES</div>
+          <div class="inv-name effect-gold" id="outName">Emma & Liam</div>
+          <div class="inv-sub" id="outSub">REQUEST THE HONOR OF YOUR PRESENCE AT THEIR WEDDING</div>
+          <div class="inv-divider"></div>
+          <div class="inv-details" id="outDetails">
+            <div id="outDate">Saturday, October 24, 2026</div>
+            <div id="outTime">At Four O'Clock in the Afternoon</div>
+            <div id="outLoc" style="margin-top:4px;">The Grand Rose Conservatory, NY</div>
+          </div>
+          <div class="inv-rsvp" id="outRsvp">Reception to Follow • RSVP by Oct 1</div>
+        </div>
+      </div>
+    </div>
+  </div>
+      <!-- Upgrade Modal ($3.00 / 7-Day Party Pass) -->
+  <div id="upgradeModal" class="modal-backdrop">
+    <div class="modal-card" style="max-height: 92vh; overflow-y: auto;">
+      <button class="modal-close" onclick="closeUpgradeModal()">×</button>
+      <h3>💍 Your Wedding Suite Looks Timeless!</h3>
+      <p>Unlock <strong>Zero Watermark</strong> 300 DPI downloads for 7 full days ($3.00 one-time):</p>
+
+      <div id="step-plan-info">
+        <div class="plan-box">
+          <div style="font-weight:800; color:#f5d061; font-size:0.95rem; margin-bottom:6px;">💍 7-Day Wedding Pass — $3.00 (One-Time)</div>
+          <ul>
+            <li>✅ <strong>Zero Watermark</strong> 300 DPI Print & Mobile Evite</li>
+            <li>✅ Unlimited edits & downloads for <strong>7 Full Days</strong></li>
+            <li>✅ Keep your current wedding design — no work lost!</li>
+          </ul>
+        </div>
+
+        <button type="button" class="btn-buy-pass" onclick="document.getElementById('step-plan-info').style.display='none'; document.getElementById('step-payment-box').style.display='block';">
+          💳 Proceed to Payment ($3.00) →
+        </button>
+
+        <button type="button" class="btn-free-wm" onclick="exportWithWatermark()">
+          Download Free Preview (With Watermark)
+        </button>
+      </div>
+
+      <div id="step-payment-box" style="display:none; text-align:left;">
+        <label style="font-size:0.82rem; font-weight:700; color:#fde68a; display:block; margin-bottom:6px;">Select Payment Method ($3.00 / 15,000 MMK):</label>
+        <select id="modalPayMethod" onchange="switchModalPay(this.value)" style="width:100%; padding:10px; border-radius:10px; background:#0c0a09; color:#fff; border:1.5px solid #d4af37; font-weight:700; margin-bottom:12px;">
+          <option value="crypto_direct">🪙 Direct USDT (BEP20) / BNB</option>
+          <option value="mm_qr">🇲🇲 KBZ Pay / Wave Money (Myanmar)</option>
+          <option value="gateway">💳 Card / Global Crypto (Rocketr / NOWPayments)</option>
+        </select>
+
+        <div id="pay-crypto_direct" style="background:#0c0a09; padding:12px; border-radius:12px; border:1px solid #44403c; font-size:0.82rem; margin-bottom:12px;">
+          <div style="color:#34d399; font-weight:700; margin-bottom:4px;">Send $3.00 USDT (BEP20) or BNB:</div>
+          <input type="text" readonly value="0x0ed6952e661723008713B2729A8AaADFfcF64dc1" onclick="this.select(); navigator.clipboard?.writeText(this.value);" style="width:100%; padding:8px; border-radius:8px; background:#1c1917; color:#fde047; border:1px solid #57534e; font-size:0.78rem; margin-bottom:6px;">
+          <div style="color:#a8a29e; font-size:0.75rem;">Tap address above to copy. Send receipt to Telegram below for your instant 7-Day Magic Link!</div>
+        </div>
+
+        <div id="pay-mm_qr" style="display:none; background:#0c0a09; padding:12px; border-radius:12px; border:1px solid #44403c; font-size:0.82rem; margin-bottom:12px;">
+          <div style="color:#38bdf8; font-weight:700; margin-bottom:4px;">KBZ Pay / Wave Money — 15,000 MMK:</div>
+          <div style="color:#f5f5f4; margin-bottom:4px;">Account / Phone: <strong>09250534088</strong></div>
+          <div style="color:#a8a29e; font-size:0.75rem;">Send transfer screenshot via Telegram below for instant 7-Day Pass activation.</div>
+        </div>
+
+        <div id="pay-gateway" style="display:none; background:#0c0a09; padding:12px; border-radius:12px; border:1px solid #44403c; font-size:0.82rem; margin-bottom:12px;">
+          <a href="https://nowpayments.io/payment/?iid=4392559834" target="_blank" style="display:block; text-align:center; background:#b45309; color:#fff; padding:10px; border-radius:10px; text-decoration:none; font-weight:700;">
+            🌐 Pay $3.00 Online Now →
+          </a>
+        </div>
+
+        <a href="https://t.me/tharlin29" target="_blank" style="display:block; text-align:center; background:#0284c7; color:#fff; padding:11px; border-radius:12px; text-decoration:none; font-weight:700; font-size:0.9rem; margin-bottom:8px;">
+          ✈️ Send Receipt on Telegram (Get Instant Pass Link)
+        </a>
+
+        <button type="button" onclick="document.getElementById('step-payment-box').style.display='none'; document.getElementById('step-plan-info').style.display='block';" style="width:100%; background:none; border:none; color:#a8a29e; font-size:0.8rem; cursor:pointer;">
+          ← Back
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+    let isPassActive = false;
+    let pendingExportType = 'single';
+
+    function switchModalPay(val) {
+      document.getElementById('pay-crypto_direct').style.display = (val === 'crypto_direct') ? 'block' : 'none';
+      document.getElementById('pay-mm_qr').style.display = (val === 'mm_qr') ? 'block' : 'none';
+      document.getElementById('pay-gateway').style.display = (val === 'gateway') ? 'block' : 'none';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') === '1') {
+        document.getElementById('admin-pass-panel').style.display = 'block';
+      }
+      const passParam = params.get('pass');
+      if (passParam) {
+        const expiry = validatePassToken(passParam);
+        if (expiry && expiry > Date.now()) {
+          localStorage.setItem('gbtk_wedding_pass_exp', expiry.toString());
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      }
+      const savedExp = parseInt(localStorage.getItem('gbtk_wedding_pass_exp') || '0', 10);
+      if (savedExp > Date.now()) {
+        activateSevenDayPass(savedExp);
+      }
+      loadLivePromoSettings();
+    });
+
+    function generateSevenDayLink() {
+      const expTimestamp = Date.now() + SEVEN_DAYS_MS;
+      const encoded = btoa(`GBTK7D-${expTimestamp}`).replace(/=/g, '');
+      const fullUrl = `${window.location.origin}${window.location.pathname}?pass=${encoded}`;
+      const box = document.getElementById('generated-link-box');
+      const input = document.getElementById('magicLinkOutput');
+      box.style.display = 'block';
+      input.value = fullUrl;
+      input.select();
+      navigator.clipboard?.writeText(fullUrl);
+    }
+
+    function validatePassToken(token) {
+      try {
+        const decoded = atob(token);
+        if (decoded.startsWith('GBTK7D-')) {
+          const ts = parseInt(decoded.split('-')[1], 10);
+          if (!isNaN(ts)) return ts;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function activateSevenDayPass(expTimestamp) {
+      isPassActive = true;
+      document.getElementById('watermark-layer').style.display = 'none';
+      const remainingMs = expTimestamp - Date.now();
+      const days = Math.floor(remainingMs / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((remainingMs / (1000 * 60 * 60)) % 24);
+      const badge = document.getElementById('passStatusBadge');
+      badge.className = 'status-pill status-pro';
+      badge.onclick = null;
+      badge.innerText = `💍 7-Day Wedding Pass Active (${days}d ${hours}h left)`;
+    }
+
+    function handleExport(type) {
+      pendingExportType = type;
+      if (isPassActive) runExport(type);
+      else openUpgradeModal(type);
+    }
+
+    function openUpgradeModal(type) {
+      pendingExportType = type;
+      document.getElementById('upgradeModal').style.display = 'flex';
+    }
+
+    function closeUpgradeModal() {
+      document.getElementById('upgradeModal').style.display = 'none';
+    }
+
+    function exportWithWatermark() {
+      closeUpgradeModal();
+      runExport(pendingExportType);
+    }
+
+    function runExport(type) {
+      if (type === 'single') downloadSingle();
+      else if (type === 'story') downloadMobileEvite();
+      else if (type === 'sheet') downloadTwoUpSheet();
+    }
+
+    function updateText() {
+      document.getElementById('outCrest').innerText = document.getElementById('inCrest').value;
+      document.getElementById('outTop').innerText = document.getElementById('inTop').value;
+      document.getElementById('outName').innerText = document.getElementById('inName').value;
+      document.getElementById('outSub').innerText = document.getElementById('inSub').value;
+      document.getElementById('outDate').innerText = document.getElementById('inDate').value;
+      document.getElementById('outTime').innerText = document.getElementById('inTime').value;
+      document.getElementById('outLoc').innerText = document.getElementById('inLoc').value;
+      document.getElementById('outRsvp').innerText = document.getElementById('inRsvp').value;
+    }
+
+    function hexToRgb(hex) {
+      const bigint = parseInt(hex.slice(1), 16);
+      return `${(bigint >> 16) & 255}, ${(bigint >> 8) & 255}, ${bigint & 255}`;
+    }
+
+    function applyWeddingTheme(theme) {
+      const card = document.getElementById('invitation-card');
+      const img = document.getElementById('bg-img');
+      img.style.display = 'none';
+
+      if (theme === 'ivorygold') {
+        card.style.background = 'linear-gradient(180deg, #fffdf9 0%, #f9f3e6 55%, #f3e6cf 100%)';
+        document.getElementById('titleFont').value = "'Great Vibes', cursive";
+        document.getElementById('titleEffect').value = 'effect-gold';
+        document.getElementById('bodyColor').value = '#292524';
+        document.getElementById('accentColor').value = '#b45309';
+        document.getElementById('boxBgColor').value = '#ffffff';
+        document.getElementById('boxOpacity').value = '0.78';
+        document.getElementById('cardOverlay').value = 'frame-royal';
+      } else if (theme === 'blushrose') {
+        card.style.background = 'radial-gradient(circle at top, #fff1f2 0%, #ffe4e6 55%, #fecdd3 100%)';
+        document.getElementById('titleFont').value = "'Alex Brush', cursive";
+        document.getElementById('titleEffect').value = 'effect-rosegold';
+        document.getElementById('bodyColor').value = '#881337';
+        document.getElementById('accentColor').value = '#be123c';
+        document.getElementById('boxBgColor').value = '#ffffff';
+        document.getElementById('boxOpacity').value = '0.84';
+        document.getElementById('cardOverlay').value = 'frame-rose';
+      } else if (theme === 'sagegarden') {
+        card.style.background = 'linear-gradient(180deg, #f7fee7 0%, #ecfdf5 55%, #d1fae5 100%)';
+        document.getElementById('titleFont').value = "'Playfair Display', serif";
+        document.getElementById('titleEffect').value = 'none';
+        document.getElementById('titleColor').value = '#14532d';
+        document.getElementById('bodyColor').value = '#1e293b';
+        document.getElementById('accentColor').value = '#15803d';
+        document.getElementById('boxBgColor').value = '#ffffff';
+        document.getElementById('boxOpacity').value = '0.85';
+        document.getElementById('cardOverlay').value = 'frame-double';
+      } else if (theme === 'midnight') {
+        card.style.background = 'radial-gradient(circle at center, #1e293b 0%, #0f172a 65%, #020617 100%)';
+        document.getElementById('titleFont').value = "'Pinyon Script', cursive";
+        document.getElementById('titleEffect').value = 'effect-gold';
+        document.getElementById('bodyColor').value = '#f8fafc';
+        document.getElementById('accentColor').value = '#f5d061';
+        document.getElementById('boxBgColor').value = '#0f172a';
+        document.getElementById('boxOpacity').value = '0.68';
+        document.getElementById('cardOverlay').value = 'frame-double';
+      } else if (theme === 'vogue') {
+        card.style.background = '#ffffff';
+        document.getElementById('titleFont').value = "'Cinzel', serif";
+        document.getElementById('titleEffect').value = 'none';
+        document.getElementById('titleColor').value = '#09090b';
+        document.getElementById('bodyColor').value = '#27272a';
+        document.getElementById('accentColor').value = '#52525b';
+        document.getElementById('boxBgColor').value = '#fafafa';
+        document.getElementById('boxOpacity').value = '0.92';
+        document.getElementById('cardOverlay').value = 'frame-double';
+      } else if (theme === 'champagne') {
+        card.style.background = 'linear-gradient(135deg, #fefce8 0%, #fef3c7 50%, #fde68a 100%)';
+        document.getElementById('titleFont').value = "'Great Vibes', cursive";
+        document.getElementById('titleEffect').value = 'effect-champagne';
+        document.getElementById('bodyColor').value = '#451a03';
+        document.getElementById('accentColor').value = '#92400e';
+        document.getElementById('boxShape').value = 'arch';
+        document.getElementById('boxBgColor').value = '#fffbeb';
+        document.getElementById('boxOpacity').value = '0.86';
+        document.getElementById('cardOverlay').value = 'frame-arch';
+      }
+      updateStyles();
+    }
+
+    function updateStyles() {
+      const nameEl = document.getElementById('outName');
+      const boxEl = document.getElementById('invBox');
+      const photoWrap = document.getElementById('couple-photo-wrap');
+      const overlayEl = document.getElementById('card-frame-overlay');
+      const crestEl = document.getElementById('outCrest');
+
+      crestEl.style.display = document.getElementById('showCrest').value === 'yes' ? 'inline-flex' : 'none';
+      const aColor = document.getElementById('accentColor').value;
+      crestEl.style.borderColor = aColor;
+      crestEl.style.color = aColor;
+
+      nameEl.style.fontFamily = document.getElementById('titleFont').value;
+      nameEl.style.fontSize = document.getElementById('titleSize').value + 'rem';
+
+      const bFont = document.getElementById('bodyFont').value;
+      document.getElementById('outDetails').style.fontFamily = bFont;
+      document.getElementById('outSub').style.fontFamily = bFont;
+
+      const effect = document.getElementById('titleEffect').value;
+      nameEl.className = 'inv-name ' + (effect !== 'none' ? effect : '');
+      const foilEffects = ['effect-gold', 'effect-rosegold', 'effect-silver', 'effect-champagne'];
+      if (!foilEffects.includes(effect)) {
+        nameEl.style.color = document.getElementById('titleColor').value;
+      }
+
+      const bColor = document.getElementById('bodyColor').value;
+      document.getElementById('outTop').style.color = aColor;
+      document.getElementById('outRsvp').style.color = aColor;
+      document.getElementById('outSub').style.color = bColor;
+      document.getElementById('outDetails').style.color = bColor;
+
+      const bShape = document.getElementById('boxShape').value;
+      boxEl.className = 'inv-content' + (bShape === 'arch' ? ' box-arch' : bShape === 'glass' ? ' box-glass' : '');
+      const rgb = hexToRgb(document.getElementById('boxBgColor').value);
+      const op = document.getElementById('boxOpacity').value;
+      boxEl.style.background = `rgba(${rgb}, ${op})`;
+      boxEl.style.border = document.getElementById('boxBorder').value;
+
+      const ov = document.getElementById('cardOverlay').value;
+      overlayEl.className = ov !== 'none' ? ov : '';
+
+      const pShape = document.getElementById('photoShape').value;
+      const pSize = document.getElementById('photoSize').value + 'px';
+      const card = document.getElementById('invitation-card');
+      const img = document.getElementById('couple-img');
+
+      photoWrap.style.width = pSize;
+      photoWrap.style.height = pSize;
+      photoWrap.style.borderColor = document.getElementById('photoBorder').value;
+      photoWrap.className = '';
+
+      if (pShape === 'hide') {
+        photoWrap.style.display = 'none';
+      } else if (img.src) {
+        photoWrap.style.display = 'block';
+        if (pShape === 'circle') photoWrap.style.borderRadius = '50%';
+        else if (pShape === 'oval') photoWrap.classList.add('shape-oval');
+        else if (pShape === 'arch') photoWrap.classList.add('shape-arch');
+        else if (pShape === 'heart') photoWrap.classList.add('shape-heart');
+      }
+
+      if (card && img) {
+        if (card.classList.contains('layout-side-photo')) {
+          img.style.width = (parseInt(document.getElementById('photoSize').value, 10) * 1.55) + 'px';
+          img.style.height = 'auto';
+        } else {
+          img.style.width = '100%';
+          img.style.height = '100%';
+        }
+      }
+      updatePhotoPosition();
+    }
+
+    function changeCardLayout(mode) {
+      const card = document.getElementById('invitation-card');
+      if (!card) return;
+      if (mode === 'side-photo') card.classList.add('layout-side-photo');
+      else card.classList.remove('layout-side-photo');
+      updateStyles();
+    }
+
+    function updatePhotoPosition() {
+      const wrap = document.getElementById('couple-photo-wrap');
+      const xEl = document.getElementById('photoPosX');
+      const yEl = document.getElementById('photoPosY');
+      if (!wrap || !xEl || !yEl) return;
+      wrap.style.transform = `translate(${xEl.value}px, ${yEl.value}px)`;
+    }
+
+    function toggleSticker(type, btn) {
+      btn.classList.toggle('active');
+      const active = btn.classList.contains('active');
+      if (type === 'rings') {
+        const el = document.getElementById('st-top-center');
+        el.innerText = '💍';
+        el.style.display = active ? 'block' : 'none';
+      } else if (type === 'doves') {
+        const el = document.getElementById('st-top-center');
+        el.innerText = '🕊️';
+        el.style.display = active ? 'block' : 'none';
+      } else if (type === 'sparkles') {
+        document.getElementById('st-tl').innerText = '✨';
+        document.getElementById('st-tr').innerText = '✨';
+        document.getElementById('st-tl').style.display = active ? 'block' : 'none';
+        document.getElementById('st-tr').style.display = active ? 'block' : 'none';
+      } else if (type === 'bouquet') {
+        document.getElementById('st-bl').innerText = '💐';
+        document.getElementById('st-bl').style.display = active ? 'block' : 'none';
+      } else if (type === 'toast') {
+        document.getElementById('st-br').innerText = '🥂';
+        document.getElementById('st-br').style.display = active ? 'block' : 'none';
+      }
+    }
+
+    function uploadBg(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = document.getElementById('bg-img');
+        img.src = e.target.result;
+        img.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function uploadCouplePhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('couple-img').src = e.target.result;
+        document.getElementById('couple-photo-wrap').style.display = 'block';
+        updateStyles();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* AI Photo Cutout (Mobile-Optimized 384px) */
+    let imglyRemoveBgFn = null;
+    function resizeImageForAI(src, maxDim = 384) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Image resize failed')), 'image/jpeg', 0.9);
+        };
+        img.onerror = () => reject(new Error('Failed to load image'));
+        img.src = src;
+      });
+    }
+
+        async function removeCouplePhotoBackground() {
+      const coupleImg = document.getElementById('couple-img');
+      const btn = document.getElementById('btnRemoveCoupleBg');
+      const status = document.getElementById('bgRemoveStatus');
+
+      if (!coupleImg || !coupleImg.src || (coupleImg.src.startsWith('http') && !coupleImg.src.startsWith('data:'))) {
+        alert('Please upload a couple photo first using "Upload Couple Photo".');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = '⏳ Removing BG...';
+      status.style.display = 'block';
+      status.style.color = '#fbbf24';
+      status.innerText = 'Preparing image and loading AI cutout model...';
+
+      try {
+        const resizedBlob = await resizeImageForAI(coupleImg.src, 384);
+        if (!imglyRemoveBgFn) {
+          const mod = await import('https://esm.sh/@imgly/background-removal@1.4.5');
+          imglyRemoveBgFn = mod.removeBackground || mod.default;
+        }
+        status.innerText = 'Downloading AI model: 0%...';
+        const blob = await imglyRemoveBgFn(resizedBlob, {
+          model: 'small',
+          progress: (key, current, total) => {
+            if (total > 0) {
+              const pct = Math.round((current / total) * 100);
+              status.innerText = key.includes('fetch')
+                ? `Downloading AI model (1st time only): ${pct}%...`
+                : `Cutting out photo: ${pct}%...`;
+            }
+          }
+        });
+
+        const reader = new FileReader();
+        reader.onloadend = function() {
+          coupleImg.src = reader.result;
+          const xEl = document.getElementById('photoPosX');
+          const yEl = document.getElementById('photoPosY');
+          if (xEl) xEl.value = 0;
+          if (yEl) yEl.value = 0;
+          const layoutSel = document.getElementById('cardLayoutSelect');
+          if (layoutSel && layoutSel.value !== 'side-photo') {
+            layoutSel.value = 'side-photo';
+            changeCardLayout('side-photo');
+          } else {
+            updatePhotoPosition();
+          }
+          status.style.color = '#34d399';
+          status.innerText = '✅ Background removed! Use position & size sliders to adjust.';
+          btn.disabled = false;
+          btn.innerText = '✂️ Auto Remove BG';
+        };
+        reader.readAsDataURL(blob);
+      } catch (err) {
+        console.error('BG Remove Error:', err);
+        status.style.color = '#f87171';
+        status.innerText = '❌ Background removal failed (' + (err.message || 'Network error') + '). Please try again.';
+        btn.disabled = false;
+        btn.innerText = '✂️ Auto Remove BG';
+      }
+    }
+
+    /* High-Res Exports */
+    function downloadSingle() {
+      const card = document.getElementById('invitation-card');
+      html2canvas(card, { scale: 3, useCORS: true }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = isPassActive ? 'GBTK-PRO-Wedding-5x7.png' : 'GBTK-Preview-Wedding-5x7.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+    }
+
+    function downloadMobileEvite() {
+      const card = document.getElementById('invitation-card');
+      html2canvas(card, { scale: 3, useCORS: true }).then(cardCanvas => {
+        const story = document.createElement('canvas');
+        story.width = 1080;
+        story.height = 1920;
+        const ctx = story.getContext('2d');
+        ctx.fillStyle = '#fafaf9';
+        ctx.fillRect(0, 0, story.width, story.height);
+        const targetW = 940;
+        const targetH = Math.round(targetW * (7 / 5));
+        ctx.shadowColor = 'rgba(0,0,0,0.18)';
+        ctx.shadowBlur = 35;
+        ctx.drawImage(cardCanvas, (story.width - targetW) / 2, (story.height - targetH) / 2, targetW, targetH);
+        const link = document.createElement('a');
+        link.download = isPassActive ? 'GBTK-PRO-Wedding-Evite.png' : 'GBTK-Preview-Wedding-Evite.png';
+        link.href = story.toDataURL('image/png');
+        link.click();
+      });
+    }
+
+    function downloadTwoUpSheet() {
+      const card = document.getElementById('invitation-card');
+      html2canvas(card, { scale: 3, useCORS: true }).then(cardCanvas => {
+        const sheet = document.createElement('canvas');
+        sheet.width = 3300;
+        sheet.height = 2550;
+        const ctx = sheet.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, sheet.width, sheet.height);
+        const cardW = 1500, cardH = 2100, yPos = (sheet.height - cardH) / 2;
+        ctx.drawImage(cardCanvas, 100, yPos, cardW, cardH);
+        ctx.drawImage(cardCanvas, 1700, yPos, cardW, cardH);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.setLineDash([15, 15]);
+        ctx.beginPath();
+        ctx.moveTo(1650, 100);
+        ctx.lineTo(1650, 2450);
+        ctx.stroke();
+        const link = document.createElement('a');
+        link.download = isPassActive ? 'GBTK-PRO-Wedding-2UpSheet.png' : 'GBTK-Preview-Wedding-2UpSheet.png';
+        link.href = sheet.toDataURL('image/png');
+        link.click();
+      });
+    }
+
+    /* Admin Template & Firestore Live Sync */
+    const builtInList = [
+      { key: 'ivorygold', defaultName: '🕊️ Royal Ivory & Gold Foil' },
+      { key: 'blushrose', defaultName: '🌸 Blush Peony & Rose Gold' },
+      { key: 'sagegarden', defaultName: '🌿 Sage Botanical Garden' },
+      { key: 'midnight', defaultName: '✨ Midnight Starry Velvet' },
+      { key: 'vogue', defaultName: '🤍 Minimalist Vogue Editorial' },
+      { key: 'champagne', defaultName: '🥂 Champagne Pearl Arch' }
+    ];
+    let builtInOverrides = {};
+    let customDesigns = [];
+    let editingBuiltInKey = null;
+
+    function handleThemeSelectChange(val) {
+      if (val.startsWith('custom_')) {
+        const idx = parseInt(val.replace('custom_', ''), 10);
+        const item = customDesigns[idx];
+        if (!item) return;
+        const img = document.getElementById('bg-img');
+        img.src = item.img;
+        img.style.display = 'block';
+        document.getElementById('titleColor').value = item.titleColor || '#78350f';
+        document.getElementById('titleEffect').value = 'none';
+        document.getElementById('boxBgColor').value = '#ffffff';
+        document.getElementById('boxOpacity').value = '0.82';
+        updateStyles();
+      } else {
+        applyWeddingTheme(val);
+        if (builtInOverrides[val]) {
+          const ov = builtInOverrides[val];
+          if (ov.img) {
+            const img = document.getElementById('bg-img');
+            img.src = ov.img;
+            img.style.display = 'block';
+          }
+          if (ov.titleColor) {
+            document.getElementById('titleColor').value = ov.titleColor;
+            updateStyles();
+          }
+        }
+      }
+    }
+
+    function renderThemeGrid() {
+      const select = document.getElementById('themeSelect');
+      if (!select) return;
+      const currentVal = select.value || 'ivorygold';
+      builtInList.forEach(item => {
+        const opt = select.querySelector(`option[value="${item.key}"]`);
+        if (opt) opt.innerText = (builtInOverrides[item.key]?.name) || item.defaultName;
+      });
+      select.querySelectorAll('.custom-admin-opt').forEach(el => el.remove());
+      customDesigns.forEach((item, idx) => {
+        const opt = document.createElement('option');
+        opt.value = `custom_${idx}`;
+        opt.className = 'custom-admin-opt';
+        opt.innerText = item.name;
+        select.appendChild(opt);
+      });
+      if (select.querySelector(`option[value="${currentVal}"]`)) select.value = currentVal;
+    }
+
+    function renderAdminDesignList() {
+      const list = document.getElementById('adminDesignList');
+      if (!list) return;
+      const builtInHtml = builtInList.map(item => {
+        const ov = builtInOverrides[item.key] || {};
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#1c1917; padding:6px 10px; border-radius:8px; font-size:0.78rem; gap:8px; border-left:3px solid #10b981;">
+            <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+              <strong style="color:#34d399;">${ov.name || item.defaultName}</strong>
+              <span style="color:#a8a29e; margin-left:6px;">${ov.img || '(Built-in Gradient)'}</span>
+            </div>
+            <button type="button" onclick="editBuiltInItem('${item.key}')" style="background:#0284c7; color:#fff; border:none; padding:4px 10px; border-radius:6px; cursor:pointer; font-size:0.72rem;">Edit</button>
+          </div>`;
+      }).join('');
+
+      const customHtml = customDesigns.map((d, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#1c1917; padding:6px 10px; border-radius:8px; font-size:0.78rem; gap:8px; border-left:3px solid #d4af37;">
+          <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            <strong style="color:#fff;">${d.name}</strong>
+            <span style="color:#a8a29e; margin-left:6px;">${d.img}</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" onclick="editDesignItem(${i})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:0.72rem;">Edit</button>
+            <button type="button" onclick="deleteDesignItem(${i})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:0.72rem;">Del</button>
+          </div>
+        </div>`).join('');
+
+      list.innerHTML = builtInHtml + customHtml;
+    }
+
+    function editBuiltInItem(key) {
+      const meta = builtInList.find(b => b.key === key);
+      const ov = builtInOverrides[key] || {};
+      editingBuiltInKey = key;
+      document.getElementById('editDesignIndex').value = '-1';
+      document.getElementById('newDesignName').value = ov.name || (meta ? meta.defaultName : '');
+      document.getElementById('newDesignImg').value = ov.img || '';
+      document.getElementById('newDesignTitleColor').value = ov.titleColor || '#78350f';
+      document.getElementById('btnAddDesign').innerText = '✓ Update Default';
+    }
+
+    function editDesignItem(i) {
+      const d = customDesigns[i];
+      editingBuiltInKey = null;
+      document.getElementById('newDesignName').value = d.name;
+      document.getElementById('newDesignImg').value = d.img;
+      document.getElementById('newDesignTitleColor').value = d.titleColor || '#78350f';
+      document.getElementById('editDesignIndex').value = i;
+      document.getElementById('btnAddDesign').innerText = '✓ Update';
+    }
+
+    function addOrUpdateDesign() {
+      const name = document.getElementById('newDesignName').value.trim();
+      const img = document.getElementById('newDesignImg').value.trim();
+      const titleColor = document.getElementById('newDesignTitleColor').value;
+      const editIdx = parseInt(document.getElementById('editDesignIndex').value, 10);
+      const select = document.getElementById('themeSelect');
+      if (!name || !img) return alert('Please enter both Theme Name and Image URL.');
+
+      if (editingBuiltInKey) {
+        builtInOverrides[editingBuiltInKey] = { name, img, titleColor };
+        if (select && select.value === editingBuiltInKey) handleThemeSelectChange(editingBuiltInKey);
+        editingBuiltInKey = null;
+        document.getElementById('btnAddDesign').innerText = '+ Add Theme';
+      } else if (editIdx >= 0) {
+        customDesigns[editIdx] = { name, img, titleColor };
+        if (select && select.value === `custom_${editIdx}`) handleThemeSelectChange(`custom_${editIdx}`);
+        document.getElementById('editDesignIndex').value = '-1';
+        document.getElementById('btnAddDesign').innerText = '+ Add Theme';
+      } else {
+        customDesigns.push({ name, img, titleColor });
+      }
+      document.getElementById('newDesignName').value = '';
+      document.getElementById('newDesignImg').value = '';
+      renderAdminDesignList();
+      renderThemeGrid();
+    }
+
+    function deleteDesignItem(i) {
+      customDesigns.splice(i, 1);
+      const select = document.getElementById('themeSelect');
+      if (select && select.value.startsWith('custom_')) {
+        select.value = 'ivorygold';
+        handleThemeSelectChange('ivorygold');
+      }
+      renderAdminDesignList();
+      renderThemeGrid();
+    }
+
+    async function loadLivePromoSettings() {
+      try {
+        const doc = await db.collection('settings').doc('wedding_pro').get();
+        if (doc.exists) {
+          const d = doc.data();
+          if (!isPassActive && d.topBadge) document.getElementById('passStatusBadge').innerText = d.topBadge;
+          if (d.priceTitle) document.querySelector('#step-plan-info .plan-box div').innerText = d.priceTitle;
+          if (d.btnText) document.querySelector('#step-plan-info .btn-buy-pass').innerText = d.btnText;
+          if (d.bullets) {
+            const lines = d.bullets.split('\n').filter(l => l.trim() !== '');
+            document.querySelector('#step-plan-info .plan-box ul').innerHTML = lines.map(line => `<li>${line}</li>`).join('');
+          }
+          if (d.usdt) document.querySelector('#pay-crypto_direct input').value = d.usdt;
+          if (d.mmPay) document.querySelector('#pay-mm_qr strong').innerText = d.mmPay;
+          if (d.gatewayUrl) document.querySelector('#pay-gateway a').href = d.gatewayUrl;
+          if (d.tgUrl) document.querySelector('#step-payment-box a[href*="t.me"]').href = d.tgUrl;
+
+          builtInOverrides = d.builtInOverrides || {};
+          customDesigns = Array.isArray(d.customDesigns) ? d.customDesigns : [];
+
+          if (document.getElementById('admPriceTitle')) {
+            document.getElementById('admPriceTitle').value = d.priceTitle || '';
+            document.getElementById('admBtnText').value = d.btnText || '';
+            document.getElementById('admTopBadge').value = d.topBadge || '';
+            document.getElementById('admBullets').value = d.bullets || '';
+            document.getElementById('admUsdt').value = d.usdt || '';
+            document.getElementById('admMmPay').value = d.mmPay || '';
+            document.getElementById('admGatewayUrl').value = d.gatewayUrl || '';
+            document.getElementById('admTgUrl').value = d.tgUrl || '';
+          }
+        }
+      } catch (err) {
+        console.log('Wedding settings load error:', err);
+      }
+      renderThemeGrid();
+      renderAdminDesignList();
+      if (builtInOverrides['ivorygold']) handleThemeSelectChange('ivorygold');
+    }
+
+    async function saveAdminPromoSettings() {
+      const payload = {
+        priceTitle: document.getElementById('admPriceTitle').value.trim(),
+        btnText: document.getElementById('admBtnText').value.trim(),
+        topBadge: document.getElementById('admTopBadge').value.trim(),
+        bullets: document.getElementById('admBullets').value.trim(),
+        usdt: document.getElementById('admUsdt').value.trim(),
+        mmPay: document.getElementById('admMmPay').value.trim(),
+        gatewayUrl: document.getElementById('admGatewayUrl').value.trim(),
+        tgUrl: document.getElementById('admTgUrl').value.trim(),
+        builtInOverrides: builtInOverrides,
+        customDesigns: customDesigns,
+        updatedAt: Date.now()
+      };
+      try {
+        await db.collection('settings').doc('wedding_pro').set(payload, { merge: true });
+        await loadLivePromoSettings();
+        const msg = document.getElementById('admSaveMsg');
+        msg.style.display = 'block';
+        setTimeout(() => { msg.style.display = 'none'; }, 3500);
+      } catch (err) {
+        alert('Error saving settings: ' + err.message);
+      }
+    }
+  </script>
+</body>
+</html>
