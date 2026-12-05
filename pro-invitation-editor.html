@@ -276,16 +276,24 @@
       background: #1e293b; border: 2px dashed #10b981; border-radius: 16px;
       padding: 16px; display: none;
     }    /* New Side-by-Side Full Photo Layout (Preserves Classic Center Layout) */
-        #invitation-card.layout-side-photo #child-photo-wrap {
+    #invitation-card.layout-side-photo #child-photo-wrap {
       position: absolute !important;
       left: 12px !important;
       bottom: 12px !important;
       top: auto !important;
+      width: auto !important;
+      height: auto !important;
       margin: 0 !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      overflow: visible !important;
       z-index: 4;
       pointer-events: none;
     }
-    #invitation-card.layout-side-photo #child-photo {
+    #invitation-card.layout-side-photo #child-img {
+      width: 145px;
       height: auto !important;
       max-height: 380px !important;
       object-fit: contain !important;
@@ -293,13 +301,13 @@
       border: none !important;
       box-shadow: none !important;
     }
-    #invitation-card.layout-side-photo .text-box,
-    #invitation-card.layout-side-photo #textBox {
+    #invitation-card.layout-side-photo #invBox {
       margin-left: auto !important;
-      margin-right: 12px !important;
-      width: 55% !important;
+      margin-right: 10px !important;
+      width: 56% !important;
       padding: 14px 10px !important;
     }
+
   </style>
 </head>
 <body>
@@ -1446,7 +1454,6 @@
       }
     }
 
-            }
         function updatePhotoPosition() {
       const wrap = document.getElementById('child-photo-wrap');
       const xEl = document.getElementById('photoPosX');
@@ -1455,18 +1462,24 @@
       wrap.style.transform = `translate(${xEl.value}px, ${yEl.value}px)`;
     }
 
-    const _origUpdateStyles = window.updateStyles;
+        const _origUpdateStyles = window.updateStyles;
     window.updateStyles = function() {
       if (typeof _origUpdateStyles === 'function') _origUpdateStyles();
       const card = document.getElementById('invitation-card');
-      const img = document.getElementById('child-photo');
+      const img = document.getElementById('child-img');
       const sizeEl = document.getElementById('photoSize');
-      if (card && card.classList.contains('layout-side-photo') && img && sizeEl) {
-        img.style.width = (parseInt(sizeEl.value, 10) * 1.45) + 'px';
-        img.style.height = 'auto';
+      if (card && img && sizeEl) {
+        if (card.classList.contains('layout-side-photo')) {
+          img.style.width = (parseInt(sizeEl.value, 10) * 1.55) + 'px';
+          img.style.height = 'auto';
+        } else {
+          img.style.width = '100%';
+          img.style.height = '100%';
+        }
       }
       updatePhotoPosition();
     };
+
     
   </script>
 </body>
