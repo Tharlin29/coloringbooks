@@ -427,8 +427,8 @@
         <div class="form-group">
           <label>Card Layout Style</label>
           <select id="cardLayoutSelect" onchange="changeCardLayout(this.value)">
-            <option value="classic">🎯 Classic Center (မူလအလယ်ပုံစံ)</option>
-            <option value="side-photo">🧍 Side Full Photo (ဘေးတိုက်ပုံအပြည့်)</option>
+            <option value="classic">🎯 Classic Center </option>
+            <option value="side-photo">🧍 Side Full Photo </option>
           </select>
         </div>
         <div class="form-group">
@@ -1366,52 +1366,86 @@
 
     let imglyRemoveBgFn = null;
 
+        function resizeImageForAI(src, maxDim = 768) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Image resize failed')), 'image/jpeg', 0.9);
+        };
+        img.onerror = () => reject(new Error('Failed to load image'));
+        img.src = src;
+      });
+    }
+
     async function removeChildPhotoBackground() {
       const childImg = document.getElementById('child-photo') || document.querySelector('#child-photo-wrap img');
       const btn = document.getElementById('btnRemoveChildBg');
       const status = document.getElementById('bgRemoveStatus');
 
       if (!childImg || !childImg.src || (childImg.src.startsWith('http') && !childImg.src.startsWith('data:'))) {
-        alert('ကျေးဇူးပြု၍ "Upload Child\'s Photo" မှ ကလေးပုံကို အရင်ရွေးချယ်တင်ပါ။');
+        alert('Please upload a child photo first using "Upload Child\'s Photo".');
         return;
       }
 
       btn.disabled = true;
-      btn.innerText = '⏳ AI Removing Background...';
+      btn.innerText = '⏳ Removing BG...';
       status.style.display = 'block';
       status.style.color = '#fbbf24';
-      status.innerText = 'ပထမဆုံးအကြိမ် AI Model ဒေါင်းလုဒ်ဆွဲနေပါသည် (၁၀–၁၅ စက္ကန့်ခန့် စောင့်ပေးပါ)...';
+      status.innerText = 'Preparing image and loading AI cutout model...';
 
       try {
+        const resizedBlob = await resizeImageForAI(childImg.src, 768);
+
         if (!imglyRemoveBgFn) {
-          const mod = await import('https://esm.sh/@imgly/background-removal@1.4.5');
+          const mod = await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm');
           imglyRemoveBgFn = mod.removeBackground || mod.default;
         }
 
-        status.innerText = 'ကလေးပုံ နောက်ခံကို ဖြတ်တောက်နေပါသည်...';
-        const blob = await imglyRemoveBgFn(childImg.src);
+        status.innerText = 'Removing photo background with AI...';
+        const blob = await imglyRemoveBgFn(resizedBlob, {
+          model: 'small',
+          publicPath: 'https://cdn.jsdelivr.net/npm/@imgly/background-removal-data@1.4.5/dist/'
+        });
 
         const reader = new FileReader();
         reader.onloadend = function() {
           childImg.src = reader.result;
+          const xEl = document.getElementById('photoPosX');
+          const yEl = document.getElementById('photoPosY');
+          if (xEl) xEl.value = 0;
+          if (yEl) yEl.value = 0;
           const layoutSel = document.getElementById('cardLayoutSelect');
           if (layoutSel && layoutSel.value !== 'side-photo') {
             layoutSel.value = 'side-photo';
             changeCardLayout('side-photo');
+          } else {
+            updatePhotoPosition();
           }
           status.style.color = '#34d399';
-          status.innerText = '✅ နောက်ခံဖျက်ပြီးပါပြီ! ဖိတ်စာပေါ်တွင် စိတ်ကြိုက်နေရာချနိုင်ပါပြီ။';
+          status.innerText = '✅ Background removed! Use the position & size sliders to adjust.';
           btn.disabled = false;
-          btn.innerText = '✂️ Auto Remove Photo Background (AI Cutout)';
+          btn.innerText = '✂️ Auto Remove BG';
         };
         reader.readAsDataURL(blob);
       } catch (err) {
-        console.error(err);
+        console.error('BG Remove Error:', err);
         status.style.color = '#f87171';
-        status.innerText = '❌ နောက်ခံဖျက်ရာတွင် အဆင်မပြေပါ။ အင်တာနက်လိုင်း စစ်ဆေးပြီး ပြန်စမ်းကြည့်ပါ။';
+        status.innerText = '❌ Background removal failed (' + (err.message || 'Network error') + '). Please check your connection and try again.';
         btn.disabled = false;
-        btn.innerText = '✂️ Auto Remove Photo Background (AI Cutout)';
+        btn.innerText = '✂️ Auto Remove BG';
       }
+    }
+
             }
         function updatePhotoPosition() {
       const wrap = document.getElementById('child-photo-wrap');
