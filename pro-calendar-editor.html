@@ -1131,19 +1131,19 @@
           const shape = shapeEl ? shapeEl.value : 'circle';
 
           if (cWrap && cImg && origImg && origImg.naturalWidth > 0 && shape !== 'full' && shape !== 'cutout') {
-                        const origWrap = document.getElementById('cal-photo-wrap');
-            const origHero = origWrap.parentElement;
-            const heroRect = origHero.getBoundingClientRect();
-            const wrapRect = origWrap.getBoundingClientRect();
-            const scaleX = heroRect.width / (origHero.offsetWidth || heroRect.width);
-            const scaleY = heroRect.height / (origHero.offsetHeight || heroRect.height);
-            const exactLeft = (wrapRect.left - heroRect.left) / scaleX;
-            const exactTop = (wrapRect.top - heroRect.top) / scaleY;
+                                    const origWrap = document.getElementById('cal-photo-wrap');
+            const parent = origWrap.offsetParent || origWrap.parentElement;
+            const pRect = parent.getBoundingClientRect();
+            const wRect = origWrap.getBoundingClientRect();
 
             cWrap.style.transform = 'none';
             cWrap.style.margin = '0';
-            cWrap.style.left = exactLeft + 'px';
-            cWrap.style.top = exactTop + 'px';
+            cWrap.style.right = 'auto';
+            cWrap.style.bottom = 'auto';
+            cWrap.style.left = (((wRect.left - pRect.left) / pRect.width) * 100) + '%';
+            cWrap.style.top = (((wRect.top - pRect.top) / pRect.height) * 100) + '%';
+            cWrap.style.width = ((wRect.width / pRect.width) * 100) + '%';
+            cWrap.style.height = ((wRect.height / pRect.height) * 100) + '%';
 
             const size = 600;
             const tmp = clonedDoc.createElement('canvas');
