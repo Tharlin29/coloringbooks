@@ -812,51 +812,97 @@
         img.src = src;
       });
     }
-
     async function removeCalPhotoBackground() {
       const calImg = document.getElementById('cal-img');
       const btn = document.getElementById('btnRemoveCalBg');
       const status = document.getElementById('bgRemoveStatus');
       if (!calImg || !calImg.src || !calImg.src.startsWith('data:')) {
-        return alert('Please upload a child or family photo first.');
+        return alert('Please upload a child or family photo first!');
       }
       btn.disabled = true;
-      btn.innerText = '⏳ Removing BG...';
+      btn.innerText = '⏳ HD Cutout...';
       status.style.display = 'block';
       status.style.color = '#fbbf24';
-      status.innerText = 'Preparing image and loading AI model...';
+      status.innerText = 'Preparing HD image & AI model...';
 
       try {
-        const resizedBlob = await resizeImageForAI(calImg.src, 384);
+        // 1. Load full-resolution original image
+        const origImg = new Image();
+        await new Promise((res, rej) => {
+          origImg.onload = res;
+          origImg.onerror = rej;
+          origImg.src = calImg.src;
+        });
+
+        // 2. Run AI at 768px for crisp edge detection
+        const resizedBlob = await resizeImageForAI(calImg.src, 768);
         if (!imglyRemoveBgFn) {
           const mod = await import('https://esm.sh/@imgly/background-removal@1.4.5');
           imglyRemoveBgFn = mod.removeBackground || mod.default;
         }
         const blob = await imglyRemoveBgFn(resizedBlob, {
-          model: 'small',
+          model: 'medium',
           progress: (key, cur, tot) => {
             if (tot > 0) {
               const pct = Math.round((cur / tot) * 100);
-              status.innerText = key.includes('fetch') ? `Downloading AI (1st time): ${pct}%...` : `Cutting out photo: ${pct}%...`;
+              status.innerText = key.includes('fetch') ? `Downloading AI: ${pct}%` : `Cutting out HD: ${pct}%`;
             }
           }
         });
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          calImg.src = reader.result;
-          document.getElementById('cal-photo-wrap').classList.add('cutout-mode');
-          updateCalStyles();
-          status.style.color = '#34d399';
-          status.innerText = '✅ Background removed! Adjust size & position sliders.';
-          btn.disabled = false;
-          btn.innerText = '✂️ Auto Remove Photo BG';
-        };
-        reader.readAsDataURL(blob);
+
+        // 3. Apply clean alpha mask onto FULL-RESOLUTION original photo
+        const maskUrl = URL.createObjectURL(blob);
+        const maskImg = new Image();
+        await new Promise((res, rej) => {
+          maskImg.onload = res;
+          maskImg.onerror = rej;
+          maskImg.src = maskUrl;
+        });
+
+        const w = origImg.naturalWidth || origImg.width;
+        const h = origImg.naturalHeight || origImg.height;
+
+        const maskCanvas = document.createElement('canvas');
+        maskCanvas.width = w;
+        maskCanvas.height = h;
+        const mCtx = maskCanvas.getContext('2d');
+        mCtx.drawImage(maskImg, 0, 0, w, h);
+
+        // Remove semi-transparent white-clothes haze/speckles
+        const mData = mCtx.getImageData(0, 0, w, h);
+        const px = mData.data;
+        for (let i = 3; i < px.length; i += 4) {
+          const a = px[i];
+          if (a < 130) px[i] = 0;
+          else if (a > 215) px[i] = 255;
+          else px[i] = Math.round(((a - 130) / 85) * 255);
+        }
+        mCtx.putImageData(mData, 0, 0);
+
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = w;
+        outCanvas.height = h;
+        const oCtx = outCanvas.getContext('2d');
+        oCtx.drawImage(origImg, 0, 0, w, h);
+        oCtx.globalCompositeOperation = 'destination-in';
+        oCtx.drawImage(maskCanvas, 0, 0, w, h);
+
+        calImg.src = outCanvas.toDataURL('image/png');
+        URL.revokeObjectURL(maskUrl);
+
+        if (document.getElementById('photoShape')) {
+          document.getElementById('photoShape').value = 'cutout';
+        }
+        updateCalStyles();
+        status.style.color = '#34d399';
+        status.innerText = '✨ HD Background removed!';
       } catch (err) {
+        console.error(err);
         status.style.color = '#f87171';
-        status.innerText = '❌ Failed: ' + (err.message || 'Network error');
+        status.innerText = '⚠️ Cutout failed. Please try another photo.';
+      } finally {
         btn.disabled = false;
-        btn.innerText = '✂️ Auto Remove Photo BG';
+        btn.innerText = '✂️ Remove BG';
       }
     }
 
