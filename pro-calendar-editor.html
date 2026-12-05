@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GBTK STUDIO PRO - 2027 Custom Photo & 3D Calendar Maker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Fredoka:wght@600;700&family=Great+Vibes&family=Montserrat:wght@600;700;800&family=Playfair+Display:wght@700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBS6G-mexA_toDRo9RAAFDm1_ExtZj_PMc",
+      authDomain: "coloring-book-b154e.firebaseapp.com",
+      projectId: "coloring-book-b154e",
+      storageBucket: "coloring-book-b154e.appspot.com",
+      messagingSenderId: "949610623419",
+      appId: "1:949610623419:web:10deda5e9c8fda63c9949e"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+  </script>
+  <style>
+    :root {
+      --primary: #ec4899;
+      --accent: #f59e0b;
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 100%);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      max-width: 1260px; margin: 0 auto 16px auto;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .back-btn {
+      text-decoration: none; color: #e2e8f0; background: #1e293b; border: 1px solid #334155;
+      padding: 8px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700;
+    }
+    .status-pill {
+      padding: 8px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .status-free { background: rgba(245, 158, 11, 0.16); border: 1px solid #f59e0b; color: #fde68a; cursor: pointer; }
+    .status-pro { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+
+    /* Workspace */
+    .workspace {
+      max-width: 1260px; margin: 0 auto;
+      display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 26px; align-items: start;
+    }
+    @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } }
+
+    .controls {
+      background: var(--panel); padding: 20px; border-radius: 22px;
+      border: 1px solid var(--border); box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+    }
+    .section-title {
+      font-family: 'Fredoka', sans-serif; color: #f472b6; font-size: 0.98rem;
+      margin: 16px 0 10px 0; border-bottom: 1px solid #334155; padding-bottom: 5px;
+    }
+    .section-title:first-child { margin-top: 0; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.77rem; font-weight: 700; color: #cbd5e1; margin-bottom: 4px; }
+    .form-group input[type="text"], .form-group select, .form-group input[type="file"] {
+      width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid #475569;
+      background: #0f172a; color: #fff; font-family: 'Quicksand', sans-serif; font-size: 0.85rem; font-weight: 600;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    input[type="color"] { width: 100%; height: 35px; border: none; border-radius: 8px; cursor: pointer; background: transparent; }
+    input[type="range"] { width: 100%; accent-color: #ec4899; cursor: pointer; }
+
+    /* Export Buttons */
+    .btn-actions { display: flex; flex-direction: column; gap: 9px; margin-top: 18px; }
+    .btn-pro-dl {
+      padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+      color: #fff; font-family: 'Fredoka', sans-serif; font-size: 0.96rem; cursor: pointer;
+    }
+    .btn-wall-dl {
+      padding: 12px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      color: #fff; font-family: 'Fredoka', sans-serif; font-size: 0.9rem; cursor: pointer;
+    }
+
+    /* 8.5x11 Printable Calendar Sheet */
+    .preview-area { display: flex; flex-direction: column; align-items: center; position: sticky; top: 16px; }
+    #calendar-sheet {
+      width: 100%; max-width: 440px; aspect-ratio: 8.5 / 11;
+      background: #ffffff; border-radius: 14px; position: relative; overflow: hidden;
+      display: flex; flex-direction: column; border: 6px solid #ffffff;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.6);
+    }
+
+    /* Top Artwork & Photo Banner (42% height) */
+    .cal-hero {
+      position: relative; width: 100%; height: 42%; overflow: hidden;
+      background: linear-gradient(135deg, #fbcfe8 0%, #ddd6fe 50%, #bae6fd 100%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    #hero-bg-img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; display: none;
+    }
+    #cal-photo-wrap {
+      position: relative; z-index: 3; width: 118px; height: 118px;
+      border-radius: 50%; border: 4px solid #ffffff; box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+      overflow: hidden; display: none; background: #fff;
+    }
+    #cal-photo-wrap.cutout-mode {
+      border: none !important; border-radius: 0 !important; box-shadow: none !important;
+      background: transparent !important; overflow: visible !important; width: auto !important; height: auto !important;
+    }
+    #cal-photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    #cal-photo-wrap.cutout-mode img { width: 140px; height: auto; object-fit: contain; }
+
+    .hero-badge {
+      position: absolute; bottom: 10px; right: 12px; z-index: 4;
+      background: rgba(255,255,255,0.88); color: #1e293b;
+      padding: 4px 12px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    /* Bottom Calendar Grid Area (58% height) */
+    .cal-body {
+      flex: 1; padding: 12px 16px 14px 16px; display: flex; flex-direction: column;
+      background: #ffffff; position: relative; z-index: 2;
+    }
+    .cal-header-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-bottom: 8px; border-bottom: 2px solid #f1f5f9; padding-bottom: 5px;
+    }
+    .cal-month-title {
+      font-family: 'Fredoka', sans-serif; font-size: 1.55rem; color: #ec4899; line-height: 1;
+    }
+    .cal-year-title {
+      font-family: 'Montserrat', sans-serif; font-size: 1.15rem; font-weight: 800; color: #64748b;
+    }
+    .cal-weekdays {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
+      text-align: center; font-size: 0.65rem; font-weight: 800; color: #64748b;
+      text-transform: uppercase; margin-bottom: 4px;
+    }
+    .cal-grid {
+      flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
+    }
+    .cal-cell {
+      border: 1px solid #e2e8f0; border-radius: 6px; padding: 3px 4px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: #ffffff; cursor: pointer; position: relative; min-height: 34px;
+      transition: background 0.15s;
+    }
+    .cal-cell:hover { background: #fdf2f8; border-color: #f472b6; }
+    .cal-cell.empty { background: #f8fafc; border-color: transparent; cursor: default; }
+    .cal-cell.weekend { background: #fff8fb; }
+    .day-num { font-size: 0.72rem; font-weight: 800; color: #1e293b; line-height: 1; text-align: left; }
+    .cal-cell.weekend .day-num { color: #ec4899; }
+    .day-note {
+      font-size: 0.52rem; font-weight: 700; color: #be185d; background: #fce7f3;
+      border-radius: 4px; padding: 1px 3px; line-height: 1.1;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center;
+    }
+    .cal-footer {
+      margin-top: 6px; text-align: center; font-size: 0.62rem; font-weight: 700;
+      color: #94a3b8; letter-spacing: 0.5px;
+    }
+
+    /* Watermark */
+    #watermark-layer {
+      position: absolute; inset: 0; z-index: 9; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-around; align-items: center; overflow: hidden;
+    }
+    .wm-line {
+      font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.05rem; letter-spacing: 3px;
+      color: rgba(15, 23, 42, 0.2); transform: rotate(-28deg); white-space: nowrap; user-select: none;
+    }
+
+    /* Modal & Admin */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(6px); z-index: 9999;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      background: #1e293b; border: 2px solid #f59e0b; border-radius: 24px;
+      padding: 24px 20px; max-width: 440px; width: 100%; text-align: center; position: relative;
+    }
+    .modal-close {
+      position: absolute; top: 12px; right: 16px; background: none; border: none;
+      color: #94a3b8; font-size: 1.4rem; cursor: pointer;
+    }
+    .plan-box {
+      background: rgba(245, 158, 11, 0.12); border: 1.5px solid #f59e0b;
+      border-radius: 16px; padding: 14px; margin: 14px 0; text-align: left;
+    }
+    .plan-box ul { list-style: none; font-size: 0.82rem; color: #fef3c7; line-height: 1.65; }
+    .btn-buy-pass {
+      display: block; width: 100%; padding: 13px; border-radius: 12px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, #f59e0b, #ec4899); color: #fff;
+      font-family: 'Fredoka', sans-serif; font-size: 0.96rem; margin-bottom: 10px;
+    }
+    .btn-free-wm {
+      width: 100%; padding: 11px; border-radius: 12px; background: #334155; border: none;
+      color: #e2e8f0; font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    }
+    #admin-pass-panel {
+      max-width: 1260px; margin: 0 auto 16px auto;
+      background: #1e293b; border: 2px dashed #10b981; border-radius: 16px;
+      padding: 16px; display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Admin Control Center (?admin=1) -->
+  <div id="admin-pass-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; border-bottom:1px solid #334155; padding-bottom:10px;">
+      <div>
+        <strong style="color:#34d399; font-size:1.05rem;">📅 GBTK 2027 Calendar Admin Panel</strong>
+        <p style="font-size:0.8rem; color:#cbd5e1;">Manage live pricing, payment addresses & 3D Calendar Themes.</p>
+      </div>
+      <button onclick="generateSevenDayLink()" style="background:#10b981; color:#fff; border:none; padding:9px 14px; border-radius:10px; font-weight:700; cursor:pointer;">
+        ⚡ Generate 7-Day Pass Link
+      </button>
+    </div>
+
+    <div id="generated-link-box" style="margin-bottom:12px; display:none;">
+      <input type="text" id="magicLinkOutput" readonly style="width:100%; padding:9px; border-radius:8px; background:#0f172a; color:#fde047; border:1px solid #475569; font-size:0.82rem;">
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:10px;">
+      <div>
+        <label style="font-size:0.75rem; color:#94a3b8;">Pass Title & Price</label>
+        <input type="text" id="admPriceTitle" value="📅 7-Day Calendar Pass — $3.00 (One-Time)" style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.82rem;">
+      </div>
+      <div>
+        <label style="font-size:0.75rem; color:#94a3b8;">Button Text</label>
+        <input type="text" id="admBtnText" value="💳 Proceed to Payment ($3.00) →" style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.82rem;">
+      </div>
+      <div>
+        <label style="font-size:0.75rem; color:#94a3b8;">Top Bar Badge Text</label>
+        <input type="text" id="admTopBadge" value="📅 Free Preview — Remove Watermark ($3.00 / 7-Day Pass)" style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.82rem;">
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:10px;">
+      <div>
+        <label style="font-size:0.75rem; color:#94a3b8;">USDT (BEP20) / BNB Address</label>
+        <input type="text" id="admUsdt" placeholder="0x..." style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fde047; border:1px solid #475569; font-size:0.82rem;">
+      </div>
+      <div>
+        <label style="font-size:0.75rem; color:#94a3b8;">KBZ Pay / Wave Info</label>
+        <input type="text" id="admMmPay" placeholder="15,000 MMK - 09xxxxxxxxx" style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.82rem;">
+      </div>
+      <div>
+        <label style="font-size:0.75rem; color:#94a3b8;">NOWPayments / Rocketr URL</label>
+        <input type="text" id="admGatewayUrl" placeholder="https://..." style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.82rem;">
+      </div>
+      <div>
+        <label style="font-size:0.75rem; color:#94a3b8;">Telegram Link</label>
+        <input type="text" id="admTgUrl" placeholder="https://t.me/..." style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.82rem;">
+      </div>
+    </div>
+
+    <div style="background:#0f172a; border:1px solid #334155; border-radius:12px; padding:10px; margin-bottom:10px;">
+      <div style="font-weight:800; color:#fbbf24; font-size:0.86rem; margin-bottom:6px;">🖼️ Add Custom 3D Calendar Artwork URLs</div>
+      <div style="display:grid; grid-template-columns: 1fr 1.5fr auto; gap:8px; margin-bottom:8px;">
+        <input type="text" id="newDesignName" placeholder="Theme Name (e.g. 🧸 3D Teddy 2027)" style="padding:8px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.8rem;">
+        <input type="text" id="newDesignImg" placeholder="Image URL (https://raw.github...)" style="padding:8px; border-radius:8px; background:#1e293b; color:#fde047; border:1px solid #475569; font-size:0.8rem;">
+        <button type="button" onclick="addCalendarDesign()" style="background:#ec4899; color:#fff; border:none; padding:8px 12px; border-radius:8px; font-weight:700; font-size:0.8rem; cursor:pointer;">+ Add</button>
+      </div>
+      <div id="adminDesignList" style="display:flex; flex-direction:column; gap:5px; max-height:150px; overflow-y:auto;"></div>
+    </div>
+
+    <button onclick="saveAdminPromoSettings()" style="width:100%; background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:none; padding:11px; border-radius:10px; font-weight:800; cursor:pointer;">
+      💾 Save & Publish Live Calendar Settings
+    </button>
+    <div id="admSaveMsg" style="color:#34d399; font-size:0.82rem; margin-top:6px; text-align:center; display:none;">✅ Saved! Live settings updated.</div>
+  </div>
+    <!-- Top Bar -->
+  <div class="top-bar">
+    <a href="index.html" class="back-btn">← Back to GBTK STUDIO</a>
+    <div id="passStatusBadge" class="status-pill status-free" onclick="openUpgradeModal('single')">
+      📅 Free Preview — Remove Watermark ($3.00 / 7-Day Pass)
+    </div>
+  </div>
+
+  <div class="workspace">
+    <!-- Left Controls -->
+    <div class="controls">
+      <div class="section-title">1. 2027 Month & Artwork Theme</div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>Select 2027 Month</label>
+          <select id="monthSelect" onchange="renderCalendar()">
+            <option value="0">January 2027</option>
+            <option value="1">February 2027</option>
+            <option value="2">March 2027</option>
+            <option value="3">April 2027</option>
+            <option value="4">May 2027</option>
+            <option value="5">June 2027</option>
+            <option value="6">July 2027</option>
+            <option value="7">August 2027</option>
+            <option value="8">September 2027</option>
+            <option value="9">October 2027</option>
+            <option value="10">November 2027</option>
+            <option value="11">December 2027</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Week Starts On</label>
+          <select id="weekStart" onchange="renderCalendar()">
+            <option value="sun">Sunday First (US)</option>
+            <option value="mon">Monday First (UK/EU)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Header Artwork Theme</label>
+        <select id="themeSelect" onchange="applyTheme(this.value)">
+          <option value="pastel">🦄 Pastel Rainbow & Clouds</option>
+          <option value="gold">✨ Luxury Gold & Champagne</option>
+          <option value="botanical">🌿 Sage Botanical Minimal</option>
+          <option value="ocean">🌊 Soft Ocean & Sky</option>
+          <option value="berry">🍓 Strawberry Cream Pink</option>
+        </select>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Upload Top Banner Art</label>
+          <input type="file" accept="image/*" onchange="uploadHeroBg(event)">
+        </div>
+        <div class="form-group">
+          <label>Upload Child / Family Photo</label>
+          <input type="file" accept="image/*" onchange="uploadCalPhoto(event)">
+        </div>
+      </div>
+
+      <div class="row-2" style="align-items:end; margin-bottom:8px;">
+        <div class="form-group">
+          <button type="button" id="btnRemoveCalBg" onclick="removeCalPhotoBackground()" style="width:100%; background:linear-gradient(135deg,#ec4899,#8b5cf6); color:#fff; border:none; padding:10px; border-radius:10px; font-weight:700; font-size:0.82rem; cursor:pointer;">
+            ✂️ Auto Remove Photo BG
+          </button>
+        </div>
+        <div class="form-group">
+          <label>Photo Size</label>
+          <input type="range" id="photoSize" min="75" max="165" value="118" oninput="updateCalStyles()">
+        </div>
+      </div>
+      <div id="bgRemoveStatus" style="font-size:0.75rem; color:#38bdf8; margin-bottom:8px; display:none;"></div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Photo Left / Right (X)</label>
+          <input type="range" id="photoPosX" min="-140" max="140" value="0" oninput="updatePhotoPosition()">
+        </div>
+        <div class="form-group">
+          <label>Photo Up / Down (Y)</label>
+          <input type="range" id="photoPosY" min="-90" max="90" value="0" oninput="updatePhotoPosition()">
+        </div>
+      </div>
+
+      <div class="section-title">2. Custom Family Text & Birthday Notes</div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>Top Corner Caption Badge</label>
+          <input type="text" id="inBadge" value="THE MILLER FAMILY • 2027" oninput="updateText()">
+        </div>
+        <div class="form-group">
+          <label>Bottom Footer Note</label>
+          <input type="text" id="inFooter" value="Tap any date on the calendar to add birthdays or events!" oninput="updateText()">
+        </div>
+      </div>
+
+      <div class="row-2" style="margin-bottom:8px;">
+        <div class="form-group">
+          <label>US Holidays (2027)</label>
+          <select id="showHolidays" onchange="renderCalendar()">
+            <option value="yes">Show 2027 Holidays</option>
+            <option value="no">Blank Dates Only</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <button type="button" onclick="clearMonthNotes()" style="width:100%; margin-top:18px; background:#334155; color:#f8fafc; border:none; padding:9px; border-radius:10px; font-weight:700; font-size:0.8rem; cursor:pointer;">
+            🗑️ Clear This Month's Notes
+          </button>
+        </div>
+      </div>
+
+      <div class="section-title">3. Typography & Colors</div>
+      <div class="row-3">
+        <div class="form-group">
+          <label>Month Font</label>
+          <select id="monthFont" onchange="updateCalStyles()">
+            <option value="'Fredoka', sans-serif">Fredoka (3D Bold)</option>
+            <option value="'Playfair Display', serif">Playfair (Editorial)</option>
+            <option value="'Great Vibes', cursive">Great Vibes (Script)</option>
+            <option value="'Cinzel', serif">Cinzel (Luxury)</option>
+            <option value="'Montserrat', sans-serif">Montserrat (Modern)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Accent Color</label>
+          <input type="color" id="accentColor" value="#ec4899" oninput="updateCalStyles()">
+        </div>
+        <div class="form-group">
+          <label>Year & Header Color</label>
+          <input type="color" id="yearColor" value="#64748b" oninput="updateCalStyles()">
+        </div>
+      </div>
+
+      <div class="btn-actions">
+        <button class="btn-pro-dl" onclick="handleExport('single')">⬇️ Download 8.5"x11" Printable Calendar (300 DPI)</button>
+        <button class="btn-wall-dl" onclick="handleExport('wallpaper')">📱 Download Phone Lock-Screen Wallpaper (9:16)</button>
+      </div>
+    </div>
+
+    <!-- Right Preview -->
+    <div class="preview-area">
+      <div id="calendar-sheet">
+        <div id="watermark-layer">
+          <div class="wm-line">GBTK STUDIO PREVIEW</div>
+          <div class="wm-line">GBTK STUDIO PREVIEW</div>
+          <div class="wm-line">GBTK STUDIO PREVIEW</div>
+        </div>
+
+        <div class="cal-hero" id="calHero">
+          <img id="hero-bg-img" crossorigin="anonymous" src="" alt="Calendar Art">
+          <div id="cal-photo-wrap">
+            <img id="cal-img" src="" alt="Family Photo">
+          </div>
+          <div class="hero-badge" id="outBadge">THE MILLER FAMILY • 2027</div>
+        </div>
+
+        <div class="cal-body">
+          <div class="cal-header-row">
+            <div class="cal-month-title" id="outMonth">January</div>
+            <div class="cal-year-title" id="outYear">2027</div>
+          </div>
+          <div class="cal-weekdays" id="calWeekdays"></div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="cal-footer" id="outFooter">Tap any date on the calendar to add birthdays or events!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Upgrade Modal ($3.00 / 7-Day Pass) -->
+  <div id="upgradeModal" class="modal-backdrop">
+    <div class="modal-card" style="max-height:92vh; overflow-y:auto;">
+      <button class="modal-close" onclick="closeUpgradeModal()">×</button>
+      <h3 style="font-family:'Fredoka',sans-serif; color:#fbbf24; font-size:1.35rem; margin-bottom:6px;">📅 Your 2027 Calendar Looks Amazing!</h3>
+      <p style="font-size:0.85rem; color:#cbd5e1;">Unlock <strong>Zero Watermark</strong> 300 DPI printable calendars for all 12 months ($3.00 one-time):</p>
+
+      <div id="step-plan-info">
+        <div class="plan-box">
+          <div style="font-weight:800; color:#fbbf24; font-size:0.95rem; margin-bottom:6px;">📅 7-Day Calendar Pass — $3.00 (One-Time)</div>
+          <ul>
+            <li>✅ <strong>Zero Watermark</strong> 8.5"x11" Print & Phone Wallpapers</li>
+            <li>✅ Create & download all <strong>12 Months of 2027</strong></li>
+            <li>✅ Unlimited edits & AI photo cutouts for <strong>7 Full Days</strong></li>
+          </ul>
+        </div>
+
+        <button type="button" class="btn-buy-pass" onclick="document.getElementById('step-plan-info').style.display='none'; document.getElementById('step-payment-box').style.display='block';">
+          💳 Proceed to Payment ($3.00) →
+        </button>
+
+        <button type="button" class="btn-free-wm" onclick="exportWithWatermark()">
+          Download Free Preview (With Watermark)
+        </button>
+      </div>
+
+      <div id="step-payment-box" style="display:none; text-align:left;">
+        <label style="font-size:0.82rem; font-weight:700; color:#fde68a; display:block; margin-bottom:6px;">Select Payment Method ($3.00 / 15,000 MMK):</label>
+        <select id="modalPayMethod" onchange="switchModalPay(this.value)" style="width:100%; padding:10px; border-radius:10px; background:#0f172a; color:#fff; border:1.5px solid #f59e0b; font-weight:700; margin-bottom:12px;">
+          <option value="crypto_direct">🪙 Direct USDT (BEP20) / BNB</option>
+          <option value="mm_qr">🇲🇲 KBZ Pay / Wave Money (Myanmar)</option>
+          <option value="gateway">💳 Card / Global Crypto (NOWPayments)</option>
+        </select>
+
+        <div id="pay-crypto_direct" style="background:#0f172a; padding:12px; border-radius:12px; border:1px solid #334155; font-size:0.82rem; margin-bottom:12px;">
+          <div style="color:#34d399; font-weight:700; margin-bottom:4px;">Send $3.00 USDT (BEP20) or BNB:</div>
+          <input type="text" readonly value="0x0ed6952e661723008713B2729A8AaADFfcF64dc1" onclick="this.select(); navigator.clipboard?.writeText(this.value);" style="width:100%; padding:8px; border-radius:8px; background:#1e293b; color:#fde047; border:1px solid #475569; font-size:0.78rem; margin-bottom:6px;">
+          <div style="color:#94a3b8; font-size:0.75rem;">Tap address to copy. Send receipt to Telegram below for your instant 7-Day Pass Link!</div>
+        </div>
+
+        <div id="pay-mm_qr" style="display:none; background:#0f172a; padding:12px; border-radius:12px; border:1px solid #334155; font-size:0.82rem; margin-bottom:12px;">
+          <div style="color:#38bdf8; font-weight:700; margin-bottom:4px;">KBZ Pay / Wave Money — 15,000 MMK:</div>
+          <div style="color:#f8fafc; margin-bottom:4px;">Account / Phone: <strong>09250534088</strong></div>
+          <div style="color:#94a3b8; font-size:0.75rem;">Send transfer screenshot via Telegram below for instant activation.</div>
+        </div>
+
+        <div id="pay-gateway" style="display:none; background:#0f172a; padding:12px; border-radius:12px; border:1px solid #334155; font-size:0.82rem; margin-bottom:12px;">
+          <a href="https://nowpayments.io/payment/?iid=4392559834" target="_blank" style="display:block; text-align:center; background:#ec4899; color:#fff; padding:10px; border-radius:10px; text-decoration:none; font-weight:700;">
+            🌐 Pay $3.00 Online Now →
+          </a>
+        </div>
+
+        <a href="https://t.me/tharlin29" target="_blank" style="display:block; text-align:center; background:#0284c7; color:#fff; padding:11px; border-radius:12px; text-decoration:none; font-weight:700; font-size:0.9rem; margin-bottom:8px;">
+          ✈️ Send Receipt on Telegram (Get Instant Pass Link)
+        </a>
+
+        <button type="button" onclick="document.getElementById('step-payment-box').style.display='none'; document.getElementById('step-plan-info').style.display='block';" style="width:100%; background:none; border:none; color:#94a3b8; font-size:0.8rem; cursor:pointer;">
+          ← Back
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+    let isPassActive = false;
+    let pendingExportType = 'single';
+    let customNotes = JSON.parse(localStorage.getItem('gbtk_cal_2027_notes') || '{}');
+    let customDesigns = [];
+
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const HOLIDAYS_2027 = {
+      '0-1': "New Year's Day",
+      '0-18': "MLK Jr. Day",
+      '1-14': "Valentine's Day ♥",
+      '1-15': "Presidents' Day",
+      '2-17': "St. Patrick's Day",
+      '2-28': "Easter Sunday",
+      '4-9': "Mother's Day",
+      '4-31': "Memorial Day",
+      '5-20': "Father's Day",
+      '6-4': "Independence Day",
+      '8-6': "Labor Day",
+      '9-31': "Halloween 🎃",
+      '10-11': "Veterans Day",
+      '10-25': "Thanksgiving",
+      '11-25': "Christmas Day 🎄",
+      '11-31': "New Year's Eve"
+    };
+
+    function switchModalPay(val) {
+      document.getElementById('pay-crypto_direct').style.display = (val === 'crypto_direct') ? 'block' : 'none';
+      document.getElementById('pay-mm_qr').style.display = (val === 'mm_qr') ? 'block' : 'none';
+      document.getElementById('pay-gateway').style.display = (val === 'gateway') ? 'block' : 'none';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') === '1') document.getElementById('admin-pass-panel').style.display = 'block';
+      const passParam = params.get('pass');
+      if (passParam) {
+        const exp = validatePassToken(passParam);
+        if (exp && exp > Date.now()) {
+          localStorage.setItem('gbtk_cal_pass_exp', exp.toString());
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      }
+      const savedExp = parseInt(localStorage.getItem('gbtk_cal_pass_exp') || '0', 10);
+      if (savedExp > Date.now()) activateSevenDayPass(savedExp);
+      renderCalendar();
+      loadLivePromoSettings();
+    });
+
+    function generateSevenDayLink() {
+      const exp = Date.now() + SEVEN_DAYS_MS;
+      const encoded = btoa(`GBTK7D-${exp}`).replace(/=/g, '');
+      const url = `${window.location.origin}${window.location.pathname}?pass=${encoded}`;
+      const box = document.getElementById('generated-link-box');
+      const input = document.getElementById('magicLinkOutput');
+      box.style.display = 'block';
+      input.value = url;
+      input.select();
+      navigator.clipboard?.writeText(url);
+    }
+
+    function validatePassToken(token) {
+      try {
+        const dec = atob(token);
+        if (dec.startsWith('GBTK7D-')) {
+          const ts = parseInt(dec.split('-')[1], 10);
+          if (!isNaN(ts)) return ts;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function activateSevenDayPass(exp) {
+      isPassActive = true;
+      document.getElementById('watermark-layer').style.display = 'none';
+      const rem = exp - Date.now();
+      const d = Math.floor(rem / 86400000);
+      const h = Math.floor((rem / 3600000) % 24);
+      const badge = document.getElementById('passStatusBadge');
+      badge.className = 'status-pill status-pro';
+      badge.onclick = null;
+      badge.innerText = `📅 7-Day Calendar Pass Active (${d}d ${h}h left)`;
+    }
+
+    function renderCalendar() {
+      const m = parseInt(document.getElementById('monthSelect').value, 10);
+      const startMon = document.getElementById('weekStart').value === 'mon';
+      const showHol = document.getElementById('showHolidays').value === 'yes';
+
+      document.getElementById('outMonth').innerText = MONTHS[m];
+      const daysHeader = startMon ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      document.getElementById('calWeekdays').innerHTML = daysHeader.map(d => `<div>${d}</div>`).join('');
+
+      const firstDay = new Date(2027, m, 1).getDay();
+      const offset = startMon ? (firstDay === 0 ? 6 : firstDay - 1) : firstDay;
+      const daysInMonth = new Date(2027, m + 1, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < offset; i++) {
+        html += `<div class="cal-cell empty"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dow = new Date(2027, m, d).getDay();
+        const isWeekend = (dow === 0 || dow === 6);
+        const key = `${m}-${d}`;
+        const note = customNotes[key] !== undefined ? customNotes[key] : (showHol && HOLIDAYS_2027[key] ? HOLIDAYS_2027[key] : '');
+        html += `
+          <div class="cal-cell ${isWeekend ? 'weekend' : ''}" onclick="editDateNote(${m}, ${d})">
+            <div class="day-num">${d}</div>
+            ${note ? `<div class="day-note">${note}</div>` : ''}
+          </div>`;
+      }
+      document.getElementById('calGrid').innerHTML = html;
+      updateCalStyles();
+    }
+
+    function editDateNote(m, d) {
+      const key = `${m}-${d}`;
+      const current = customNotes[key] || HOLIDAYS_2027[key] || '';
+      const val = prompt(`Add Birthday or Event for ${MONTHS[m]} ${d}, 2027 (leave blank to clear):`, current);
+      if (val === null) return;
+      if (val.trim() === '') customNotes[key] = '';
+      else customNotes[key] = val.trim();
+      localStorage.setItem('gbtk_cal_2027_notes', JSON.stringify(customNotes));
+      renderCalendar();
+    }
+
+    function clearMonthNotes() {
+      const m = parseInt(document.getElementById('monthSelect').value, 10);
+      for (let d = 1; d <= 31; d++) delete customNotes[`${m}-${d}`];
+      localStorage.setItem('gbtk_cal_2027_notes', JSON.stringify(customNotes));
+      renderCalendar();
+    }
+
+    function updateText() {
+      document.getElementById('outBadge').innerText = document.getElementById('inBadge').value;
+      document.getElementById('outFooter').innerText = document.getElementById('inFooter').value;
+    }
+
+    function applyTheme(val) {
+      const hero = document.getElementById('calHero');
+      const img = document.getElementById('hero-bg-img');
+      if (val.startsWith('custom_')) {
+        const item = customDesigns[parseInt(val.replace('custom_', ''), 10)];
+        if (item) {
+          img.src = item.img;
+          img.style.display = 'block';
+        }
+        return;
+      }
+      img.style.display = 'none';
+      if (val === 'pastel') {
+        hero.style.background = 'linear-gradient(135deg, #fbcfe8 0%, #ddd6fe 50%, #bae6fd 100%)';
+        document.getElementById('accentColor').value = '#ec4899';
+      } else if (val === 'gold') {
+        hero.style.background = 'linear-gradient(135deg, #fef3c7 0%, #fde68a 50%, #f59e0b 100%)';
+        document.getElementById('accentColor').value = '#b45309';
+      } else if (val === 'botanical') {
+        hero.style.background = 'linear-gradient(135deg, #dcfce7 0%, #bbf7d0 50%, #86efac 100%)';
+        document.getElementById('accentColor').value = '#15803d';
+      } else if (val === 'ocean') {
+        hero.style.background = 'linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #7dd3fc 100%)';
+        document.getElementById('accentColor').value = '#0284c7';
+      } else if (val === 'berry') {
+        hero.style.background = 'linear-gradient(135deg, #ffe4e6 0%, #fecdd3 50%, #fda4af 100%)';
+        document.getElementById('accentColor').value = '#e11d48';
+      }
+      updateCalStyles();
+    }
+
+    function updateCalStyles() {
+      const accent = document.getElementById('accentColor').value;
+      const yearCol = document.getElementById('yearColor').value;
+      const mTitle = document.getElementById('outMonth');
+      mTitle.style.fontFamily = document.getElementById('monthFont').value;
+      mTitle.style.color = accent;
+      document.getElementById('outYear').style.color = yearCol;
+      document.querySelectorAll('.cal-cell.weekend .day-num').forEach(el => el.style.color = accent);
+
+      const wrap = document.getElementById('cal-photo-wrap');
+      const img = document.getElementById('cal-img');
+      const sz = document.getElementById('photoSize').value;
+      if (wrap.classList.contains('cutout-mode')) {
+        img.style.width = (sz * 1.25) + 'px';
+      } else {
+        wrap.style.width = sz + 'px';
+        wrap.style.height = sz + 'px';
+      }
+      updatePhotoPosition();
+    }
+
+    function updatePhotoPosition() {
+      const wrap = document.getElementById('cal-photo-wrap');
+      wrap.style.transform = `translate(${document.getElementById('photoPosX').value}px, ${document.getElementById('photoPosY').value}px)`;
+    }
+
+    function uploadHeroBg(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        const img = document.getElementById('hero-bg-img');
+        img.src = ev.target.result;
+        img.style.display = 'block';
+      };
+      r.readAsDataURL(file);
+    }
+
+    function uploadCalPhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        document.getElementById('cal-img').src = ev.target.result;
+        const wrap = document.getElementById('cal-photo-wrap');
+        wrap.classList.remove('cutout-mode');
+        wrap.style.display = 'block';
+        updateCalStyles();
+      };
+      r.readAsDataURL(file);
+    }
+
+    /* AI Photo Cutout (384px Mobile-Fast) */
+    let imglyRemoveBgFn = null;
+    function resizeImageForAI(src, maxDim = 384) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          c.toBlob(b => b ? resolve(b) : reject(new Error('Resize failed')), 'image/jpeg', 0.9);
+        };
+        img.onerror = () => reject(new Error('Load failed'));
+        img.src = src;
+      });
+    }
+
+    async function removeCalPhotoBackground() {
+      const calImg = document.getElementById('cal-img');
+      const btn = document.getElementById('btnRemoveCalBg');
+      const status = document.getElementById('bgRemoveStatus');
+      if (!calImg || !calImg.src || !calImg.src.startsWith('data:')) {
+        return alert('Please upload a child or family photo first.');
+      }
+      btn.disabled = true;
+      btn.innerText = '⏳ Removing BG...';
+      status.style.display = 'block';
+      status.style.color = '#fbbf24';
+      status.innerText = 'Preparing image and loading AI model...';
+
+      try {
+        const resizedBlob = await resizeImageForAI(calImg.src, 384);
+        if (!imglyRemoveBgFn) {
+          const mod = await import('https://esm.sh/@imgly/background-removal@1.4.5');
+          imglyRemoveBgFn = mod.removeBackground || mod.default;
+        }
+        const blob = await imglyRemoveBgFn(resizedBlob, {
+          model: 'small',
+          progress: (key, cur, tot) => {
+            if (tot > 0) {
+              const pct = Math.round((cur / tot) * 100);
+              status.innerText = key.includes('fetch') ? `Downloading AI (1st time): ${pct}%...` : `Cutting out photo: ${pct}%...`;
+            }
+          }
+        });
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          calImg.src = reader.result;
+          document.getElementById('cal-photo-wrap').classList.add('cutout-mode');
+          updateCalStyles();
+          status.style.color = '#34d399';
+          status.innerText = '✅ Background removed! Adjust size & position sliders.';
+          btn.disabled = false;
+          btn.innerText = '✂️ Auto Remove Photo BG';
+        };
+        reader.readAsDataURL(blob);
+      } catch (err) {
+        status.style.color = '#f87171';
+        status.innerText = '❌ Failed: ' + (err.message || 'Network error');
+        btn.disabled = false;
+        btn.innerText = '✂️ Auto Remove Photo BG';
+      }
+    }
+
+    /* Exports */
+    function handleExport(type) {
+      pendingExportType = type;
+      if (isPassActive) runExport(type);
+      else document.getElementById('upgradeModal').style.display = 'flex';
+    }
+    function closeUpgradeModal() { document.getElementById('upgradeModal').style.display = 'none'; }
+    function exportWithWatermark() { closeUpgradeModal(); runExport(pendingExportType); }
+
+    function runExport(type) {
+      const sheet = document.getElementById('calendar-sheet');
+      const mName = MONTHS[parseInt(document.getElementById('monthSelect').value, 10)];
+      html2canvas(sheet, { scale: 3, useCORS: true }).then(canvas => {
+        if (type === 'single') {
+          const a = document.createElement('a');
+          a.download = isPassActive ? `GBTK-PRO-2027-${mName}-Calendar.png` : `GBTK-Preview-2027-${mName}.png`;
+          a.href = canvas.toDataURL('image/png');
+          a.click();
+        } else {
+          const wall = document.createElement('canvas');
+          wall.width = 1080; wall.height = 1920;
+          const ctx = wall.getContext('2d');
+          ctx.fillStyle = '#fdf2f8';
+          ctx.fillRect(0, 0, 1080, 1920);
+          const w = 960, h = Math.round(w * (11 / 8.5));
+          ctx.drawImage(canvas, (1080 - w) / 2, (1920 - h) / 2 + 80, w, h);
+          const a = document.createElement('a');
+          a.download = isPassActive ? `GBTK-PRO-2027-${mName}-Wallpaper.png` : `GBTK-Preview-2027-${mName}-Wallpaper.png`;
+          a.href = wall.toDataURL('image/png');
+          a.click();
+        }
+      });
+    }
+
+    /* Admin Firestore Sync */
+    function addCalendarDesign() {
+      const name = document.getElementById('newDesignName').value.trim();
+      const img = document.getElementById('newDesignImg').value.trim();
+      if (!name || !img) return alert('Enter Theme Name & Image URL.');
+      customDesigns.push({ name, img });
+      document.getElementById('newDesignName').value = '';
+      document.getElementById('newDesignImg').value = '';
+      renderAdminDesigns();
+    }
+
+    function deleteCalendarDesign(i) {
+      customDesigns.splice(i, 1);
+      renderAdminDesigns();
+    }
+
+    function renderAdminDesigns() {
+      const list = document.getElementById('adminDesignList');
+      const sel = document.getElementById('themeSelect');
+      sel.querySelectorAll('.adm-opt').forEach(e => e.remove());
+      customDesigns.forEach((d, i) => {
+        const opt = document.createElement('option');
+        opt.value = `custom_${i}`; opt.className = 'adm-opt'; opt.innerText = d.name;
+        sel.appendChild(opt);
+      });
+      if (!list) return;
+      list.innerHTML = customDesigns.map((d, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:5px 9px; border-radius:7px; font-size:0.78rem;">
+          <span><strong>${d.name}</strong></span>
+          <button type="button" onclick="deleteCalendarDesign(${i})" style="background:#dc2626; color:#fff; border:none; padding:3px 8px; border-radius:5px; cursor:pointer;">Del</button>
+        </div>`).join('');
+    }
+
+        async function loadLivePromoSettings() {
+      try {
+        const doc = await db.collection('settings').doc('calendar_pro').get();
+        if (doc.exists) {
+          const d = doc.data();
+          if (!isPassActive && d.topBadge) document.getElementById('passStatusBadge').innerText = d.topBadge;
+          if (d.priceTitle) document.querySelector('#step-plan-info .plan-box div').innerText = d.priceTitle;
+          if (d.btnText) document.querySelector('#step-plan-info .btn-buy-pass').innerText = d.btnText;
+          if (d.usdt) document.querySelector('#pay-crypto_direct input').value = d.usdt;
+          if (d.mmPay) document.querySelector('#pay-mm_qr strong').innerText = d.mmPay;
+          if (d.gatewayUrl) document.querySelector('#pay-gateway a').href = d.gatewayUrl;
+          if (d.tgUrl) document.querySelector('#step-payment-box a[href*="t.me"]').href = d.tgUrl;
+          customDesigns = Array.isArray(d.customDesigns) ? d.customDesigns : [];
+          if (document.getElementById('admPriceTitle')) {
+            document.getElementById('admPriceTitle').value = d.priceTitle || '';
+            document.getElementById('admBtnText').value = d.btnText || '';
+            document.getElementById('admTopBadge').value = d.topBadge || '';
+            document.getElementById('admUsdt').value = d.usdt || '';
+            document.getElementById('admMmPay').value = d.mmPay || '';
+            document.getElementById('admGatewayUrl').value = d.gatewayUrl || '';
+            document.getElementById('admTgUrl').value = d.tgUrl || '';
+          }
+        }
+      } catch (e) {}
+      renderAdminDesigns();
+    }
+
+    async function saveAdminPromoSettings() {
+      const payload = {
+        priceTitle: document.getElementById('admPriceTitle').value.trim(),
+        btnText: document.getElementById('admBtnText').value.trim(),
+        topBadge: document.getElementById('admTopBadge').value.trim(),
+        usdt: document.getElementById('admUsdt').value.trim(),
+        mmPay: document.getElementById('admMmPay').value.trim(),
+        gatewayUrl: document.getElementById('admGatewayUrl').value.trim(),
+        tgUrl: document.getElementById('admTgUrl').value.trim(),
+        customDesigns: customDesigns,
+        updatedAt: Date.now()
+      };
+      try {
+        await db.collection('settings').doc('calendar_pro').set(payload, { merge: true });
+        await loadLivePromoSettings();
+        const msg = document.getElementById('admSaveMsg');
+        msg.style.display = 'block';
+        setTimeout(() => { msg.style.display = 'none'; }, 3500);
+      } catch (err) {
+        alert('Save error: ' + err.message);
+      }
+    }
+  </script>
+</body>
+</html>
