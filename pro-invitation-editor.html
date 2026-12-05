@@ -1421,7 +1421,7 @@
 
         status.innerText = 'Downloading AI model: 0%...';
         const blob = await imglyRemoveBgFn(resizedBlob, {
-          model: 'isnet_quint8',
+          model: 'small',
           progress: (key, current, total) => {
             if (total > 0) {
               const pct = Math.round((current / total) * 100);
