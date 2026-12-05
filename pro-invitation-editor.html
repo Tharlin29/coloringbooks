@@ -275,6 +275,32 @@
       max-width: 1220px; margin: 0 auto 16px auto;
       background: #1e293b; border: 2px dashed #10b981; border-radius: 16px;
       padding: 16px; display: none;
+    }    /* New Side-by-Side Full Photo Layout (Preserves Classic Center Layout) */
+    #invitation-card.layout-side-photo #child-photo-wrap {
+      position: absolute !important;
+      left: 8px !important;
+      bottom: 10px !important;
+      top: auto !important;
+      transform: none !important;
+      margin: 0 !important;
+      z-index: 4;
+      pointer-events: none;
+    }
+    #invitation-card.layout-side-photo #child-photo {
+      width: 175px !important;
+      height: auto !important;
+      max-height: 360px !important;
+      object-fit: contain !important;
+      border-radius: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    #invitation-card.layout-side-photo .text-box,
+    #invitation-card.layout-side-photo #textBox {
+      margin-left: auto !important;
+      margin-right: 12px !important;
+      width: 55% !important;
+      padding: 14px 10px !important;
     }
   </style>
 </head>
@@ -399,7 +425,22 @@
           <input type="file" accept="image/*" onchange="uploadChildPhoto(event)">
         </div>
       </div>
-
+      <div class="row-2" style="margin-top:8px; margin-bottom:8px; align-items:end;">
+        <div class="form-group">
+          <label>Card Layout Style</label>
+          <select id="cardLayoutSelect" onchange="changeCardLayout(this.value)">
+            <option value="classic">🎯 Classic Center (မူလအလယ်ပုံစံ)</option>
+            <option value="side-photo">🧍 Side Full Photo (ဘေးတိုက်ပုံအပြည့်)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <button type="button" id="btnRemoveChildBg" onclick="removeChildPhotoBackground()" style="width:100%; background:linear-gradient(135deg,#ec4899,#8b5cf6); color:#fff; border:none; padding:10px 12px; border-radius:10px; font-weight:700; font-size:0.82rem; cursor:pointer;">
+            ✂️ Auto Remove BG
+          </button>
+        </div>
+      </div>
+      <div id="bgRemoveStatus" style="font-size:0.74rem; color:#38bdf8; margin-bottom:8px; display:none;"></div>
+      
       <div class="row-3">
         <div class="form-group">
           <label>Photo Shape</label>
@@ -1304,6 +1345,67 @@
     }
 
     window.addEventListener('DOMContentLoaded', loadLivePromoSettings);         
+     function changeCardLayout(mode) {
+      const card = document.getElementById('invitation-card');
+      if (!card) return;
+      if (mode === 'side-photo') {
+        card.classList.add('layout-side-photo');
+      } else {
+        card.classList.remove('layout-side-photo');
+      }
+      if (typeof updateStyles === 'function') updateStyles();
+    }
+
+    let imglyRemoveBgFn = null;
+
+    async function removeChildPhotoBackground() {
+      const childImg = document.getElementById('child-photo') || document.querySelector('#child-photo-wrap img');
+      const btn = document.getElementById('btnRemoveChildBg');
+      const status = document.getElementById('bgRemoveStatus');
+
+      if (!childImg || !childImg.src || (childImg.src.startsWith('http') && !childImg.src.startsWith('data:'))) {
+        alert('ကျေးဇူးပြု၍ "Upload Child\'s Photo" မှ ကလေးပုံကို အရင်ရွေးချယ်တင်ပါ။');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = '⏳ AI Removing Background...';
+      status.style.display = 'block';
+      status.style.color = '#fbbf24';
+      status.innerText = 'ပထမဆုံးအကြိမ် AI Model ဒေါင်းလုဒ်ဆွဲနေပါသည် (၁၀–၁၅ စက္ကန့်ခန့် စောင့်ပေးပါ)...';
+
+      try {
+        if (!imglyRemoveBgFn) {
+          const mod = await import('https://esm.sh/@imgly/background-removal@1.4.5');
+          imglyRemoveBgFn = mod.removeBackground || mod.default;
+        }
+
+        status.innerText = 'ကလေးပုံ နောက်ခံကို ဖြတ်တောက်နေပါသည်...';
+        const blob = await imglyRemoveBgFn(childImg.src);
+
+        const reader = new FileReader();
+        reader.onloadend = function() {
+          childImg.src = reader.result;
+          const layoutSel = document.getElementById('cardLayoutSelect');
+          if (layoutSel && layoutSel.value !== 'side-photo') {
+            layoutSel.value = 'side-photo';
+            changeCardLayout('side-photo');
+          }
+          status.style.color = '#34d399';
+          status.innerText = '✅ နောက်ခံဖျက်ပြီးပါပြီ! ဖိတ်စာပေါ်တွင် စိတ်ကြိုက်နေရာချနိုင်ပါပြီ။';
+          btn.disabled = false;
+          btn.innerText = '✂️ Auto Remove Photo Background (AI Cutout)';
+        };
+        reader.readAsDataURL(blob);
+      } catch (err) {
+        console.error(err);
+        status.style.color = '#f87171';
+        status.innerText = '❌ နောက်ခံဖျက်ရာတွင် အဆင်မပြေပါ။ အင်တာနက်လိုင်း စစ်ဆေးပြီး ပြန်စမ်းကြည့်ပါ။';
+        btn.disabled = false;
+        btn.innerText = '✂️ Auto Remove Photo Background (AI Cutout)';
+      }
+            }
+    
   </script>
 </body>
 </html>
