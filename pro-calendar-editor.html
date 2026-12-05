@@ -1119,7 +1119,67 @@
       const sheet = document.getElementById(isFullYear ? 'full-year-sheet' : 'calendar-sheet');
       const mName = isFullYear ? 'FullYear-12Month' : MONTHS[parseInt(document.getElementById('monthSelect').value, 10)];
 
-      html2canvas(sheet, { scale: 3, useCORS: true, allowTaint: true }).then(canvas => {
+            html2canvas(sheet, {
+        scale: 3,
+        useCORS: true,
+        allowTaint: true,
+        onclone: (clonedDoc) => {
+          const cWrap = clonedDoc.getElementById('cal-photo-wrap');
+          const cImg = clonedDoc.getElementById('cal-img');
+          const origImg = document.getElementById('cal-img');
+          const shapeEl = document.getElementById('photoShape');
+          const shape = shapeEl ? shapeEl.value : 'circle';
+
+          if (cWrap && cImg && origImg && origImg.naturalWidth > 0 && shape !== 'full' && shape !== 'cutout') {
+            const px = parseInt(document.getElementById('photoPosX')?.value || '0', 10);
+            const py = parseInt(document.getElementById('photoPosY')?.value || '0', 10);
+            cWrap.style.transform = 'none';
+            cWrap.style.marginLeft = px + 'px';
+            cWrap.style.marginTop = py + 'px';
+
+            const size = 600;
+            const tmp = clonedDoc.createElement('canvas');
+            tmp.width = size;
+            tmp.height = size;
+            const ctx = tmp.getContext('2d');
+
+            ctx.save();
+            ctx.beginPath();
+            if (shape === 'square') {
+              ctx.roundRect(0, 0, size, size, 48);
+            } else if (shape === 'arch') {
+              ctx.arc(size / 2, size / 2, size / 2, Math.PI, 0, false);
+              ctx.lineTo(size, size);
+              ctx.lineTo(0, size);
+              ctx.closePath();
+            } else if (shape === 'heart') {
+              const topY = size * 0.28;
+              ctx.moveTo(size / 2, size * 0.92);
+              ctx.bezierCurveTo(size * 0.05, size * 0.62, 0, size * 0.25, size * 0.25, topY * 0.45);
+              ctx.bezierCurveTo(size * 0.4, size * 0.02, size / 2, topY * 0.7, size / 2, topY);
+              ctx.bezierCurveTo(size / 2, topY * 0.7, size * 0.6, size * 0.02, size * 0.75, topY * 0.45);
+              ctx.bezierCurveTo(size, size * 0.25, size * 0.95, size * 0.62, size / 2, size * 0.92);
+              ctx.closePath();
+            } else {
+              ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+            }
+            ctx.clip();
+
+            const iw = origImg.naturalWidth;
+            const ih = origImg.naturalHeight;
+            const scale = Math.max(size / iw, size / ih);
+            const dw = iw * scale;
+            const dh = ih * scale;
+            ctx.drawImage(origImg, (size - dw) / 2, (size - dh) / 2, dw, dh);
+            ctx.restore();
+
+            cImg.src = tmp.toDataURL('image/png');
+            cImg.style.objectFit = 'fill';
+            cWrap.style.background = 'transparent';
+          }
+        }
+      }).then(canvas => {
+
         if (type === 'single') {
           const fname = isPassActive ? `GBTK-PRO-2027-${mName}-Calendar.png` : `GBTK-FREE-2027-${mName}-Calendar.png`;
           triggerBlobDownload(canvas, fname);
