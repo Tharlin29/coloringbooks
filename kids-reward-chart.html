@@ -7,7 +7,6 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet" />
-  <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
@@ -59,10 +58,10 @@
     <section class="no-print lg:col-span-5 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-4 h-fit">
       <div class="flex items-center justify-between border-b pb-2">
         <h2 class="font-fun font-bold text-lg text-slate-800">🎨 Customize Chart</h2>
-        <span class="text-[11px] font-bold bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">All Themes Unlocked</span>
+        <span class="text-[11px] font-bold bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">All Themes Free</span>
       </div>
 
-      <!-- Theme Selector (All Unlocked) -->
+      <!-- Theme Selector -->
       <div>
         <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Select Theme</label>
         <div id="theme-buttons" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
@@ -74,7 +73,7 @@
           <img id="preview-thumb" src="" alt="" class="hidden w-10 h-10 rounded-full object-cover border-2 border-indigo-400" />
           <div>
             <label class="block text-xs font-bold text-slate-700">📸 Child's Photo (Optional)</label>
-            <span class="text-[11px] text-slate-500">Appears on the chart header</span>
+            <span class="text-[11px] text-slate-500">Appears on chart header</span>
           </div>
         </div>
         <div class="flex items-center gap-1.5">
@@ -104,7 +103,7 @@
           <input type="text" id="inp-reward" value="Ice Cream & Park Trip!" oninput="renderChart()" class="w-full border rounded-lg px-2.5 py-1.5 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-500 mb-1">Stamp Emoji (Fallback)</label>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Stamp Emoji</label>
           <input type="text" id="inp-stamp" value="⭐" oninput="clearCustomStampUrl(); renderChart()" class="w-full border rounded-lg px-2.5 py-1.5 text-sm text-center" />
         </div>
       </div>
@@ -128,18 +127,19 @@
             📥 Save PNG
           </button>
         </div>
-        <p id="free-watermark-note" class="text-[11px] text-center text-amber-700 bg-amber-50 border border-amber-200 rounded-lg py-1.5 px-2 font-medium">
-          Free downloads include a watermark. <button onclick="openVipModal()" class="underline font-bold">Upgrade to VIP</button> for clean exports!
+        <p id="free-watermark-note" class="text-[11px] text-center text-amber-800 bg-amber-50 border border-amber-200 rounded-lg py-1.5 px-2 font-medium">
+          Free exports include a watermark. <button onclick="openVipModal()" class="underline font-bold text-orange-600">Buy VIP Pass here</button> for clean exports!
         </p>
       </div>
     </section>
-        <!-- Right Preview Canvas -->
+
+    <!-- Right Preview Canvas -->
     <section class="lg:col-span-7 flex flex-col items-center">
       <p class="no-print text-xs text-slate-500 mb-2">💡 Tap any circle on the chart below to add or remove reward stamps!</p>
       
       <div id="chart-canvas" class="relative overflow-hidden w-full max-w-[650px] rounded-3xl p-6 shadow-xl border-4 transition-all duration-300 bg-cover bg-center" style="background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); border-color: #0284c7;">
         
-        <!-- Watermark Overlay (Visible for Free Users, Hidden for VIP) -->
+        <!-- Watermark Overlay -->
         <div id="watermark-overlay" class="watermark-pattern pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-between p-6 select-none">
           <div class="w-full flex justify-between opacity-35 text-xs font-fun font-bold tracking-widest text-slate-900 uppercase">
             <span>GBTK STUDIO PREVIEW</span>
@@ -208,28 +208,126 @@
       </div>
     </section>
   </main>
-
-  <!-- VIP Watermark Removal Modal -->
-  <div id="vip-modal" class="no-print hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex justify-between items-center">
-        <h3 class="font-fun font-bold text-xl text-slate-800">👑 Remove Watermark (VIP)</h3>
+  <!-- Direct In-App VIP Purchase & Activation Modal -->
+  <div id="vip-modal" class="no-print hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl my-auto max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <div>
+          <h3 class="font-fun font-bold text-xl text-slate-800">👑 Unlock VIP (Remove Watermark)</h3>
+          <p class="text-[11px] text-slate-500">Download clean, high-resolution PDF & PNG charts instantly</p>
+        </div>
         <button onclick="closeVipModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
       </div>
-      <p class="text-xs text-slate-600 leading-relaxed">
-        Want clean, high-resolution printable charts without any watermark? Get a <strong>VIP Magic Link</strong> from GBTK STUDIO! Opening your VIP link automatically unlocks watermark-free downloads on your device.
-      </p>
-      <div class="bg-slate-50 p-3 rounded-xl border space-y-2">
-        <label class="block text-[11px] font-bold text-slate-500 uppercase">Already have a VIP Link? Paste it below:</label>
-        <input type="text" id="vip-link-input" placeholder="https://coloringbooks-ten.vercel.app/kids-reward-chart.html?vip=..." class="w-full border rounded-lg px-3 py-2 text-xs font-mono" />
-        <p id="vip-error-msg" class="hidden text-xs text-red-600 font-bold"></p>
-        <button onclick="activateVipFromInput()" id="btn-activate-vip" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 rounded-lg text-xs">
-          Activate VIP Link
+
+      <!-- Mode Switch: Buy VIP vs Activate Existing Link -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+        <button onclick="switchVipMode('buy')" id="vip-mode-buy" class="py-2 rounded-lg bg-amber-500 text-white shadow-sm">🛒 Buy VIP Pass</button>
+        <button onclick="switchVipMode('activate')" id="vip-mode-activate" class="py-2 rounded-lg text-slate-600">🔗 I Have a VIP Link</button>
+      </div>
+
+      <!-- VIEW A: DIRECT IN-APP CHECKOUT -->
+      <div id="vip-buy-section" class="space-y-3.5">
+        <!-- Step 1: Select Package -->
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">1. Choose VIP Package</label>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <label class="border-2 border-amber-400 bg-amber-50/60 rounded-xl p-2.5 cursor-pointer flex flex-col">
+              <div class="flex items-center justify-between font-bold text-slate-800">
+                <span>30 Days Pass</span>
+                <input type="radio" name="vip_pkg" value="30 Days Pass" checked class="accent-amber-500" />
+              </div>
+              <span id="disp-price-30d" class="text-amber-700 font-bold mt-0.5">$2.99 / 5,000 MMK</span>
+            </label>
+            <label class="border-2 border-slate-200 hover:border-amber-300 rounded-xl p-2.5 cursor-pointer flex flex-col">
+              <div class="flex items-center justify-between font-bold text-slate-800">
+                <span>Lifetime VIP</span>
+                <input type="radio" name="vip_pkg" value="Lifetime VIP" class="accent-amber-500" />
+              </div>
+              <span id="disp-price-life" class="text-indigo-600 font-bold mt-0.5">$6.99 / 12,000 MMK</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 2: Payment Methods Tabs -->
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">2. Select Payment Method</label>
+          <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+            <button type="button" onclick="switchPayTab('mm')" id="pay-tab-mm" class="py-2 px-2 rounded-lg bg-sky-600 text-white">🇲🇲 KBZ / Wave</button>
+            <button type="button" onclick="switchPayTab('crypto')" id="pay-tab-crypto" class="py-2 px-2 rounded-lg bg-slate-100 text-slate-700">🪙 USDT / BNB</button>
+            <button type="button" onclick="switchPayTab('card')" id="pay-tab-card" class="py-2 px-2 rounded-lg bg-slate-100 text-slate-700">💳 Card / Payhip</button>
+          </div>
+
+          <!-- Myanmar Payment Box -->
+          <div id="pay-box-mm" class="mt-2 bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-2 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+              <div class="bg-white p-2 rounded-lg border text-center space-y-1">
+                <p class="font-bold text-blue-700">KBZPay</p>
+                <img id="disp-kbz-qr" src="" alt="KBZPay QR" class="hidden w-24 h-24 mx-auto object-contain rounded border" />
+                <p id="disp-kbz-info" class="text-[11px] font-bold text-slate-700 break-all">09-XXXXXXXXX (GBTK)</p>
+              </div>
+              <div class="bg-white p-2 rounded-lg border text-center space-y-1">
+                <p class="font-bold text-amber-600">Wave Money</p>
+                <img id="disp-wave-qr" src="" alt="Wave QR" class="hidden w-24 h-24 mx-auto object-contain rounded border" />
+                <p id="disp-wave-info" class="text-[11px] font-bold text-slate-700 break-all">09-XXXXXXXXX (GBTK)</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Crypto Payment Box -->
+          <div id="pay-box-crypto" class="hidden mt-2 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 text-xs">
+            <div>
+              <span class="font-bold text-emerald-700 block">USDT (BEP20 / BSC Network):</span>
+              <div class="flex items-center gap-1.5 mt-1">
+                <input type="text" id="disp-usdt-addr" readonly value="0xYourUSDTAddressHere" class="w-full bg-white border rounded px-2 py-1 font-mono text-[11px]" />
+                <button type="button" onclick="copyField('disp-usdt-addr')" class="bg-slate-800 text-white px-2.5 py-1 rounded font-bold shrink-0">Copy</button>
+              </div>
+            </div>
+            <div>
+              <span class="font-bold text-amber-600 block">BNB (BEP20 / Smart Chain):</span>
+              <div class="flex items-center gap-1.5 mt-1">
+                <input type="text" id="disp-bnb-addr" readonly value="0xYourBNBAddressHere" class="w-full bg-white border rounded px-2 py-1 font-mono text-[11px]" />
+                <button type="button" onclick="copyField('disp-bnb-addr')" class="bg-slate-800 text-white px-2.5 py-1 rounded font-bold shrink-0">Copy</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- International Card / Payhip Box -->
+          <div id="pay-box-card" class="hidden mt-2 bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-center space-y-2 text-xs">
+            <p class="text-slate-700 font-medium">Pay securely with Credit/Debit Card or PayPal via our instant Payhip checkout:</p>
+            <a id="disp-payhip-url" href="https://payhip.com/b/dyTBV" target="_blank" class="inline-block w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl shadow">
+              💳 Pay Now with Card / PayPal →
+            </a>
+          </div>
+        </div>
+
+        <!-- Step 3: Submit Payment Proof Directly -->
+        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
+          <label class="block text-xs font-bold text-amber-900">3. Submit Payment Proof to Receive Your VIP Link</label>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="ord-contact" placeholder="Your Telegram / Email / Viber" class="w-full bg-white border rounded-lg px-2.5 py-1.5 text-xs" />
+            <input type="text" id="ord-txid" placeholder="Transaction ID / Last 6 Digits" class="w-full bg-white border rounded-lg px-2.5 py-1.5 text-xs" />
+          </div>
+          <p id="ord-status-msg" class="hidden text-xs font-bold text-center"></p>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="submitVipOrder()" id="btn-submit-order" class="bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold py-2 px-3 rounded-lg text-xs shadow">
+              ✅ Submit Payment Proof
+            </button>
+            <a id="disp-tg-link" href="https://t.me/" target="_blank" class="text-center bg-sky-500 hover:bg-sky-600 text-white font-bold py-2 px-3 rounded-lg text-xs shadow">
+              ✈️ Chat on Telegram
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW B: ACTIVATE EXISTING VIP LINK -->
+      <div id="vip-activate-section" class="hidden space-y-3 py-2">
+        <p class="text-xs text-slate-600">Paste the VIP Magic Link you received after purchase to unlock watermark-free downloads immediately:</p>
+        <input type="text" id="vip-link-input" placeholder="https://coloringbooks-ten.vercel.app/kids-reward-chart.html?vip=..." class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 text-xs font-mono" />
+        <p id="vip-error-msg" class="hidden text-xs text-red-600 font-bold text-center"></p>
+        <button onclick="activateVipFromInput()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm shadow">
+          🔓 Activate VIP Access Now
         </button>
       </div>
-      <a href="https://coloringbooks-ten.vercel.app/" target="_blank" class="block w-full text-center bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold py-2.5 rounded-xl shadow hover:opacity-95 text-sm">
-        🛒 Get VIP Access Link at GBTK STUDIO →
-      </a>
     </div>
   </div>
   <!-- Admin Dashboard Modal -->
@@ -240,9 +338,9 @@
         <button onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
       </div>
 
-      <!-- Admin Login View (Firebase Email/Password) -->
+      <!-- Admin Login View -->
       <div id="admin-login-box" class="space-y-3 max-w-sm mx-auto py-4">
-        <p class="text-xs text-slate-500 text-center">Sign in with your Admin Email & Password to edit themes and generate VIP links.</p>
+        <p class="text-xs text-slate-500 text-center">Sign in with your Admin Email & Password.</p>
         <input type="email" id="admin-email" placeholder="Admin Email" class="w-full border rounded-xl px-3 py-2 text-sm" />
         <input type="password" id="admin-pass" placeholder="Password" class="w-full border rounded-xl px-3 py-2 text-sm" />
         <p id="admin-auth-err" class="hidden text-xs text-red-600 font-bold text-center"></p>
@@ -251,16 +349,67 @@
 
       <!-- Admin Logged-In Content -->
       <div id="admin-panel-box" class="hidden space-y-4">
-        <div class="flex justify-between items-center bg-slate-100 p-2 rounded-xl">
-          <div class="flex gap-2">
-            <button onclick="switchAdminTab('themes')" id="tab-btn-themes" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white">🎨 Edit Themes & URLs</button>
-            <button onclick="switchAdminTab('links')" id="tab-btn-links" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white">🔗 Generate VIP Links</button>
+        <div class="flex flex-wrap justify-between items-center gap-2 bg-slate-100 p-2 rounded-xl">
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="switchAdminTab('orders')" id="tab-btn-orders" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white">📥 Orders</button>
+            <button onclick="switchAdminTab('links')" id="tab-btn-links" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white">🔗 VIP Links</button>
+            <button onclick="switchAdminTab('themes')" id="tab-btn-themes" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white">🎨 Themes</button>
+            <button onclick="switchAdminTab('payments')" id="tab-btn-payments" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white">💳 Payments</button>
           </div>
           <button onclick="adminLogout()" class="text-xs font-bold text-red-600 px-2">Logout</button>
         </div>
 
-        <!-- TAB 1: ALL THEME EDITOR (WITH IMAGE URLS) -->
-        <div id="admin-tab-themes" class="space-y-4">
+        <!-- TAB 1: INCOMING VIP ORDERS -->
+        <div id="admin-tab-orders" class="space-y-3">
+          <div class="flex justify-between items-center">
+            <h4 class="font-bold text-sm text-slate-800">📥 Customer VIP Purchase Requests</h4>
+            <button onclick="loadAdminOrders()" class="text-xs font-bold text-indigo-600 hover:underline">↻ Refresh</button>
+          </div>
+          <div id="admin-order-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
+        </div>
+
+        <!-- TAB 2: VIP MAGIC LINK GENERATOR -->
+        <div id="admin-tab-links" class="hidden space-y-4">
+          <div class="bg-amber-50 p-3.5 rounded-xl border border-amber-200 space-y-3">
+            <h4 class="font-bold text-sm text-amber-900">🔗 Generate Watermark-Free VIP Link</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div>
+                <label class="block text-xs font-bold text-amber-800 mb-1">Duration (From 1st Open)</label>
+                <select id="adm-link-duration" class="w-full border rounded-lg px-2.5 py-2 text-xs font-bold bg-white">
+                  <option value="24">1 Day (24 Hours)</option>
+                  <option value="168">7 Days (1 Week)</option>
+                  <option value="720" selected>30 Days (1 Month)</option>
+                  <option value="8760">1 Year (365 Days)</option>
+                  <option value="876000">Lifetime (Unlimited)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-amber-800 mb-1">Customer Note (Optional)</label>
+                <input type="text" id="adm-link-note" placeholder="e.g. KBZPay - Ma Su" class="w-full border rounded-lg px-2.5 py-2 text-xs bg-white" />
+              </div>
+              <div class="flex items-end">
+                <button onclick="generateVipLink()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-3 rounded-lg text-xs shadow">
+                  ⚡ Generate VIP Link
+                </button>
+              </div>
+            </div>
+            <div id="generated-link-banner" class="hidden bg-white p-2.5 rounded-lg border border-amber-300 space-y-1.5">
+              <p class="text-[10px] font-bold text-emerald-700 uppercase">✅ VIP Link Ready — Copy & Send to Customer:</p>
+              <div class="flex items-center gap-2">
+                <input type="text" id="generated-link-text" readonly class="w-full bg-slate-50 border rounded px-2 py-1 font-mono text-[11px] text-slate-800" />
+                <button onclick="copyLatestLink()" class="shrink-0 text-xs font-bold bg-slate-800 text-white px-3 py-1.5 rounded">Copy Link</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-xs uppercase text-slate-500 mb-2">Generated VIP Links History</h4>
+            <div id="admin-link-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: THEME & URL EDITOR -->
+        <div id="admin-tab-themes" class="hidden space-y-4">
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
             <div class="flex justify-between items-center">
               <h4 class="font-bold text-sm text-slate-800" id="theme-form-heading">Edit / Create Theme</h4>
@@ -295,9 +444,7 @@
                 <input type="color" id="adm-t-accent" value="#0284c7" class="w-full h-8 border rounded-lg cursor-pointer" />
               </div>
             </div>
-
-            <!-- Theme Image URLs (GitHub Raw URLs) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div>
                 <label class="font-bold text-slate-600">🖼️ Background Image URL (Optional)</label>
                 <input type="url" id="adm-t-bgurl" placeholder="https://raw.githubusercontent.com/..." class="w-full border rounded-lg px-2.5 py-1.5 font-mono text-[11px]" />
@@ -307,63 +454,70 @@
                 <input type="url" id="adm-t-stampurl" placeholder="https://raw.githubusercontent.com/..." class="w-full border rounded-lg px-2.5 py-1.5 font-mono text-[11px]" />
               </div>
             </div>
-
-            <div class="flex justify-end pt-1">
+            <div class="flex justify-end">
               <button onclick="saveAdminTheme()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2 rounded-lg shadow">
                 💾 Save Theme to Live Site
               </button>
             </div>
           </div>
-
-          <div>
-            <h4 class="font-bold text-xs uppercase text-slate-500 mb-2">All Active Themes (Click Edit to Modify Any Theme)</h4>
-            <div id="admin-theme-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-          </div>
+          <div id="admin-theme-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
 
-        <!-- TAB 2: VIP MAGIC LINK GENERATOR -->
-        <div id="admin-tab-links" class="hidden space-y-4">
-          <div class="bg-amber-50 p-3.5 rounded-xl border border-amber-200 space-y-3">
-            <h4 class="font-bold text-sm text-amber-900">🔗 Generate Watermark-Free VIP Link</h4>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <!-- TAB 4: DIRECT PAYMENT METHODS & PRICING SETTINGS -->
+        <div id="admin-tab-payments" class="hidden space-y-3 text-xs">
+          <div class="bg-slate-50 p-3.5 rounded-xl border space-y-2.5">
+            <h4 class="font-bold text-sm text-slate-800">💳 Configure Direct Checkout Methods</h4>
+            <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block text-xs font-bold text-amber-800 mb-1">Access Duration (From 1st Open)</label>
-                <select id="adm-link-duration" class="w-full border rounded-lg px-2.5 py-2 text-xs font-bold bg-white">
-                  <option value="24">1 Day (24 Hours)</option>
-                  <option value="168">7 Days (1 Week)</option>
-                  <option value="720" selected>30 Days (1 Month)</option>
-                  <option value="8760">1 Year (365 Days)</option>
-                  <option value="876000">Lifetime (Unlimited)</option>
-                </select>
+                <label class="font-bold text-slate-600">30 Days Price Label</label>
+                <input type="text" id="set-price-30d" placeholder="$2.99 / 5,000 MMK" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-amber-800 mb-1">Customer Note (Optional)</label>
-                <input type="text" id="adm-link-note" placeholder="e.g. KBZPay - Ma Su" class="w-full border rounded-lg px-2.5 py-2 text-xs bg-white" />
+                <label class="font-bold text-slate-600">Lifetime Price Label</label>
+                <input type="text" id="set-price-life" placeholder="$6.99 / 12,000 MMK" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
               </div>
-              <div class="flex items-end">
-                <button onclick="generateVipLink()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-3 rounded-lg text-xs shadow">
-                  ⚡ Generate VIP Link
-                </button>
+              <div>
+                <label class="font-bold text-slate-600">KBZPay Phone & Name</label>
+                <input type="text" id="set-kbz-info" placeholder="09-XXXXXXXXX (Name)" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600">KBZPay QR Image URL (Optional)</label>
+                <input type="url" id="set-kbz-qr" placeholder="https://raw.githubusercontent.com/..." class="w-full border rounded-lg px-2.5 py-1.5 bg-white font-mono" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600">Wave Money Phone & Name</label>
+                <input type="text" id="set-wave-info" placeholder="09-XXXXXXXXX (Name)" class="w-full border rounded-lg px-2.5 py-1.5 bg-white" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600">Wave QR Image URL (Optional)</label>
+                <input type="url" id="set-wave-qr" placeholder="https://raw.githubusercontent.com/..." class="w-full border rounded-lg px-2.5 py-1.5 bg-white font-mono" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600">USDT (BEP20) Wallet Address</label>
+                <input type="text" id="set-usdt" placeholder="0x..." class="w-full border rounded-lg px-2.5 py-1.5 bg-white font-mono" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600">BNB (BEP20) Wallet Address</label>
+                <input type="text" id="set-bnb" placeholder="0x..." class="w-full border rounded-lg px-2.5 py-1.5 bg-white font-mono" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600">Payhip Direct Checkout URL</label>
+                <input type="url" id="set-payhip" placeholder="https://payhip.com/b/..." class="w-full border rounded-lg px-2.5 py-1.5 bg-white font-mono" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-600">Telegram Support Link</label>
+                <input type="url" id="set-tg" placeholder="https://t.me/your_username" class="w-full border rounded-lg px-2.5 py-1.5 bg-white font-mono" />
               </div>
             </div>
-            <div id="generated-link-banner" class="hidden bg-white p-2.5 rounded-lg border border-amber-300 space-y-1.5">
-              <p class="text-[10px] font-bold text-emerald-700 uppercase">✅ VIP Link Ready — Copy & Send to Customer:</p>
-              <div class="flex items-center gap-2">
-                <input type="text" id="generated-link-text" readonly class="w-full bg-slate-50 border rounded px-2 py-1 font-mono text-[11px] text-slate-800" />
-                <button onclick="copyLatestLink()" class="shrink-0 text-xs font-bold bg-slate-800 text-white px-3 py-1.5 rounded">Copy Link</button>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <h4 class="font-bold text-xs uppercase text-slate-500 mb-2">Generated VIP Links History</h4>
-            <div id="admin-link-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+            <button onclick="savePaymentSettings()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow">
+              💾 Save Payment Settings
+            </button>
           </div>
         </div>
       </div>
     </div>
   </div>
-  <script>
+    <script>
     const firebaseConfig = {
       apiKey: "AIzaSyBS6G-mexA_toDRo9RAAFDm1_ExtZj_PMc",
       authDomain: "coloring-book-b154e.firebaseapp.com",
@@ -377,7 +531,6 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
 
-    // Default Built-in Themes (All editable by Admin & unlocked for all users)
     const defaultThemes = {
       space:    { id: 'space', name: 'Space Rocket', badge: '🚀', stamp: '⭐', bg1: '#e0f2fe', bg2: '#bae6fd', accent: '#0284c7', bgUrl: '', stampUrl: '' },
       rainbow:  { id: 'rainbow', name: 'Happy Rainbow', badge: '🌈', stamp: '🌟', bg1: '#fef3c7', bg2: '#fde68a', accent: '#d97706', bgUrl: '', stampUrl: '' },
@@ -400,19 +553,41 @@
     let stamps = {};
     let isVip = false;
     let vipTimerInterval = null;
+    let selectedPayMethod = 'KBZPay / Wave Money';
 
-    // 1. Real-time Firestore Listener for Admin Theme Edits
+    // 1. Sync Themes & Payment Settings from Firestore
     db.collection('kids_reward_themes').onSnapshot((snap) => {
       allThemes = { ...defaultThemes };
-      snap.forEach((doc) => {
-        allThemes[doc.id] = { id: doc.id, ...doc.data() };
-      });
+      snap.forEach((doc) => { allThemes[doc.id] = { id: doc.id, ...doc.data() }; });
       renderThemeButtons();
       applyTheme(currentThemeId, true);
       if (auth.currentUser) renderAdminThemeList();
     });
 
-    // 2. Render Theme Buttons & Apply Theme (All Unlocked)
+    db.collection('gbtk_reward_settings').doc('payment_config').onSnapshot((doc) => {
+      if (!doc.exists) return;
+      const s = doc.data();
+      if (s.price30d) { document.getElementById('disp-price-30d').textContent = s.price30d; document.getElementById('set-price-30d').value = s.price30d; }
+      if (s.priceLife) { document.getElementById('disp-price-life').textContent = s.priceLife; document.getElementById('set-price-life').value = s.priceLife; }
+      if (s.kbzInfo) { document.getElementById('disp-kbz-info').textContent = s.kbzInfo; document.getElementById('set-kbz-info').value = s.kbzInfo; }
+      if (s.kbzQr) {
+        const img = document.getElementById('disp-kbz-qr');
+        img.src = s.kbzQr; img.classList.remove('hidden');
+        document.getElementById('set-kbz-qr').value = s.kbzQr;
+      }
+      if (s.waveInfo) { document.getElementById('disp-wave-info').textContent = s.waveInfo; document.getElementById('set-wave-info').value = s.waveInfo; }
+      if (s.waveQr) {
+        const img = document.getElementById('disp-wave-qr');
+        img.src = s.waveQr; img.classList.remove('hidden');
+        document.getElementById('set-wave-qr').value = s.waveQr;
+      }
+      if (s.usdt) { document.getElementById('disp-usdt-addr').value = s.usdt; document.getElementById('set-usdt').value = s.usdt; }
+      if (s.bnb) { document.getElementById('disp-bnb-addr').value = s.bnb; document.getElementById('set-bnb').value = s.bnb; }
+      if (s.payhip) { document.getElementById('disp-payhip-url').href = s.payhip; document.getElementById('set-payhip').value = s.payhip; }
+      if (s.tg) { document.getElementById('disp-tg-link').href = s.tg; document.getElementById('set-tg').value = s.tg; }
+    });
+
+    // 2. Theme Rendering
     function renderThemeButtons() {
       const container = document.getElementById('theme-buttons');
       container.innerHTML = '';
@@ -436,9 +611,7 @@
       applyTheme(id);
     }
 
-    function clearCustomStampUrl() {
-      activeStampUrl = '';
-    }
+    function clearCustomStampUrl() { activeStampUrl = ''; }
 
     function applyTheme(id, keepStamp = false) {
       const t = allThemes[id] || Object.values(allThemes)[0];
@@ -471,7 +644,7 @@
       renderChart();
     }
 
-    // 3. Child Photo Upload Handler
+    // 3. Child Photo Upload
     function handlePhotoUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -495,7 +668,7 @@
       document.getElementById('btn-clear-photo').classList.add('hidden');
     }
 
-    // 4. Render Tasks & Interactive Grid
+    // 4. Tasks & Chart Grid
     function renderTaskInputs() {
       const box = document.getElementById('task-inputs');
       box.innerHTML = '';
@@ -511,7 +684,7 @@
 
     function updateTask(idx, val) { tasks[idx] = val; renderChart(); }
     function addTask() {
-      if (tasks.length >= 7) return alert('Maximum 7 daily tasks recommended for best print fit!');
+      if (tasks.length >= 7) return alert('Maximum 7 daily tasks recommended!');
       tasks.push('✨ New Good Habit');
       renderTaskInputs();
       renderChart();
@@ -527,7 +700,6 @@
       document.getElementById('view-title').textContent = document.getElementById('inp-title').value || 'Reward Chart';
       document.getElementById('view-reward').textContent = document.getElementById('inp-reward').value || 'Special Surprise!';
       const stampEmoji = document.getElementById('inp-stamp').value || '⭐';
-
       const stampVisual = activeStampUrl
         ? `<img src="${activeStampUrl}" crossorigin="anonymous" class="w-6 h-6 object-contain" />`
         : stampEmoji;
@@ -553,16 +725,11 @@
         }
         tbody.innerHTML += `<tr><td class="text-left py-2 px-2 text-xs sm:text-sm font-bold text-slate-700">${t}</td>${cells}</tr>`;
       });
-
       document.getElementById('view-score').textContent = `${earned} / ${totalPossible}`;
     }
 
-    function toggleStamp(key) {
-      stamps[key] = !stamps[key];
-      renderChart();
-    }
+    function toggleStamp(key) { stamps[key] = !stamps[key]; renderChart(); }
 
-    // Free users download WITH watermark; VIP users download WITHOUT watermark
     function downloadPNG() {
       const target = document.getElementById('chart-canvas');
       html2canvas(target, { scale: 2, useCORS: true, allowTaint: true }).then((canvas) => {
@@ -573,7 +740,75 @@
       });
     }
 
-    // 5. VIP Magic Link Validation & Watermark Control
+    // 5. Direct In-App VIP Checkout & Order Submission
+    function openVipModal() { document.getElementById('vip-modal').classList.remove('hidden'); }
+    function closeVipModal() { document.getElementById('vip-modal').classList.add('hidden'); }
+
+    function switchVipMode(mode) {
+      document.getElementById('vip-buy-section').classList.toggle('hidden', mode !== 'buy');
+      document.getElementById('vip-activate-section').classList.toggle('hidden', mode !== 'activate');
+      document.getElementById('vip-mode-buy').className = mode === 'buy' ? 'py-2 rounded-lg bg-amber-500 text-white shadow-sm' : 'py-2 rounded-lg text-slate-600';
+      document.getElementById('vip-mode-activate').className = mode === 'activate' ? 'py-2 rounded-lg bg-emerald-600 text-white shadow-sm' : 'py-2 rounded-lg text-slate-600';
+    }
+
+    function switchPayTab(tab) {
+      document.getElementById('pay-box-mm').classList.toggle('hidden', tab !== 'mm');
+      document.getElementById('pay-box-crypto').classList.toggle('hidden', tab !== 'crypto');
+      document.getElementById('pay-box-card').classList.toggle('hidden', tab !== 'card');
+
+      document.getElementById('pay-tab-mm').className = tab === 'mm' ? 'py-2 px-2 rounded-lg bg-sky-600 text-white' : 'py-2 px-2 rounded-lg bg-slate-100 text-slate-700';
+      document.getElementById('pay-tab-crypto').className = tab === 'crypto' ? 'py-2 px-2 rounded-lg bg-slate-800 text-white' : 'py-2 px-2 rounded-lg bg-slate-100 text-slate-700';
+      document.getElementById('pay-tab-card').className = tab === 'card' ? 'py-2 px-2 rounded-lg bg-indigo-600 text-white' : 'py-2 px-2 rounded-lg bg-slate-100 text-slate-700';
+
+      selectedPayMethod = tab === 'mm' ? 'KBZPay / Wave Money' : (tab === 'crypto' ? 'Crypto (USDT/BNB)' : 'Card / Payhip');
+    }
+
+    function copyField(id) {
+      const el = document.getElementById(id);
+      el.select();
+      navigator.clipboard.writeText(el.value);
+      alert('Copied: ' + el.value);
+    }
+
+    async function submitVipOrder() {
+      const pkg = document.querySelector('input[name="vip_pkg"]:checked')?.value || '30 Days Pass';
+      const contact = document.getElementById('ord-contact').value.trim();
+      const txId = document.getElementById('ord-txid').value.trim();
+      const statusEl = document.getElementById('ord-status-msg');
+
+      if (!contact || !txId) {
+        statusEl.textContent = '⚠️ Please enter your contact and transaction ID.';
+        statusEl.className = 'text-xs font-bold text-center text-red-600';
+        statusEl.classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('btn-submit-order');
+      btn.disabled = true; btn.textContent = 'Submitting...';
+
+      try {
+        await db.collection('gbtk_reward_orders').add({
+          package: pkg,
+          method: selectedPayMethod,
+          contact,
+          txId,
+          status: 'pending',
+          createdAt: Date.now()
+        });
+        statusEl.textContent = '✅ Proof submitted! Admin will send your VIP Link shortly.';
+        statusEl.className = 'text-xs font-bold text-center text-emerald-700';
+        statusEl.classList.remove('hidden');
+        document.getElementById('ord-txid').value = '';
+      } catch (e) {
+        statusEl.textContent = 'Error: ' + e.message;
+        statusEl.className = 'text-xs font-bold text-center text-red-600';
+        statusEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false; btn.textContent = '✅ Submit Payment Proof';
+      }
+    }
+
+    // 6. VIP Magic Link Activation
     function getDeviceId() {
       let dev = localStorage.getItem('gbtk_device_id');
       if (!dev) {
@@ -582,9 +817,6 @@
       }
       return dev;
     }
-
-    function openVipModal() { document.getElementById('vip-modal').classList.remove('hidden'); }
-    function closeVipModal() { document.getElementById('vip-modal').classList.add('hidden'); }
 
     function extractToken(raw) {
       if (!raw) return '';
@@ -614,20 +846,13 @@
 
         if (data.status === 'unused') {
           const expiresAt = now + (data.durationHours || 720) * 3600 * 1000;
-          await ref.update({
-            status: 'active',
-            activatedAt: now,
-            expiresAt: expiresAt,
-            deviceId: deviceId
-          });
+          await ref.update({ status: 'active', activatedAt: now, expiresAt, deviceId });
           localStorage.setItem('gbtk_reward_vip_link', JSON.stringify({ token, expiresAt }));
           applyVipState(expiresAt);
           closeVipModal();
           if (isAutoFromUrl) alert('🎉 VIP Unlocked! Watermark has been removed.');
         } else if (data.status === 'active') {
-          if (data.deviceId && data.deviceId !== deviceId) {
-            throw new Error('This VIP Link is already activated on another device.');
-          }
+          if (data.deviceId && data.deviceId !== deviceId) throw new Error('This VIP Link is already bound to another device.');
           if (now >= data.expiresAt) {
             await ref.update({ status: 'expired' });
             throw new Error('This VIP Link has expired.');
@@ -639,19 +864,12 @@
           throw new Error('This VIP Link has expired.');
         }
       } catch (e) {
-        if (isAutoFromUrl) {
-          alert('VIP Link Notice: ' + e.message);
-        } else if (errEl) {
-          errEl.textContent = e.message;
-          errEl.classList.remove('hidden');
-        }
+        if (isAutoFromUrl) alert('VIP Notice: ' + e.message);
+        else if (errEl) { errEl.textContent = e.message; errEl.classList.remove('hidden'); }
       }
     }
 
-    function activateVipFromInput() {
-      const val = document.getElementById('vip-link-input').value;
-      activateVipToken(val, false);
-    }
+    function activateVipFromInput() { activateVipToken(document.getElementById('vip-link-input').value, false); }
 
     function applyVipState(expiresAt) {
       isVip = true;
@@ -678,29 +896,25 @@
         const days = Math.floor(diff / 86400000);
         const hrs = Math.floor((diff % 86400000) / 3600000);
         const mins = Math.floor((diff % 3600000) / 60000);
-        badge.textContent = days > 3650 ? '👑 VIP No-Watermark (Lifetime)' : `👑 VIP: ${days}d ${hrs}h ${mins}m`;
+        badge.textContent = days > 3650 ? '👑 VIP Lifetime' : `👑 VIP: ${days}d ${hrs}h ${mins}m`;
       };
       updateTimer();
       vipTimerInterval = setInterval(updateTimer, 30000);
     }
 
-    // Auto-check URL ?vip=TOKEN or saved VIP session on page load
     (function initVipSession() {
       const params = new URLSearchParams(window.location.search);
       const urlToken = params.get('vip');
       if (urlToken) {
-        // Clean URL so sharing address bar doesn't expose private token
         window.history.replaceState({}, document.title, window.location.pathname);
         activateVipToken(urlToken, true);
         return;
       }
       const saved = JSON.parse(localStorage.getItem('gbtk_reward_vip_link') || 'null');
-      if (saved && saved.expiresAt > Date.now()) {
-        applyVipState(saved.expiresAt);
-      }
+      if (saved && saved.expiresAt > Date.now()) applyVipState(saved.expiresAt);
     })();
 
-    // 6. Admin Authentication, Theme URL Editor & VIP Link Generator
+    // 7. Admin Authentication, Orders, Link Generator, Themes & Payment Config
     function openAdminModal() { document.getElementById('admin-modal').classList.remove('hidden'); }
     function closeAdminModal() { document.getElementById('admin-modal').classList.add('hidden'); }
 
@@ -708,8 +922,9 @@
       if (user) {
         document.getElementById('admin-login-box').classList.add('hidden');
         document.getElementById('admin-panel-box').classList.remove('hidden');
-        renderAdminThemeList();
+        loadAdminOrders();
         loadAdminLinks();
+        renderAdminThemeList();
       } else {
         document.getElementById('admin-login-box').classList.remove('hidden');
         document.getElementById('admin-panel-box').classList.add('hidden');
@@ -728,10 +943,122 @@
     function adminLogout() { auth.signOut(); }
 
     function switchAdminTab(tab) {
-      document.getElementById('admin-tab-themes').classList.toggle('hidden', tab !== 'themes');
-      document.getElementById('admin-tab-links').classList.toggle('hidden', tab !== 'links');
-      document.getElementById('tab-btn-themes').className = tab === 'themes' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white';
-      document.getElementById('tab-btn-links').className = tab === 'links' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white';
+      ['orders', 'links', 'themes', 'payments'].forEach((t) => {
+        document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`tab-btn-${t}`).className = t === tab
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white';
+      });
+    }
+
+        function makeRandomToken() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const part = () => Array.from({ length: 5 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+      return `VIP-${part()}-${part()}`;
+    }
+
+    function buildVipUrl(token) {
+      return `${window.location.origin}${window.location.pathname}?vip=${token}`;
+    }
+
+    async function generateVipLink(customHours = null, customNote = null) {
+      const durationHours = customHours || parseInt(document.getElementById('adm-link-duration').value, 10);
+      const note = customNote !== null ? customNote : document.getElementById('adm-link-note').value.trim();
+      const token = makeRandomToken();
+
+      await db.collection('gbtk_reward_links').doc(token).set({
+        token, durationHours, note, status: 'unused', createdAt: Date.now()
+      });
+
+      const fullLink = buildVipUrl(token);
+      document.getElementById('generated-link-text').value = fullLink;
+      document.getElementById('generated-link-banner').classList.remove('hidden');
+      if (customNote === null) document.getElementById('adm-link-note').value = '';
+      loadAdminLinks();
+      return fullLink;
+    }
+
+    function copyLatestLink() {
+      const input = document.getElementById('generated-link-text');
+      input.select();
+      navigator.clipboard.writeText(input.value);
+      alert('VIP Link Copied!');
+    }
+
+    async function loadAdminOrders() {
+      const snap = await db.collection('gbtk_reward_orders').orderBy('createdAt', 'desc').limit(30).get();
+      const box = document.getElementById('admin-order-list');
+      box.innerHTML = '';
+      if (snap.empty) {
+        box.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">No VIP orders submitted yet.</p>';
+        return;
+      }
+      snap.forEach((doc) => {
+        const o = doc.data();
+        const isDone = o.status === 'approved';
+        const hours = o.package?.includes('Lifetime') ? 876000 : 720;
+        box.innerHTML += `
+          <div class="p-3 rounded-xl border bg-slate-50 text-xs flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="font-bold text-slate-800">${o.package}</span>
+              <span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${o.status}</span>
+              <p class="text-[11px] text-slate-600 mt-0.5">Contact: <strong>${o.contact}</strong> • TxID: <strong>${o.txId}</strong> (${o.method})</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="approveOrder('${doc.id}', ${hours}, '${o.contact} (${o.txId})')" class="bg-emerald-600 text-white font-bold px-2.5 py-1.5 rounded-lg">
+                ⚡ Approve & Copy Link
+              </button>
+              <button onclick="deleteOrder('${doc.id}')" class="text-red-500 font-bold px-2">✕</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    async function approveOrder(orderId, hours, note) {
+      const link = await generateVipLink(hours, note);
+      await db.collection('gbtk_reward_orders').doc(orderId).update({ status: 'approved', vipLink: link });
+      navigator.clipboard.writeText(link);
+      alert('Approved & VIP Link Copied to Clipboard:\n' + link);
+      loadAdminOrders();
+    }
+
+    async function deleteOrder(id) {
+      if (confirm('Delete this order record?')) {
+        await db.collection('gbtk_reward_orders').doc(id).delete();
+        loadAdminOrders();
+      }
+    }
+
+    async function loadAdminLinks() {
+      const snap = await db.collection('gbtk_reward_links').orderBy('createdAt', 'desc').limit(30).get();
+      const box = document.getElementById('admin-link-list');
+      box.innerHTML = '';
+      snap.forEach((doc) => {
+        const k = doc.data();
+        const fullUrl = buildVipUrl(k.token);
+        const badgeColor = k.status === 'unused' ? 'bg-emerald-100 text-emerald-700' : (k.status === 'active' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-600');
+        box.innerHTML += `
+          <div class="flex items-center justify-between p-2 rounded-lg border text-xs bg-white gap-2">
+            <div class="overflow-hidden">
+              <span class="font-mono font-bold">${k.token}</span>
+              <span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${badgeColor}">${k.status}</span>
+              <p class="text-[10px] text-slate-500 truncate">${k.durationHours}h ${k.note ? '• ' + k.note : ''}</p>
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button onclick="navigator.clipboard.writeText('${fullUrl}'); alert('VIP Link Copied!')" class="bg-indigo-50 text-indigo-700 px-2 py-1 rounded font-bold">Copy Link</button>
+              <button onclick="deleteLink('${k.token}')" class="text-red-500 font-bold px-1.5">✕</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    async function deleteLink(token) {
+      if (confirm(`Delete VIP link ${token}?`)) {
+        await db.collection('gbtk_reward_links').doc(token).delete();
+        loadAdminLinks();
+      }
     }
 
     function renderAdminThemeList() {
@@ -744,7 +1071,7 @@
               <span class="w-5 h-5 shrink-0 rounded-full inline-block border" style="background:${t.accent}"></span>
               <div class="truncate">
                 <p class="font-bold truncate">${t.badge} ${t.name}</p>
-                <p class="text-[10px] text-slate-400 font-mono truncate">ID: ${t.id} ${t.bgUrl ? '• 🖼️ BG' : ''} ${t.stampUrl ? '• 🌟 Stamp' : ''}</p>
+                <p class="text-[10px] text-slate-400 font-mono truncate">ID: ${t.id}</p>
               </div>
             </div>
             <div class="flex gap-1 shrink-0">
@@ -780,7 +1107,6 @@
       document.getElementById('adm-t-bgurl').value = '';
       document.getElementById('adm-t-stampurl').value = '';
     }
-
     async function saveAdminTheme() {
       const id = document.getElementById('adm-t-id').value.trim().toLowerCase().replace(/\s+/g, '_');
       const name = document.getElementById('adm-t-name').value.trim();
@@ -800,85 +1126,29 @@
     }
 
     async function deleteAdminTheme(id) {
-      if (confirm('Delete this custom theme?')) {
-        await db.collection('kids_reward_themes').doc(id).delete();
-      }
+      if (confirm('Delete this custom theme?')) await db.collection('kids_reward_themes').doc(id).delete();
     }
 
-    // VIP Magic Link Generator Logic
-    function makeRandomToken() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      const part = () => Array.from({ length: 5 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-      return `VIP-${part()}-${part()}`;
-    }
-
-    function buildVipUrl(token) {
-      const baseUrl = window.location.origin + window.location.pathname;
-      return `${baseUrl}?vip=${token}`;
-    }
-
-    async function generateVipLink() {
-      const durationHours = parseInt(document.getElementById('adm-link-duration').value, 10);
-      const note = document.getElementById('adm-link-note').value.trim();
-      const token = makeRandomToken();
-
-            await db.collection('gbtk_reward_links').doc(token).set({
-        token,
-        durationHours,
-        note,
-        status: 'unused',
-        createdAt: Date.now()
+    async function savePaymentSettings() {
+      await db.collection('gbtk_reward_settings').doc('payment_config').set({
+        price30d: document.getElementById('set-price-30d').value.trim(),
+        priceLife: document.getElementById('set-price-life').value.trim(),
+        kbzInfo: document.getElementById('set-kbz-info').value.trim(),
+        kbzQr: document.getElementById('set-kbz-qr').value.trim(),
+        waveInfo: document.getElementById('set-wave-info').value.trim(),
+        waveQr: document.getElementById('set-wave-qr').value.trim(),
+        usdt: document.getElementById('set-usdt').value.trim(),
+        bnb: document.getElementById('set-bnb').value.trim(),
+        payhip: document.getElementById('set-payhip').value.trim(),
+        tg: document.getElementById('set-tg').value.trim()
       });
-
-      const fullLink = buildVipUrl(token);
-      document.getElementById('generated-link-text').value = fullLink;
-      document.getElementById('generated-link-banner').classList.remove('hidden');
-      document.getElementById('adm-link-note').value = '';
-      loadAdminLinks();
+      alert('Payment settings saved & updated live!');
     }
 
-    function copyLatestLink() {
-      const input = document.getElementById('generated-link-text');
-      input.select();
-      navigator.clipboard.writeText(input.value);
-      alert('VIP Link Copied!');
-    }
-
-    async function loadAdminLinks() {
-      const snap = await db.collection('gbtk_reward_links').orderBy('createdAt', 'desc').limit(30).get();
-      const box = document.getElementById('admin-link-list');
-      box.innerHTML = '';
-      snap.forEach((doc) => {
-        const k = doc.data();
-        const fullUrl = buildVipUrl(k.token);
-        const badgeColor = k.status === 'unused' ? 'bg-emerald-100 text-emerald-700' : (k.status === 'active' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-600');
-        box.innerHTML += `
-          <div class="flex items-center justify-between p-2 rounded-lg border text-xs bg-white gap-2">
-            <div class="overflow-hidden">
-              <span class="font-mono font-bold">${k.token}</span>
-              <span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${badgeColor}">${k.status}</span>
-              <p class="text-[10px] text-slate-500 truncate">${k.durationHours}h ${k.note ? '• ' + k.note : ''}</p>
-            </div>
-            <div class="flex gap-1.5 shrink-0">
-              <button onclick="navigator.clipboard.writeText('${fullUrl}'); alert('VIP Link Copied!')" class="bg-indigo-50 text-indigo-700 px-2 py-1 rounded font-bold">Copy Link</button>
-              <button onclick="deleteLink('${k.token}')" class="text-red-500 font-bold px-1.5">✕</button>
-            </div>
-          </div>
-        `;
-      });
-    }
-
-    async function deleteLink(token) {
-      if (confirm(`Delete VIP link ${token}?`)) {
-        await db.collection('gbtk_reward_links').doc(token).delete();
-        loadAdminLinks();
-      }
-    }
-
-    // Initial Render
     renderThemeButtons();
     renderTaskInputs();
     renderChart();
   </script>
 </body>
 </html>
+
