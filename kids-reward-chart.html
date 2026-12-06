@@ -6,897 +6,731 @@
   <title>Kids Reward Chart & Daily Routine Maker | GBTK STUDIO</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&family=Pacifico&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet" />
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
   <style>
-    :root {
-      --font-display: 'Fredoka', sans-serif;
-      --font-body: 'Nunito', sans-serif;
-      --font-script: 'Pacifico', cursive;
-    }
-
-    body {
-      font-family: var(--font-body);
-      background: #f4f6fb;
-      color: #1e293b;
-      overflow-x: hidden;
-    }
-
-    .font-display { font-family: var(--font-display); }
-    .font-script { font-family: var(--font-script); }
-
-    /* 3D Clay & Vinyl Toy UI Styling */
-    .clay-panel {
-      background: #ffffff;
-      border-radius: 24px;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06), inset 0 2px 4px rgba(255, 255, 255, 0.9);
-      border: 1px solid rgba(226, 232, 240, 0.8);
-    }
-
-    .clay-pill {
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08), inset 0 3px 5px rgba(255, 255, 255, 0.75), inset 0 -3px 6px rgba(0, 0, 0, 0.08);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .clay-pill:active {
-      transform: scale(0.96);
-    }
-
-    .clay-sticker {
-      filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.16));
-      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .clay-sticker:hover {
-      transform: scale(1.15) rotate(-4deg);
-    }
-
-    /* Theme Backgrounds & Palettes */
-    .theme-rainbow {
-      background: linear-gradient(135deg, #fff6e9 0%, #ffe8f3 50%, #e6f7ff 100%);
-      --accent: #ff6b8b;
-      --accent-soft: #ffe4ec;
-      --header-bg: linear-gradient(135deg, #ff8fab 0%, #ffb347 100%);
-      --border-col: #ffd1dc;
-      --text-main: #4a2c40;
-    }
-
-    .theme-dino {
-      background: linear-gradient(135deg, #eefbe7 0%, #dcfce7 50%, #fef9c3 100%);
-      --accent: #16a34a;
-      --accent-soft: #dcfce7;
-      --header-bg: linear-gradient(135deg, #22c55e 0%, #84cc16 100%);
-      --border-col: #bbf7d0;
-      --text-main: #14532d;
-    }
-
-    .theme-coquette {
-      background: linear-gradient(135deg, #fff1f5 0%, #ffe4e9 55%, #fdf2f8 100%);
-      --accent: #ec4899;
-      --accent-soft: #fce7f3;
-      --header-bg: linear-gradient(135deg, #f472b6 0%, #fb7185 100%);
-      --border-col: #fbcfe8;
-      --text-main: #701a45;
-    }
-
-    .theme-space {
-      background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #f3e8ff 100%);
-      --accent: #4f46e5;
-      --accent-soft: #e0e7ff;
-      --header-bg: linear-gradient(135deg, #4338ca 0%, #7c3aed 100%);
-      --border-col: #c7d2fe;
-      --text-main: #1e1b4b;
-    }
-
-    .theme-unicorn {
-      background: linear-gradient(135deg, #faf5ff 0%, #fce7f3 50%, #e0f2fe 100%);
-      --accent: #a855f7;
-      --accent-soft: #f3e8ff;
-      --header-bg: linear-gradient(135deg, #c084fc 0%, #f472b6 100%);
-      --border-col: #e9d5ff;
-      --text-main: #4c1d95;
-    }
-
-    .theme-ocean {
-      background: linear-gradient(135deg, #ecfeff 0%, #e0f2fe 50%, #f0fdfa 100%);
-      --accent: #0284c7;
-      --accent-soft: #e0f2fe;
-      --header-bg: linear-gradient(135deg, #0ea5e9 0%, #14b8a6 100%);
-      --border-col: #bae6fd;
-      --text-main: #0c4a6e;
-    }
-
-    /* Printable Sheet Dimensions (Landscape US Letter / A4 Ratio) */
-    .chart-sheet-landscape {
-      width: 1056px;
-      height: 816px;
-    }
-    .chart-sheet-portrait {
-      width: 816px;
-      height: 1056px;
-    }
-
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
-
-    /* Print Mode Styling */
+    body { font-family: 'Quicksand', sans-serif; background: #f8fafc; }
+    h1, h2, h3, .font-fun { font-family: 'Fredoka', sans-serif; }
     @media print {
-      body * { visibility: hidden; }
-      #print-area, #print-area * { visibility: visible; }
-      #print-area {
-        position: fixed;
-        left: 0;
-        top: 0;
-        margin: 0 !important;
-        padding: 0 !important;
-        transform: none !important;
-        box-shadow: none !important;
-        border-radius: 0 !important;
-      }
-      @page {
-        margin: 0.25in;
-      }
+      .no-print { display: none !important; }
+      body { background: #fff !important; margin: 0; padding: 0; }
+      #chart-canvas { box-shadow: none !important; border: none !important; width: 100% !important; max-width: 100% !important; }
     }
+    .stamp-cell { transition: transform 0.15s ease; user-select: none; }
+    .stamp-cell:active { transform: scale(0.9); }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col text-slate-800">
 
   <!-- Top Navbar -->
-  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 py-3">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500 via-amber-400 to-sky-400 flex items-center justify-center text-white text-xl shadow-md">
-          ⭐
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-display text-lg md:text-xl font-bold text-slate-800 leading-tight">Kids Reward Chart Maker</h1>
-            <span class="hidden sm:inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-pink-100 text-pink-600">GBTK STUDIO</span>
-          </div>
-          <p class="text-xs text-slate-500">Editable Weekly Routine & Printable Fridge Chart</p>
-        </div>
-      </div>
-
+  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30 px-4 py-3 shadow-sm">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <button onclick="fillDemoStars()" class="clay-pill px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold flex items-center gap-1.5">
-          <span>✨</span> <span class="hidden sm:inline">Demo Stars</span>
+        <a href="https://coloringbooks-ten.vercel.app/" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg text-slate-600">← Store</a>
+        <span class="font-fun font-bold text-lg text-indigo-600">GBTK STUDIO</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="vip-status-badge" class="hidden text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-full"></span>
+        <button onclick="openVipModal()" id="btn-open-vip" class="text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1.5 rounded-lg shadow hover:opacity-95">
+          👑 Unlock VIP
         </button>
-        <button onclick="clearAllStamps()" class="clay-pill px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5">
-          <span>🧹</span> <span class="hidden sm:inline">Blank Grid</span>
-        </button>
-        <button onclick="window.print()" class="clay-pill px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5">
-          <span>🖨️</span> <span>Print</span>
-        </button>
-        <button onclick="downloadChartPNG()" id="btn-download" class="clay-pill px-4 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-orange-400 hover:opacity-95 text-white text-xs font-extrabold flex items-center gap-1.5">
-          <span>📥</span> <span>Download PNG</span>
+        <button onclick="openAdminModal()" class="text-xs font-bold bg-slate-800 text-white px-2.5 py-1.5 rounded-lg hover:bg-slate-700" title="Admin Panel">
+          ⚙️ Admin
         </button>
       </div>
     </div>
   </header>
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-5xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    
+    <!-- Left Control Panel -->
+    <section class="no-print lg:col-span-5 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-4 h-fit">
+      <h2 class="font-fun font-bold text-lg text-slate-800 border-b pb-2">🎨 Customize Chart</h2>
 
-  <!-- Main Workspace Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto p-3 md:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- LEFT CONTROL PANEL -->
-    <aside class="lg:col-span-5 space-y-4">
+      <!-- Theme Selector -->
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Select Theme</label>
+        <div id="theme-buttons" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      </div>
 
-      <!-- GBTK STUDIO Storefront Connection Bar -->
-      <div class="clay-panel p-3.5 bg-gradient-to-r from-pink-50 via-white to-amber-50 flex items-center justify-between gap-2">
-        <a href="https://coloringbooks-ten.vercel.app/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-pink-600 hover:text-pink-700 bg-white px-3 py-2 rounded-xl shadow-sm border border-pink-100 transition">
-          <span>←</span>
-          <span>GBTK Storefront</span>
-        </a>
-        <div class="flex items-center gap-1.5">
-          <span id="pro-status-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
-            Free Preview
-          </span>
-          <button onclick="openProModal()" id="btn-unlock-pro" class="clay-pill text-[11px] font-extrabold px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800">
-            👑 Unlock No-Watermark
-          </button>
+      <!-- Titles & Reward -->
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Child's Name</label>
+          <input type="text" id="inp-child" value="Leo" oninput="renderChart()" class="w-full border rounded-lg px-2.5 py-1.5 text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Chart Title</label>
+          <input type="text" id="inp-title" value="Super Star Routine" oninput="renderChart()" class="w-full border rounded-lg px-2.5 py-1.5 text-sm font-bold" />
         </div>
       </div>
 
-      <!-- 1. Theme & Layout Selector -->
-      <section class="clay-panel p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="font-display text-base font-bold text-slate-800 flex items-center gap-2">
-            <span>🎨</span> 1. Theme & Orientation
-          </h2>
-          <div class="flex bg-slate-100 p-1 rounded-xl text-xs font-bold">
-            <button id="orient-landscape" onclick="setOrientation('landscape')" class="px-2.5 py-1 rounded-lg bg-white text-slate-800 shadow-sm">
-              Landscape
-            </button>
-            <button id="orient-portrait" onclick="setOrientation('portrait')" class="px-2.5 py-1 rounded-lg text-slate-500">
-              Portrait
-            </button>
-          </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Weekly Reward Goal</label>
+          <input type="text" id="inp-reward" value="Ice Cream & Park Trip!" oninput="renderChart()" class="w-full border rounded-lg px-2.5 py-1.5 text-sm" />
         </div>
-
-        <div class="grid grid-cols-3 gap-2">
-          <button onclick="setTheme('rainbow', this)" class="theme-btn active ring-2 ring-pink-500 p-2 rounded-2xl bg-pink-50/70 border border-pink-200 text-center transition">
-            <div class="text-xl mb-0.5">🌈</div>
-            <div class="text-[11px] font-extrabold text-slate-700">3D Rainbow</div>
-          </button>
-          <button onclick="setTheme('dino', this)" class="theme-btn p-2 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-center transition">
-            <div class="text-xl mb-0.5">🦕</div>
-            <div class="text-[11px] font-extrabold text-slate-700">Cute Dino</div>
-          </button>
-          <button onclick="setTheme('coquette', this)" class="theme-btn p-2 rounded-2xl bg-rose-50/70 border border-rose-200 text-center transition">
-            <div class="text-xl mb-0.5">🎀</div>
-            <div class="text-[11px] font-extrabold text-slate-700">Coquette Bow</div>
-          </button>
-          <button onclick="setTheme('space', this)" class="theme-btn p-2 rounded-2xl bg-indigo-50/70 border border-indigo-200 text-center transition">
-            <div class="text-xl mb-0.5">🚀</div>
-            <div class="text-[11px] font-extrabold text-slate-700">Space Toy</div>
-          </button>
-          <button onclick="setTheme('unicorn', this)" class="theme-btn p-2 rounded-2xl bg-purple-50/70 border border-purple-200 text-center transition">
-            <div class="text-xl mb-0.5">🦄</div>
-            <div class="text-[11px] font-extrabold text-slate-700">Pastel Unicorn</div>
-          </button>
-          <button onclick="setTheme('ocean', this)" class="theme-btn p-2 rounded-2xl bg-sky-50/70 border border-sky-200 text-center transition">
-            <div class="text-xl mb-0.5">🐳</div>
-            <div class="text-[11px] font-extrabold text-slate-700">Ocean Friends</div>
-          </button>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Stamp Icon</label>
+          <input type="text" id="inp-stamp" value="⭐" oninput="renderChart()" class="w-full border rounded-lg px-2.5 py-1.5 text-sm text-center" />
         </div>
-      </section>
-
-      <!-- 2. Kid's Name & Weekly Reward Goal -->
-      <section class="clay-panel p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="font-display text-base font-bold text-slate-800 flex items-center gap-2">
-            <span>✏️</span> 2. Title & Weekly Reward
-          </h2>
-          <select id="title-font-select" onchange="updateChartText()" class="text-xs font-bold bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700">
-            <option value="Fredoka">3D Rounded Font</option>
-            <option value="Pacifico">Playful Script Font</option>
-            <option value="Nunito">Clean Bold Font</option>
-          </select>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Chart Header Title</label>
-            <input id="input-title" type="text" value="EMMA'S STAR CHART" oninput="updateChartText()"
-              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-pink-400" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Week / Subtitle</label>
-            <input id="input-subtitle" type="text" value="MY AWESOME DAILY ROUTINE" oninput="updateChartText()"
-              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-pink-400" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div class="sm:col-span-2">
-            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">🎁 Weekly Reward Prize</label>
-            <input id="input-reward" type="text" value="Ice Cream Trip & Movie Night! 🍦🎬" oninput="updateChartText()"
-              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-pink-400" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">⭐ Star Goal</label>
-            <input id="input-goal" type="text" value="30 / 35 Stars" oninput="updateChartText()"
-              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-pink-400" />
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. Optional Kid's Photo Badge -->
-      <section class="clay-panel p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="font-display text-base font-bold text-slate-800 flex items-center gap-2">
-            <span>📸</span> 3. Kid's Photo Badge (Optional)
-          </h2>
-          <button onclick="removeKidPhoto()" id="btn-remove-photo" class="hidden text-xs font-bold text-rose-500 hover:underline">
-            Remove Photo
-          </button>
-        </div>
-
-        <div class="flex items-center gap-3">
-          <label class="flex-1 cursor-pointer flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border-2 border-dashed border-pink-300 bg-pink-50/50 hover:bg-pink-50 text-xs font-extrabold text-pink-600 transition">
-            <span>📁 Upload Child's Photo</span>
-            <input type="file" id="kid-photo-input" accept="image/*" onchange="handleKidPhoto(event)" class="hidden" />
-          </label>
-        </div>
-
-        <div id="photo-sliders" class="hidden grid grid-cols-3 gap-2 pt-1">
-          <div>
-            <label class="block text-[10px] font-bold text-slate-500">Zoom</label>
-            <input type="range" id="photo-zoom" min="0.6" max="2.2" step="0.05" value="1" oninput="updatePhotoTransform()" class="w-full accent-pink-500" />
-          </div>
-          <div>
-            <label class="block text-[10px] font-bold text-slate-500">Move X</label>
-            <input type="range" id="photo-x" min="-40" max="40" step="1" value="0" oninput="updatePhotoTransform()" class="w-full accent-pink-500" />
-          </div>
-          <div>
-            <label class="block text-[10px] font-bold text-slate-500">Move Y</label>
-            <input type="range" id="photo-y" min="-40" max="40" step="1" value="0" oninput="updatePhotoTransform()" class="w-full accent-pink-500" />
-          </div>
-        </div>
-      </section>
-            <!-- 4. Daily Tasks / Chores Editor (5 to 7 Tasks) -->
-      <section class="clay-panel p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-display text-base font-bold text-slate-800 flex items-center gap-2">
-            <span>📋</span> 4. Daily Tasks (<span id="task-count-label">5</span>/7)
-          </h2>
-          <div class="flex items-center gap-1.5">
-            <select id="preset-routine" onchange="applyRoutinePreset(this.value)" class="text-xs font-bold bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 text-amber-800">
-              <option value="">✨ Load Preset...</option>
-              <option value="toddler">Toddler Basics (5)</option>
-              <option value="school">School Kid Routine (6)</option>
-              <option value="superstar">Superstar Helper (7)</option>
-            </select>
-            <button onclick="addTaskRow()" id="btn-add-task" class="clay-pill px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold">
-              + Add
-            </button>
-          </div>
-        </div>
-
-        <div id="tasks-editor-list" class="space-y-2">
-          <!-- Task input rows rendered by JS -->
-        </div>
-      </section>
-
-      <!-- 5. 3D Clay Sticker Stamp Selector -->
-      <section class="clay-panel p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="font-display text-base font-bold text-slate-800 flex items-center gap-2">
-            <span>🧸</span> 5. Active Stamp Sticker
-          </h2>
-          <span class="text-[11px] font-bold text-slate-500">Tap grid cells to stamp/erase</span>
-        </div>
-
-        <div id="sticker-palette" class="grid grid-cols-6 sm:grid-cols-8 gap-2">
-          <!-- 3D Clay & Cute Sticker buttons rendered by JS -->
-        </div>
-      </section>
-
-    </aside>
-        <!-- RIGHT LIVE PREVIEW AREA -->
-    <section class="lg:col-span-7 flex flex-col items-center">
-      <div class="w-full flex items-center justify-between mb-2 px-1">
-        <span class="text-xs font-extrabold text-slate-500 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          Live Printable Preview (Click any box to place/remove sticker)
-        </span>
-        <span id="star-counter-pill" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
-          ⭐ 0 Stars Earned
-        </span>
       </div>
 
-      <!-- Responsive Preview Wrapper -->
-      <div id="preview-wrapper" class="w-full flex justify-center overflow-hidden rounded-3xl bg-slate-200/70 p-2 sm:p-4 border border-slate-300/60 shadow-inner">
-        <div id="preview-scaler" class="origin-top transition-transform duration-200">
-          
-          <!-- PRINTABLE CHART SHEET -->
-          <div id="print-area" class="chart-sheet-landscape theme-rainbow relative rounded-[32px] p-7 flex flex-col justify-between shadow-2xl border-[6px] border-white select-none overflow-hidden">
-            
-            <!-- Decorative 3D Corner Mascots -->
-            <div id="deco-top-left" class="absolute -top-2 -left-2 text-5xl clay-sticker pointer-events-none opacity-90">🌈</div>
-            <div id="deco-top-right" class="absolute -top-2 -right-2 text-5xl clay-sticker pointer-events-none opacity-90">⭐</div>
-
-            <!-- Chart Header Banner -->
-            <div class="relative z-10 rounded-[24px] px-6 py-4 text-white shadow-lg flex items-center justify-between gap-4" style="background: var(--header-bg);">
-              <div class="flex items-center gap-4">
-                <!-- Optional Kid Photo Frame -->
-                <div id="chart-photo-frame" class="hidden w-20 h-20 rounded-full border-4 border-white shadow-md overflow-hidden bg-white shrink-0 relative">
-                  <img id="chart-photo-img" src="" alt="Kid Photo" class="w-full h-full object-cover" />
-                </div>
-                <div>
-                  <div id="chart-subtitle-display" class="text-xs font-extrabold uppercase tracking-[0.2em] opacity-95 mb-0.5">
-                    MY AWESOME DAILY ROUTINE
-                  </div>
-                  <h2 id="chart-title-display" class="font-display text-4xl font-bold tracking-wide drop-shadow-sm">
-                    EMMA'S STAR CHART
-                  </h2>
-                </div>
-              </div>
-
-              <!-- Goal Badge -->
-              <div class="bg-white/95 rounded-2xl px-4 py-2.5 text-center shadow-md shrink-0 border-2 border-white">
-                <div class="text-[10px] font-black uppercase tracking-wider text-slate-400">Weekly Goal</div>
-                <div id="chart-goal-display" class="font-display text-lg font-bold" style="color: var(--accent);">
-                  30 / 35 Stars
-                </div>
-              </div>
-            </div>
-
-            <!-- 7-Day Routine Matrix Table -->
-            <div class="relative z-10 flex-1 my-4 bg-white/95 rounded-[24px] p-3.5 shadow-md border-2 flex flex-col" style="border-color: var(--border-col);">
-              <!-- Days Header Row -->
-              <div class="grid grid-cols-12 gap-2 pb-2.5 mb-2 border-b-2 border-dashed" style="border-color: var(--border-col);">
-                <div class="col-span-5 flex items-center pl-3 font-display text-base font-bold" style="color: var(--text-main);">
-                  ✨ My Daily Tasks
-                </div>
-                <div class="col-span-7 grid grid-cols-7 gap-1.5 text-center">
-                  <div class="py-1 rounded-xl font-display text-xs font-bold text-white shadow-sm" style="background: var(--accent);">MON</div>
-                  <div class="py-1 rounded-xl font-display text-xs font-bold text-white shadow-sm" style="background: var(--accent);">TUE</div>
-                  <div class="py-1 rounded-xl font-display text-xs font-bold text-white shadow-sm" style="background: var(--accent);">WED</div>
-                  <div class="py-1 rounded-xl font-display text-xs font-bold text-white shadow-sm" style="background: var(--accent);">THU</div>
-                  <div class="py-1 rounded-xl font-display text-xs font-bold text-white shadow-sm" style="background: var(--accent);">FRI</div>
-                  <div class="py-1 rounded-xl font-display text-xs font-bold text-white shadow-sm opacity-90" style="background: var(--accent);">SAT</div>
-                  <div class="py-1 rounded-xl font-display text-xs font-bold text-white shadow-sm opacity-90" style="background: var(--accent);">SUN</div>
-                </div>
-              </div>
-
-              <!-- Dynamic Task Rows Container -->
-              <div id="chart-grid-rows" class="flex-1 flex flex-col justify-between gap-2">
-                <!-- Rendered via JS -->
-              </div>
-            </div>
-
-            <!-- Weekly Reward Footer Box -->
-            <div class="relative z-10 rounded-[22px] bg-white/95 px-5 py-3 shadow-md border-2 flex items-center justify-between gap-3" style="border-color: var(--border-col);">
-              <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl shadow-inner shrink-0" style="background: var(--accent-soft);">
-                  🏆
-                </div>
-                <div>
-                  <div class="text-[10px] font-black uppercase tracking-widest text-slate-400">When I Reach My Goal, I Earn:</div>
-                  <div id="chart-reward-display" class="font-display text-xl font-bold" style="color: var(--text-main);">
-                    Ice Cream Trip & Movie Night! 🍦🎬
-                  </div>
-                </div>
-              </div>
-
-              <div class="text-right shrink-0">
-                <div class="text-[10px] font-bold text-slate-400">Total Earned</div>
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border-2 border-dashed font-display text-base font-bold" style="border-color: var(--accent); color: var(--accent);">
-                  <span id="chart-live-count">0</span> <span>⭐</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Storefront Free Preview Watermark (Hidden when Pro Unlocked) -->
-            <div id="free-watermark" class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center opacity-20 rotate-[-18deg]">
-              <div class="border-4 border-slate-700 rounded-3xl px-8 py-3 text-center bg-white/40">
-                <div class="font-display text-3xl font-black text-slate-800 tracking-widest">GBTK STUDIO</div>
-                <div class="text-xs font-extrabold text-slate-700">coloringbooks-ten.vercel.app</div>
-              </div>
-            </div>
-
-          </div>
-          <!-- END PRINTABLE CHART SHEET -->
-
+      <!-- Daily Tasks Editor -->
+      <div>
+        <div class="flex justify-between items-center mb-1.5">
+          <label class="text-xs font-bold text-slate-500 uppercase">Daily Tasks (5–7)</label>
+          <button onclick="addTask()" class="text-xs font-bold text-indigo-600 hover:underline">+ Add Task</button>
         </div>
+        <div id="task-inputs" class="space-y-2"></div>
+      </div>
+
+      <!-- Export Buttons -->
+      <div class="pt-2 border-t grid grid-cols-2 gap-2">
+        <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-3 rounded-xl text-sm shadow">
+          🖨️ Print PDF
+        </button>
+        <button onclick="downloadPNG()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-3 rounded-xl text-sm shadow">
+          📥 Save PNG <span class="text-[10px] bg-amber-400 text-slate-900 px-1.5 py-0.5 rounded ml-1">VIP</span>
+        </button>
       </div>
     </section>
 
-  </main>
-
-  <!-- PRO UNLOCK MODAL (Connects to GBTK STUDIO Storefront) -->
-  <div id="pro-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="clay-panel max-w-md w-full p-6 space-y-4 relative">
-      <button onclick="closeProModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
-      <div class="text-center space-y-1">
-        <div class="text-4xl">👑</div>
-        <h3 class="font-display text-xl font-bold text-slate-800">Unlock Clean Printable Export</h3>
-        <p class="text-xs text-slate-500">Remove the GBTK STUDIO preview watermark for unlimited high-res printing & PNG downloads.</p>
-      </div>
-
-      <div class="bg-pink-50 border border-pink-200 rounded-2xl p-3.5 text-center space-y-2">
-        <p class="text-xs font-bold text-slate-700">Don't have an Access Code yet?</p>
-        <a href="https://coloringbooks-ten.vercel.app/" target="_blank" rel="noopener" class="clay-pill inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-pink-500 to-amber-500 text-white text-xs font-extrabold">
-          <span>🛍️ Get Access Pass at GBTK STUDIO</span>
-        </a>
-      </div>
-
-      <div class="space-y-2">
-        <label class="block text-xs font-extrabold text-slate-600">Enter VIP Access Code</label>
-        <div class="flex gap-2">
-          <input id="pro-code-input" type="text" placeholder="e.g. GBTK2026" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold uppercase focus:outline-none focus:ring-2 focus:ring-pink-500" />
-          <button onclick="verifyProCode()" class="clay-pill px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">
-            Unlock
-          </button>
+    <!-- Right Preview Canvas -->
+    <section class="lg:col-span-7 flex flex-col items-center">
+      <p class="no-print text-xs text-slate-500 mb-2">💡 Tap any box on the chart below to place or remove a reward stamp!</p>
+      
+      <div id="chart-canvas" class="w-full max-w-[650px] rounded-3xl p-6 shadow-xl border-4 transition-all duration-300" style="background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); border-color: #0284c7;">
+        <!-- Chart Header -->
+        <div id="chart-header" class="rounded-2xl p-4 text-center mb-4 shadow-sm" style="background: #0284c7; color: #ffffff;">
+          <div class="flex items-center justify-center gap-2 text-2xl sm:text-3xl font-fun font-bold">
+            <span id="view-badge">🚀</span>
+            <span id="view-title">Super Star Routine</span>
+          </div>
+          <p class="text-sm sm:text-base font-bold mt-1 opacity-95">
+            Prepared for: <span id="view-child" class="underline decoration-wavy">Leo</span>
+          </p>
         </div>
-        <p id="pro-code-msg" class="text-xs font-bold hidden"></p>
+
+        <!-- Chart Grid -->
+        <div class="bg-white/95 rounded-2xl p-3 shadow-inner overflow-x-auto">
+          <table class="w-full border-collapse text-center">
+            <thead>
+              <tr id="table-head-row" class="text-xs sm:text-sm font-fun font-bold uppercase" style="color: #0284c7;">
+                <th class="text-left py-2 px-2 w-2/5">Daily Task</th>
+                <th class="py-2 px-1">Mon</th>
+                <th class="py-2 px-1">Tue</th>
+                <th class="py-2 px-1">Wed</th>
+                <th class="py-2 px-1">Thu</th>
+                <th class="py-2 px-1">Fri</th>
+                <th class="py-2 px-1">Sat</th>
+                <th class="py-2 px-1">Sun</th>
+              </tr>
+            </thead>
+            <tbody id="chart-grid-body" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+
+        <!-- Reward Footer -->
+        <div id="chart-footer" class="mt-4 bg-white/95 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 border-2" style="border-color: #0284c7;">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">🏆</span>
+            <div>
+              <span class="block text-[10px] font-bold uppercase text-slate-400">My Weekly Reward</span>
+              <span id="view-reward" class="font-fun font-bold text-sm sm:text-base text-slate-800">Ice Cream & Park Trip!</span>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="block text-[10px] font-bold uppercase text-slate-400">Total Stars</span>
+            <span id="view-score" class="font-fun font-bold text-lg text-amber-500">0 / 35</span>
+          </div>
+        </div>
+        <div class="text-center mt-2 text-[10px] font-bold opacity-60">GBTK STUDIO Printables</div>
+      </div>
+    </section>
+  </main>
+  <!-- VIP Key Unlock Modal -->
+  <div id="vip-modal" class="no-print hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-fun font-bold text-xl text-slate-800">👑 Unlock VIP Access</h3>
+        <button onclick="closeVipModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Enter your VIP Access Key (<strong>GBTK-XXXX-XXXX</strong>) to unlock all premium themes and high-resolution PNG downloads.
+      </p>
+      <input type="text" id="vip-key-input" placeholder="GBTK-XXXX-XXXX" class="w-full border-2 border-slate-300 focus:border-amber-500 rounded-xl px-4 py-2.5 text-center font-mono font-bold uppercase tracking-wider text-base" />
+      <p id="vip-error-msg" class="hidden text-xs text-red-600 font-bold text-center"></p>
+      <button onclick="activateVipKey()" id="btn-activate-key" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold py-2.5 rounded-xl shadow hover:opacity-95">
+        Activate VIP Key
+      </button>
+      <div class="text-center pt-2 border-t">
+        <a href="https://coloringbooks-ten.vercel.app/" target="_blank" class="text-xs font-bold text-indigo-600 hover:underline">Need a VIP Key? Get one at GBTK STUDIO →</a>
       </div>
     </div>
   </div>
-    <script>
-    // 1. State & Default Data
-    const STICKER_OPTIONS = [
-      '⭐', '🌟', '🐻', '🐰', '🐼', '🦊', '🦁', '🐸',
-      '🦄', '🦕', '🐳', '🦋', '🌈', '🚀', '🏆', '💖'
+
+  <!-- Admin Dashboard Modal -->
+  <div id="admin-modal" class="no-print hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <h3 class="font-fun font-bold text-xl text-slate-800">⚙️ GBTK Admin Control Panel</h3>
+        <button onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+
+      <!-- Admin Login View -->
+      <div id="admin-login-box" class="space-y-3 max-w-sm mx-auto py-4">
+        <p class="text-xs text-slate-500 text-center">Sign in with your Firebase Admin account to edit themes & generate keys.</p>
+        <input type="email" id="admin-email" placeholder="Admin Email" class="w-full border rounded-xl px-3 py-2 text-sm" />
+        <input type="password" id="admin-pass" placeholder="Password" class="w-full border rounded-xl px-3 py-2 text-sm" />
+        <p id="admin-auth-err" class="hidden text-xs text-red-600 font-bold text-center"></p>
+        <button onclick="adminLogin()" class="w-full bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm">Login as Admin</button>
+      </div>
+
+      <!-- Admin Logged-In Content -->
+      <div id="admin-panel-box" class="hidden space-y-4">
+        <div class="flex justify-between items-center bg-slate-100 p-2 rounded-xl">
+          <div class="flex gap-2">
+            <button onclick="switchAdminTab('themes')" id="tab-btn-themes" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white">🎨 Edit Themes</button>
+            <button onclick="switchAdminTab('keys')" id="tab-btn-keys" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white">🔑 Generate Keys</button>
+          </div>
+          <button onclick="adminLogout()" class="text-xs font-bold text-red-600 px-2">Logout</button>
+        </div>
+
+        <!-- TAB 1: ALL THEME EDITOR -->
+        <div id="admin-tab-themes" class="space-y-4">
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
+            <div class="flex justify-between items-center">
+              <h4 class="font-bold text-sm text-slate-800" id="theme-form-heading">Edit / Create Theme</h4>
+              <button onclick="resetThemeForm()" class="text-xs text-indigo-600 font-bold">+ New Theme</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+              <div>
+                <label class="font-bold text-slate-500">Theme ID (no spaces)</label>
+                <input type="text" id="adm-t-id" placeholder="e.g. space" class="w-full border rounded-lg px-2 py-1.5 font-mono" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-500">Display Name</label>
+                <input type="text" id="adm-t-name" placeholder="e.g. Space Explorer" class="w-full border rounded-lg px-2 py-1.5" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-500">Badge / Stamp Emoji</label>
+                <div class="flex gap-1">
+                  <input type="text" id="adm-t-badge" placeholder="🚀" class="w-1/2 border rounded-lg px-2 py-1.5 text-center" />
+                  <input type="text" id="adm-t-stamp" placeholder="⭐" class="w-1/2 border rounded-lg px-2 py-1.5 text-center" />
+                </div>
+              </div>
+              <div>
+                <label class="font-bold text-slate-500">BG Start Color</label>
+                <input type="color" id="adm-t-bg1" value="#e0f2fe" class="w-full h-8 border rounded-lg cursor-pointer" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-500">BG End Color</label>
+                <input type="color" id="adm-t-bg2" value="#bae6fd" class="w-full h-8 border rounded-lg cursor-pointer" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-500">Accent / Header Color</label>
+                <input type="color" id="adm-t-accent" value="#0284c7" class="w-full h-8 border rounded-lg cursor-pointer" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                <input type="checkbox" id="adm-t-vip" class="rounded" /> VIP Only Theme
+              </label>
+              <button onclick="saveAdminTheme()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2 rounded-lg shadow">
+                💾 Save Theme to Live Site
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-xs uppercase text-slate-500 mb-2">All Active Themes (Click Edit to Modify Any Theme)</h4>
+            <div id="admin-theme-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: VIP KEY GENERATOR -->
+        <div id="admin-tab-keys" class="hidden space-y-4">
+          <div class="bg-amber-50 p-3.5 rounded-xl border border-amber-200 space-y-3">
+            <h4 class="font-bold text-sm text-amber-900">🔑 Generate New VIP Key</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div>
+                <label class="block text-xs font-bold text-amber-800 mb-1">Duration (From 1st Use)</label>
+                <select id="adm-key-duration" class="w-full border rounded-lg px-2.5 py-2 text-xs font-bold bg-white">
+                  <option value="24">1 Day (24 Hours)</option>
+                  <option value="168">7 Days (1 Week)</option>
+                  <option value="720" selected>30 Days (1 Month)</option>
+                  <option value="8760">1 Year (365 Days)</option>
+                  <option value="876000">Lifetime (100 Years)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-amber-800 mb-1">Customer Note (Optional)</label>
+                <input type="text" id="adm-key-note" placeholder="e.g. KBZPay - Ma Su" class="w-full border rounded-lg px-2.5 py-2 text-xs bg-white" />
+              </div>
+              <div class="flex items-end">
+                <button onclick="generateVipKey()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-3 rounded-lg text-xs shadow">
+                  ⚡ Generate Key
+                </button>
+              </div>
+            </div>
+            <div id="generated-key-banner" class="hidden bg-white p-2.5 rounded-lg border border-amber-300 flex items-center justify-between">
+              <span id="generated-key-text" class="font-mono font-bold text-sm text-slate-800"></span>
+              <button onclick="copyLatestKey()" class="text-xs font-bold bg-slate-800 text-white px-2.5 py-1 rounded">Copy</button>
+            </div>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-xs uppercase text-slate-500 mb-2">Generated Keys History</h4>
+            <div id="admin-key-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    // ⚠️ အောက်ပါ firebaseConfig နေရာတွင် လက်ရှိ GBTK STUDIO ၏ Firebase Config ကို အစားထိုးထည့်ပါ
+    const firebaseConfig = {
+  apiKey: "AIzaSyBS6G-mexA_toDRo9RAAFDm1_ExtZj_PMc",
+  authDomain: "coloring-book-b154e.firebaseapp.com",
+  projectId: "coloring-book-b154e",
+  storageBucket: "coloring-book-b154e.appspot.com",
+  messagingSenderId: "949610623419",
+  appId: "1:949610623419:web:10deda5e9c8fda63c9949e"
+};
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // Default Built-in Themes (Can all be edited/overridden by Admin in Firestore)
+    const defaultThemes = {
+      space:    { id: 'space', name: 'Space Rocket', badge: '🚀', stamp: '⭐', bg1: '#e0f2fe', bg2: '#bae6fd', accent: '#0284c7', isVip: false },
+      rainbow:  { id: 'rainbow', name: 'Happy Rainbow', badge: '🌈', stamp: '🌟', bg1: '#fef3c7', bg2: '#fde68a', accent: '#d97706', isVip: false },
+      unicorn:  { id: 'unicorn', name: 'Magic Unicorn', badge: '🦄', stamp: '💖', bg1: '#fce7f3', bg2: '#fbcfe8', accent: '#db2777', isVip: true },
+      dino:     { id: 'dino', name: 'Dino Adventure', badge: '🦖', stamp: '🐾', bg1: '#dcfce7', bg2: '#bbf7d0', accent: '#16a34a', isVip: true },
+      ocean:    { id: 'ocean', name: 'Ocean Friends', badge: '🐳', stamp: '🐚', bg1: '#ccfbf1', bg2: '#99f6e4', accent: '#0d9488', isVip: true },
+      princess: { id: 'princess', name: 'Royal Castle', badge: '👑', stamp: '💎', bg1: '#f3e8ff', bg2: '#e9d5ff', accent: '#9333ea', isVip: true }
+    };
+
+    let allThemes = { ...defaultThemes };
+    let currentThemeId = 'space';
+    let tasks = [
+      '🪥 Brush Teeth (Morning & Night)',
+      '🛏️ Make My Bed',
+      '🧸 Clean Up Toys',
+      '📚 Read or Practice 15 Mins',
+      '🥗 Eat Healthy Veggies'
     ];
+    let stamps = {}; // key: "row-col" -> true
+    let isVip = false;
+    let vipTimerInterval = null;
 
-    const THEME_DECOS = {
-      rainbow: ['🌈', '⭐'],
-      dino: ['🦕', '🌿'],
-      coquette: ['🎀', '🌸'],
-      space: ['🚀', '🪐'],
-      unicorn: ['🦄', '✨'],
-      ocean: ['🐳', '🐚']
-    };
-
-    const ROUTINE_PRESETS = {
-      toddler: [
-        { icon: '🪥', text: 'Brush Teeth (Morning & Night)' },
-        { icon: '🧸', text: 'Put Toys Away in Box' },
-        { icon: '🥦', text: 'Eat Healthy Veggies & Fruit' },
-        { icon: '📚', text: 'Bedtime Story Time' },
-        { icon: '😴', text: 'Sleep in Own Bed' }
-      ],
-      school: [
-        { icon: '🛏️', text: 'Make My Bed Every Morning' },
-        { icon: '🪥', text: 'Brush Teeth & Wash Face' },
-        { icon: '🎒', text: 'Pack School Bag & Water Bottle' },
-        { icon: '📖', text: 'Read for 20 Minutes' },
-        { icon: '✏️', text: 'Finish Homework Before Play' },
-        { icon: '🧹', text: 'Tidy Room & Put Clothes Away' }
-      ],
-      superstar: [
-        { icon: '🛏️', text: 'Make Bed & Get Dressed' },
-        { icon: '🪥', text: 'Brush Teeth Morning & Night' },
-        { icon: '📖', text: 'Read a Book for 20 Mins' },
-        { icon: '🧸', text: 'Clean Up Toys & Desk' },
-        { icon: '🐶', text: 'Help Feed Family Pet / Plants' },
-        { icon: '🍽️', text: 'Put Dirty Dishes in Sink' },
-        { icon: '💖', text: 'Use Kind Words & Share' }
-      ]
-    };
-
-    // Valid VIP Access Codes (Matches GBTK STUDIO Storefront passes + URL ?unlock=GBTK2026)
-    const VALID_VIP_CODES = ['GBTK2026', 'VIPCHART', 'STARPRO', 'GBTKSTUDIO'];
-
-    let state = {
-      theme: 'rainbow',
-      orientation: 'landscape',
-      title: "EMMA'S STAR CHART",
-      subtitle: 'MY AWESOME DAILY ROUTINE',
-      reward: 'Ice Cream Trip & Movie Night! 🍦🎬',
-      goal: '30 / 35 Stars',
-      font: 'Fredoka',
-      activeSticker: '⭐',
-      isPro: false,
-      tasks: JSON.parse(JSON.stringify(ROUTINE_PRESETS.toddler)),
-      stamps: {} // key: "rowIndex-dayIndex" -> emoji
-    };
-
-    // 2. Initialization
-    window.addEventListener('DOMContentLoaded', () => {
-      // Check URL parameter for instant storefront unlock (e.g. ?access=GBTK2026)
-      const params = new URLSearchParams(window.location.search);
-      const urlCode = (params.get('access') || params.get('code') || '').toUpperCase();
-      if (VALID_VIP_CODES.includes(urlCode) || localStorage.getItem('gbtk_chart_pro') === 'true') {
-        unlockProState(false);
-      }
-
-      renderStickerPalette();
-      renderTasksEditor();
-      renderChartGrid();
-      updateChartText();
-      scalePreviewToFit();
-      window.addEventListener('resize', scalePreviewToFit);
+    // 1. Real-time Firestore Listener for Admin Theme Edits
+    db.collection('kids_reward_themes').onSnapshot((snap) => {
+      allThemes = { ...defaultThemes };
+      snap.forEach((doc) => {
+        allThemes[doc.id] = { id: doc.id, ...doc.data() };
+      });
+      renderThemeButtons();
+      applyTheme(currentThemeId, true);
+      if (auth.currentUser) renderAdminThemeList();
     });
 
-    // 3. Theme & Orientation Controls
-    function setTheme(themeName, btnEl) {
-      state.theme = themeName;
-      const sheet = document.getElementById('print-area');
-      sheet.classList.remove('theme-rainbow', 'theme-dino', 'theme-coquette', 'theme-space', 'theme-unicorn', 'theme-ocean');
-      sheet.classList.add('theme-' + themeName);
-
-      // Update corner 3D mascots
-      const decos = THEME_DECOS[themeName] || ['🌈', '⭐'];
-      document.getElementById('deco-top-left').textContent = decos[0];
-      document.getElementById('deco-top-right').textContent = decos[1];
-
-      // Active button ring
-      document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('ring-2', 'ring-pink-500'));
-      if (btnEl) btnEl.classList.add('ring-2', 'ring-pink-500');
-    }
-
-    function setOrientation(mode) {
-      state.orientation = mode;
-      const sheet = document.getElementById('print-area');
-      const btnL = document.getElementById('orient-landscape');
-      const btnP = document.getElementById('orient-portrait');
-
-      if (mode === 'landscape') {
-        sheet.classList.remove('chart-sheet-portrait');
-        sheet.classList.add('chart-sheet-landscape');
-        btnL.className = 'px-2.5 py-1 rounded-lg bg-white text-slate-800 shadow-sm';
-        btnP.className = 'px-2.5 py-1 rounded-lg text-slate-500';
-      } else {
-        sheet.classList.remove('chart-sheet-landscape');
-        sheet.classList.add('chart-sheet-portrait');
-        btnP.className = 'px-2.5 py-1 rounded-lg bg-white text-slate-800 shadow-sm';
-        btnL.className = 'px-2.5 py-1 rounded-lg text-slate-500';
-      }
-      scalePreviewToFit();
-    }
-
-    // 4. Text & Font Updates
-    function updateChartText() {
-      state.title = document.getElementById('input-title').value || "KID'S STAR CHART";
-      state.subtitle = document.getElementById('input-subtitle').value || 'MY DAILY ROUTINE';
-      state.reward = document.getElementById('input-reward').value || 'Special Surprise Reward!';
-      state.goal = document.getElementById('input-goal').value || '30 Stars';
-      state.font = document.getElementById('title-font-select').value;
-
-      const titleEl = document.getElementById('chart-title-display');
-      titleEl.textContent = state.title;
-      titleEl.style.fontFamily = `'${state.font}', sans-serif`;
-
-      document.getElementById('chart-subtitle-display').textContent = state.subtitle;
-      document.getElementById('chart-reward-display').textContent = state.reward;
-      document.getElementById('chart-goal-display').textContent = state.goal;
-    }
-
-    // 5. Kid Photo Upload & Framing
-    function handleKidPhoto(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        document.getElementById('chart-photo-img').src = e.target.result;
-        document.getElementById('chart-photo-frame').classList.remove('hidden');
-        document.getElementById('photo-sliders').classList.remove('hidden');
-        document.getElementById('btn-remove-photo').classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function updatePhotoTransform() {
-      const zoom = document.getElementById('photo-zoom').value;
-      const x = document.getElementById('photo-x').value;
-      const y = document.getElementById('photo-y').value;
-      const img = document.getElementById('chart-photo-img');
-      img.style.transform = `scale(${zoom}) translate(${x}px, ${y}px)`;
-    }
-
-    function removeKidPhoto() {
-      document.getElementById('kid-photo-input').value = '';
-      document.getElementById('chart-photo-frame').classList.add('hidden');
-      document.getElementById('photo-sliders').classList.add('hidden');
-      document.getElementById('btn-remove-photo').classList.add('hidden');
-    }
-
-    // 6. Daily Tasks Editor (5 to 7 Tasks)
-    function renderTasksEditor() {
-      const container = document.getElementById('tasks-editor-list');
+    // 2. Render Theme Buttons & Apply Theme
+    function renderThemeButtons() {
+      const container = document.getElementById('theme-buttons');
       container.innerHTML = '';
-      document.getElementById('task-count-label').textContent = state.tasks.length;
-      document.getElementById('btn-add-task').disabled = state.tasks.length >= 7;
-      document.getElementById('btn-add-task').classList.toggle('opacity-40', state.tasks.length >= 7);
-
-      state.tasks.forEach((task, idx) => {
-        const row = document.createElement('div');
-        row.className = 'flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200/80';
-        row.innerHTML = `
-          <input type="text" value="${task.icon}" maxlength="2" oninput="updateTask(${idx}, 'icon', this.value)"
-            class="w-10 h-9 text-center text-lg bg-white rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-400" />
-          <input type="text" value="${task.text.replace(/"/g, '&quot;')}" oninput="updateTask(${idx}, 'text', this.value)"
-            class="flex-1 px-2.5 py-1.5 text-xs font-bold bg-white rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-400" />
-          ${state.tasks.length > 5 ? `
-            <button onclick="removeTaskRow(${idx})" title="Remove Task" class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 hover:bg-rose-200 text-xs font-extrabold">✕</button>
-          ` : ''}
+      Object.values(allThemes).forEach((t) => {
+        const active = t.id === currentThemeId ? 'ring-2 ring-indigo-600 bg-indigo-50' : 'bg-slate-50 hover:bg-slate-100';
+        const lockTag = (t.isVip && !isVip) ? '🔒' : '';
+        container.innerHTML += `
+          <button onclick="selectTheme('${t.id}')" class="border rounded-xl p-2 text-left text-xs font-bold flex items-center justify-between ${active}">
+            <span class="truncate">${t.badge || '🎨'} ${t.name}</span>
+            <span>${lockTag}</span>
+          </button>
         `;
-        container.appendChild(row);
       });
     }
 
-    function updateTask(index, field, value) {
-      state.tasks[index][field] = value;
-      renderChartGrid();
+    function selectTheme(id) {
+      const t = allThemes[id];
+      if (!t) return;
+      if (t.isVip && !isVip) {
+        openVipModal();
+        return;
+      }
+      currentThemeId = id;
+      document.getElementById('inp-stamp').value = t.stamp || '⭐';
+      renderThemeButtons();
+      applyTheme(id);
     }
 
-    function addTaskRow() {
-      if (state.tasks.length >= 7) return;
-      state.tasks.push({ icon: '🌟', text: 'New Daily Habit' });
-      renderTasksEditor();
-      renderChartGrid();
+    function applyTheme(id, keepStamp = false) {
+      const t = allThemes[id] || Object.values(allThemes)[0];
+      if (!t) return;
+      const canvas = document.getElementById('chart-canvas');
+      const header = document.getElementById('chart-header');
+      const headRow = document.getElementById('table-head-row');
+      const footer = document.getElementById('chart-footer');
+
+      canvas.style.background = `linear-gradient(135deg, ${t.bg1} 0%, ${t.bg2} 100%)`;
+      canvas.style.borderColor = t.accent;
+      header.style.background = t.accent;
+      headRow.style.color = t.accent;
+      footer.style.borderColor = t.accent;
+      document.getElementById('view-badge').textContent = t.badge || '⭐';
+      if (!keepStamp) document.getElementById('inp-stamp').value = t.stamp || '⭐';
+      renderChart();
     }
 
-    function removeTaskRow(index) {
-      if (state.tasks.length <= 5) return;
-      state.tasks.splice(index, 1);
-      // Clean orphaned stamps
-      const cleaned = {};
-      Object.keys(state.stamps).forEach(k => {
-        const [r, d] = k.split('-').map(Number);
-        if (r < index) cleaned[`${r}-${d}`] = state.stamps[k];
-        if (r > index) cleaned[`${r - 1}-${d}`] = state.stamps[k];
-      });
-      state.stamps = cleaned;
-      renderTasksEditor();
-      renderChartGrid();
-    }
-
-    function applyRoutinePreset(key) {
-      if (!key || !ROUTINE_PRESETS[key]) return;
-      state.tasks = JSON.parse(JSON.stringify(ROUTINE_PRESETS[key]));
-      state.stamps = {};
-      renderTasksEditor();
-      renderChartGrid();
-    }
-
-    // 7. 3D Sticker Palette & Interactive Chart Grid
-    function renderStickerPalette() {
-      const palette = document.getElementById('sticker-palette');
-      palette.innerHTML = '';
-      STICKER_OPTIONS.forEach(emoji => {
-        const btn = document.createElement('button');
-        const isActive = state.activeSticker === emoji;
-        btn.className = `h-10 rounded-xl flex items-center justify-center text-xl clay-sticker border transition ${
-          isActive ? 'bg-pink-100 border-pink-500 ring-2 ring-pink-400 scale-105' : 'bg-slate-50 border-slate-200 hover:bg-white'
-        }`;
-        btn.textContent = emoji;
-        btn.onclick = () => {
-          state.activeSticker = emoji;
-          renderStickerPalette();
-        };
-        palette.appendChild(btn);
-      });
-    }
-
-    function renderChartGrid() {
-      const gridContainer = document.getElementById('chart-grid-rows');
-      gridContainer.innerHTML = '';
-
-      state.tasks.forEach((task, rIdx) => {
-        const rowEl = document.createElement('div');
-        rowEl.className = 'grid grid-cols-12 gap-2 items-center flex-1';
-
-        // Left Task Label Pill
-        const labelCol = document.createElement('div');
-        labelCol.className = 'col-span-5 h-full rounded-2xl px-3 py-1.5 flex items-center gap-2.5 border';
-        labelCol.style.background = 'var(--accent-soft)';
-        labelCol.style.borderColor = 'var(--border-col)';
-        labelCol.innerHTML = `
-          <span class="text-2xl clay-sticker shrink-0">${task.icon || '⭐'}</span>
-          <span class="font-display text-sm font-bold leading-snug" style="color: var(--text-main);">${task.text}</span>
+    // 3. Render Tasks & Interactive Grid
+    function renderTaskInputs() {
+      const box = document.getElementById('task-inputs');
+      box.innerHTML = '';
+      tasks.forEach((task, idx) => {
+        box.innerHTML += `
+          <div class="flex gap-1.5">
+            <input type="text" value="${task}" oninput="updateTask(${idx}, this.value)" class="flex-1 border rounded-lg px-2.5 py-1.5 text-xs font-medium" />
+            ${tasks.length > 1 ? `<button onclick="removeTask(${idx})" class="text-red-400 hover:text-red-600 px-1.5 font-bold">✕</button>` : ''}
+          </div>
         `;
-        rowEl.appendChild(labelCol);
+      });
+    }
 
-        // Right 7 Day Stamp Boxes
-        const daysCol = document.createElement('div');
-        daysCol.className = 'col-span-7 h-full grid grid-cols-7 gap-1.5';
+    function updateTask(idx, val) { tasks[idx] = val; renderChart(); }
+    function addTask() {
+      if (tasks.length >= 7) return alert('Maximum 7 daily tasks recommended for best print fit!');
+      tasks.push('✨ New Good Habit');
+      renderTaskInputs();
+      renderChart();
+    }
+    function removeTask(idx) {
+      tasks.splice(idx, 1);
+      renderTaskInputs();
+      renderChart();
+    }
 
-        for (let dIdx = 0; dIdx < 7; dIdx++) {
-          const cellKey = `${rIdx}-${dIdx}`;
-          const stampedEmoji = state.stamps[cellKey];
-          const cellBtn = document.createElement('button');
-          cellBtn.type = 'button';
-          cellBtn.className = 'h-full min-h-[46px] rounded-2xl border-2 border-dashed flex items-center justify-center text-2xl transition hover:scale-105 focus:outline-none';
-          cellBtn.style.borderColor = stampedEmoji ? 'var(--accent)' : 'var(--border-col)';
-          cellBtn.style.background = stampedEmoji ? '#ffffff' : 'rgba(255,255,255,0.65)';
+    function renderChart() {
+      document.getElementById('view-child').textContent = document.getElementById('inp-child').value || 'Super Kid';
+      document.getElementById('view-title').textContent = document.getElementById('inp-title').value || 'Reward Chart';
+      document.getElementById('view-reward').textContent = document.getElementById('inp-reward').value || 'Special Surprise!';
+      const stampIcon = document.getElementById('inp-stamp').value || '⭐';
 
-          if (stampedEmoji) {
-            cellBtn.innerHTML = `<span class="clay-sticker">${stampedEmoji}</span>`;
-          } else {
-            cellBtn.innerHTML = `<span class="w-2.5 h-2.5 rounded-full opacity-25" style="background: var(--accent);"></span>`;
-          }
+      const tbody = document.getElementById('chart-grid-body');
+      tbody.innerHTML = '';
+      let earned = 0;
+      const totalPossible = tasks.length * 7;
 
-          cellBtn.onclick = () => toggleCellStamp(cellKey);
-          daysCol.appendChild(cellBtn);
+      tasks.forEach((t, rIdx) => {
+        let cells = '';
+        for (let cIdx = 0; cIdx < 7; cIdx++) {
+          const key = `${rIdx}-${cIdx}`;
+          const active = stamps[key];
+          if (active) earned++;
+          cells += `
+            <td onclick="toggleStamp('${key}')" class="stamp-cell py-2 px-1 cursor-pointer">
+              <div class="w-8 h-8 mx-auto rounded-full border-2 border-dashed border-slate-300 flex items-center justify-center text-lg bg-slate-50/70">
+                ${active ? stampIcon : ''}
+              </div>
+            </td>
+          `;
         }
-
-        rowEl.appendChild(daysCol);
-        gridContainer.appendChild(rowEl);
+        tbody.innerHTML += `<tr><td class="text-left py-2 px-2 text-xs sm:text-sm font-bold text-slate-700">${t}</td>${cells}</tr>`;
       });
 
-      updateStarCounter();
+      document.getElementById('view-score').textContent = `${earned} / ${totalPossible}`;
     }
 
-    function toggleCellStamp(key) {
-      if (state.stamps[key]) {
-        delete state.stamps[key];
-      } else {
-        state.stamps[key] = state.activeSticker;
-      }
-      renderChartGrid();
+    function toggleStamp(key) {
+      stamps[key] = !stamps[key];
+      renderChart();
     }
 
-    function updateStarCounter() {
-      const count = Object.keys(state.stamps).length;
-      document.getElementById('star-counter-pill').textContent = `⭐ ${count} Stars Earned`;
-      document.getElementById('chart-live-count').textContent = count;
-    }
-
-    function fillDemoStars() {
-      state.stamps = {};
-      state.tasks.forEach((_, rIdx) => {
-        for (let dIdx = 0; dIdx < 7; dIdx++) {
-          if ((rIdx + dIdx) % 3 !== 2) {
-            state.stamps[`${rIdx}-${dIdx}`] = state.activeSticker;
-          }
-        }
+    function downloadPNG() {
+      if (!isVip) return openVipModal();
+      const target = document.getElementById('chart-canvas');
+      html2canvas(target, { scale: 2, useCORS: true }).then((canvas) => {
+        const link = document.createElement('a');
+        link.download = `GBTK-Reward-Chart-${Date.now()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
       });
-      renderChartGrid();
     }
 
-    function clearAllStamps() {
-      state.stamps = {};
-      renderChartGrid();
-    }
-
-    // 8. Responsive Mobile Auto-Scaling
-    function scalePreviewToFit() {
-      const wrapper = document.getElementById('preview-wrapper');
-      const scaler = document.getElementById('preview-scaler');
-      const sheet = document.getElementById('print-area');
-      if (!wrapper || !scaler || !sheet) return;
-
-      const targetW = state.orientation === 'landscape' ? 1056 : 816;
-      const targetH = state.orientation === 'landscape' ? 816 : 1056;
-      const availableW = wrapper.clientWidth - 24;
-      const scale = Math.min(1, availableW / targetW);
-
-      scaler.style.transform = `scale(${scale})`;
-      scaler.style.width = `${targetW}px`;
-      scaler.style.height = `${targetH}px`;
-      wrapper.style.height = `${targetH * scale + 28}px`;
-    }
-
-    // 9. Storefront VIP / Pro Unlock System
-    function openProModal() {
-      document.getElementById('pro-modal').classList.remove('hidden');
-      document.getElementById('pro-modal').classList.add('flex');
-    }
-
-    function closeProModal() {
-      document.getElementById('pro-modal').classList.add('hidden');
-      document.getElementById('pro-modal').classList.remove('flex');
-    }
-
-    function verifyProCode() {
-      const input = document.getElementById('pro-code-input').value.trim().toUpperCase();
-      const msg = document.getElementById('pro-code-msg');
-      if (VALID_VIP_CODES.includes(input)) {
-        localStorage.setItem('gbtk_chart_pro', 'true');
-        unlockProState(true);
-      } else {
-        msg.textContent = '❌ Invalid code. Please check your GBTK STUDIO pass.';
-        msg.className = 'text-xs font-bold text-rose-600 block';
+    // 4. VIP Key Validation & Countdown Timer
+    function getDeviceId() {
+      let dev = localStorage.getItem('gbtk_device_id');
+      if (!dev) {
+        dev = 'DEV-' + Math.random().toString(36).substring(2, 12).toUpperCase();
+        localStorage.setItem('gbtk_device_id', dev);
       }
+      return dev;
     }
 
-    function unlockProState(showAlert) {
-      state.isPro = true;
-      document.getElementById('free-watermark').classList.add('hidden');
-      document.getElementById('pro-status-badge').textContent = '👑 VIP Unlocked';
-      document.getElementById('pro-status-badge').className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700';
-      document.getElementById('btn-unlock-pro').classList.add('hidden');
-      if (showAlert) closeProModal();
-    }
+    function openVipModal() { document.getElementById('vip-modal').classList.remove('hidden'); }
+    function closeVipModal() { document.getElementById('vip-modal').classList.add('hidden'); }
 
-    // 10. High-Resolution PNG Export (3x Scale for Crisp Printing)
-    async function downloadChartPNG() {
-      const btn = document.getElementById('btn-download');
-      const scaler = document.getElementById('preview-scaler');
-      const sheet = document.getElementById('print-area');
-      const prevTransform = scaler.style.transform;
+    async function activateVipKey() {
+      const code = document.getElementById('vip-key-input').value.trim().toUpperCase();
+      const errEl = document.getElementById('vip-error-msg');
+      errEl.classList.add('hidden');
+      if (!code) return;
 
-      btn.disabled = true;
-      btn.innerHTML = '<span>⏳</span> <span>Rendering...</span>';
+      const btn = document.getElementById('btn-activate-key');
+      btn.disabled = true; btn.textContent = 'Checking...';
 
       try {
-        // Temporarily reset scale to 1 for full-resolution capture
-        scaler.style.transform = 'scale(1)';
-        await new Promise(r => setTimeout(r, 120));
+        const ref = db.collection('gbtk_reward_keys').doc(code);
+        const snap = await ref.get();
+        if (!snap.exists) throw new Error('Invalid VIP Key. Please check and try again.');
 
-        const canvas = await html2canvas(sheet, {
-          scale: 2.5,
-          useCORS: true,
-          backgroundColor: null
-        });
+        const data = snap.data();
+        const now = Date.now();
+        const deviceId = getDeviceId();
 
-        const link = document.createElement('a');
-        const safeName = (state.title || 'kids-reward-chart').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        link.download = `${safeName}-gbtk-studio.png`;
-        link.href = canvas.toDataURL('image/png', 1.0);
-        link.click();
-      } catch (err) {
-        alert('Export error: Please try Print -> Save as PDF.');
+        if (data.status === 'unused') {
+          const expiresAt = now + (data.durationHours || 720) * 3600 * 1000;
+          await ref.update({
+            status: 'active',
+            activatedAt: now,
+            expiresAt: expiresAt,
+            deviceId: deviceId
+          });
+          localStorage.setItem('gbtk_reward_vip', JSON.stringify({ code, expiresAt }));
+          applyVipState(expiresAt);
+          closeVipModal();
+        } else if (data.status === 'active') {
+          if (data.deviceId && data.deviceId !== deviceId) {
+            throw new Error('This key is already bound to another device.');
+          }
+          if (now >= data.expiresAt) {
+            await ref.update({ status: 'expired' });
+            throw new Error('This VIP Key has expired.');
+          }
+          localStorage.setItem('gbtk_reward_vip', JSON.stringify({ code, expiresAt: data.expiresAt }));
+          applyVipState(data.expiresAt);
+          closeVipModal();
+        } else {
+          throw new Error('This VIP Key has expired.');
+        }
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.classList.remove('hidden');
       } finally {
-        scaler.style.transform = prevTransform;
-        btn.disabled = false;
-        btn.innerHTML = '<span>📥</span> <span>Download PNG</span>';
+        btn.disabled = false; btn.textContent = 'Activate VIP Key';
       }
     }
+
+    function applyVipState(expiresAt) {
+      isVip = true;
+      renderThemeButtons();
+      const badge = document.getElementById('vip-status-badge');
+      const btn = document.getElementById('btn-open-vip');
+      badge.classList.remove('hidden');
+      btn.classList.add('hidden');
+
+      if (vipTimerInterval) clearInterval(vipTimerInterval);
+      const updateTimer = () => {
+        const diff = expiresAt - Date.now();
+        if (diff <= 0) {
+          isVip = false;
+          localStorage.removeItem('gbtk_reward_vip');
+          badge.classList.add('hidden');
+          btn.classList.remove('hidden');
+          renderThemeButtons();
+          clearInterval(vipTimerInterval);
+          return;
+        }
+        const days = Math.floor(diff / 86400000);
+        const hrs = Math.floor((diff % 86400000) / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        badge.textContent = days > 3650 ? '👑 VIP Lifetime' : `👑 VIP: ${days}d ${hrs}h ${mins}m`;
+      };
+      updateTimer();
+      vipTimerInterval = setInterval(updateTimer, 30000);
+    }
+
+    // Check stored VIP on load
+    (function checkStoredVip() {
+      const saved = JSON.parse(localStorage.getItem('gbtk_reward_vip') || 'null');
+      if (saved && saved.expiresAt > Date.now()) {
+        applyVipState(saved.expiresAt);
+      }
+    })();
+
+    // 5. Admin Authentication, Theme Editor & Key Generator
+    function openAdminModal() { document.getElementById('admin-modal').classList.remove('hidden'); }
+    function closeAdminModal() { document.getElementById('admin-modal').classList.add('hidden'); }
+
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        document.getElementById('admin-login-box').classList.add('hidden');
+        document.getElementById('admin-panel-box').classList.remove('hidden');
+        renderAdminThemeList();
+        loadAdminKeys();
+      } else {
+        document.getElementById('admin-login-box').classList.remove('hidden');
+        document.getElementById('admin-panel-box').classList.add('hidden');
+      }
+    });
+
+    function adminLogin() {
+      const email = document.getElementById('admin-email').value.trim();
+      const pass = document.getElementById('admin-pass').value;
+      auth.signInWithEmailAndPassword(email, pass).catch((e) => {
+        const err = document.getElementById('admin-auth-err');
+        err.textContent = e.message;
+        err.classList.remove('hidden');
+      });
+    }
+    function adminLogout() { auth.signOut(); }
+
+    function switchAdminTab(tab) {
+      document.getElementById('admin-tab-themes').classList.toggle('hidden', tab !== 'themes');
+      document.getElementById('admin-tab-keys').classList.toggle('hidden', tab !== 'keys');
+      document.getElementById('tab-btn-themes').className = tab === 'themes' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white';
+      document.getElementById('tab-btn-keys').className = tab === 'keys' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white';
+    }
+
+    function renderAdminThemeList() {
+      const list = document.getElementById('admin-theme-list');
+      list.innerHTML = '';
+      Object.values(allThemes).forEach((t) => {
+        list.innerHTML += `
+          <div class="flex items-center justify-between p-2.5 rounded-xl border bg-white text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full inline-block border" style="background:${t.accent}"></span>
+              <div>
+                <p class="font-bold">${t.badge} ${t.name} ${t.isVip ? '<span class="text-amber-600">(VIP)</span>' : ''}</p>
+                <p class="text-[10px] text-slate-400 font-mono">ID: ${t.id}</p>
+              </div>
+            </div>
+            <div class="flex gap-1">
+              <button onclick="editThemeInAdmin('${t.id}')" class="bg-indigo-100 text-indigo-700 font-bold px-2.5 py-1 rounded-lg">Edit</button>
+              ${!defaultThemes[t.id] ? `<button onclick="deleteAdminTheme('${t.id}')" class="bg-red-100 text-red-600 font-bold px-2 py-1 rounded-lg">✕</button>` : ''}
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function editThemeInAdmin(id) {
+      const t = allThemes[id];
+      if (!t) return;
+      document.getElementById('theme-form-heading').textContent = `Editing: ${t.name}`;
+      document.getElementById('adm-t-id').value = t.id;
+      document.getElementById('adm-t-name').value = t.name;
+      document.getElementById('adm-t-badge').value = t.badge || '⭐';
+      document.getElementById('adm-t-stamp').value = t.stamp || '⭐';
+      document.getElementById('adm-t-bg1').value = t.bg1 || '#e0f2fe';
+      document.getElementById('adm-t-bg2').value = t.bg2 || '#bae6fd';
+      document.getElementById('adm-t-accent').value = t.accent || '#0284c7';
+      document.getElementById('adm-t-vip').checked = !!t.isVip;
+    }
+
+    function resetThemeForm() {
+      document.getElementById('theme-form-heading').textContent = 'Create New Theme';
+      document.getElementById('adm-t-id').value = 'theme_' + Math.floor(100 + Math.random() * 900);
+      document.getElementById('adm-t-name').value = '';
+      document.getElementById('adm-t-badge').value = '🌟';
+      document.getElementById('adm-t-stamp').value = '⭐';
+      document.getElementById('adm-t-vip').checked = false;
+    }
+
+    async function saveAdminTheme() {
+      const id = document.getElementById('adm-t-id').value.trim().toLowerCase().replace(/\s+/g, '_');
+      const name = document.getElementById('adm-t-name').value.trim();
+      if (!id || !name) return alert('Please enter Theme ID and Display Name.');
+
+      await db.collection('kids_reward_themes').doc(id).set({
+        name,
+        badge: document.getElementById('adm-t-badge').value.trim() || '⭐',
+        stamp: document.getElementById('adm-t-stamp').value.trim() || '⭐',
+        bg1: document.getElementById('adm-t-bg1').value,
+        bg2: document.getElementById('adm-t-bg2').value,
+        accent: document.getElementById('adm-t-accent').value,
+        isVip: document.getElementById('adm-t-vip').checked
+      });
+      alert(`Theme "${name}" saved & updated live!`);
+    }
+
+    async function deleteAdminTheme(id) {
+      if (confirm('Delete this custom theme?')) {
+        await db.collection('kids_reward_themes').doc(id).delete();
+      }
+    }
+
+    // VIP Key Generator Logic
+    let latestGeneratedKey = '';
+    function makeRandomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const part = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+      return `GBTK-${part()}-${part()}`;
+    }
+
+    async function generateVipKey() {
+      const durationHours = parseInt(document.getElementById('adm-key-duration').value, 10);
+      const note = document.getElementById('adm-key-note').value.trim();
+      const code = makeRandomCode();
+
+      await db.collection('gbtk_reward_keys').doc(code).set({
+        code,
+        durationHours,
+        note,
+        status: 'unused',
+        createdAt: Date.now()
+      });
+
+      latestGeneratedKey = code;
+      document.getElementById('generated-key-text').textContent = code;
+      document.getElementById('generated-key-banner').classList.remove('hidden');
+      document.getElementById('adm-key-note').value = '';
+      loadAdminKeys();
+    }
+
+    function copyLatestKey() {
+      navigator.clipboard.writeText(latestGeneratedKey);
+      alert('Copied: ' + latestGeneratedKey);
+    }
+
+    async function loadAdminKeys() {
+      const snap = await db.collection('gbtk_reward_keys').orderBy('createdAt', 'desc').limit(30).get();
+      const box = document.getElementById('admin-key-list');
+      box.innerHTML = '';
+      snap.forEach((doc) => {
+        const k = doc.data();
+        const badgeColor = k.status === 'unused' ? 'bg-emerald-100 text-emerald-700' : (k.status === 'active' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-600');
+        box.innerHTML += `
+          <div class="flex items-center justify-between p-2 rounded-lg border text-xs bg-white">
+            <div>
+              <span class="font-mono font-bold">${k.code}</span>
+              <span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${badgeColor}">${k.status}</span>
+              <p class="text-[10px] text-slate-500">${k.durationHours}h ${k.note ? '• ' + k.note : ''}</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="navigator.clipboard.writeText('${k.code}'); alert('Copied!')" class="bg-slate-100 px-2 py-1 rounded font-bold">Copy</button>
+              <button onclick="deleteKey('${k.code}')" class="text-red-500 font-bold px-1.5">✕</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    async function deleteKey(code) {
+      if (confirm(`Delete key ${code}?`)) {
+        await db.collection('gbtk_reward_keys').doc(code).delete();
+        loadAdminKeys();
+      }
+    }
+
+    // Initial Render
+    renderThemeButtons();
+    renderTaskInputs();
+    renderChart();
   </script>
 </body>
-  </html>
-
-    
+</html>
