@@ -44,7 +44,7 @@
       </div>
     </div>
   </header>
-    <main class="flex-1 max-w-5xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <main class="flex-1 max-w-5xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-6">
     
     <!-- Left Control Panel -->
     <section class="no-print lg:col-span-5 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-4 h-fit">
@@ -106,7 +106,6 @@
         <div id="task-inputs" class="space-y-2"></div>
       </div>
 
-      <!-- Export Buttons (Triggers Choice Modal for Free Users) -->
       <div class="pt-2 border-t space-y-2">
         <div class="grid grid-cols-2 gap-2">
           <button onclick="handleExportClick('print')" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-3 rounded-xl text-sm shadow">
@@ -193,7 +192,7 @@
       </div>
     </section>
   </main>
-  <!-- Export Choice Modal (Shown before Print/PNG for Free Users) -->
+  <!-- Export Choice Modal (Editable from Admin Panel) -->
   <div id="export-choice-modal" class="no-print hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
       <div class="flex justify-between items-center border-b pb-3">
@@ -206,16 +205,16 @@
       </p>
 
       <div class="space-y-3">
-        <!-- Option 1: VIP Clean Export -->
+        <!-- Option 1: VIP Clean Export (Editable in Admin Panel) -->
         <div class="border-2 border-amber-400 bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="font-fun font-bold text-base text-amber-900">👑 VIP Clean Export (No Watermark)</span>
-            <span class="text-[10px] font-bold bg-amber-500 text-white px-2 py-0.5 rounded-full uppercase">Best Quality</span>
+          <div class="flex items-center justify-between gap-2">
+            <span id="disp-exp-vip-title" class="font-fun font-bold text-base text-amber-900">👑 VIP Clean Export (No Watermark)</span>
+            <span id="disp-exp-vip-badge" class="shrink-0 text-[10px] font-bold bg-amber-500 text-white px-2 py-0.5 rounded-full uppercase">Best Quality</span>
           </div>
-          <p class="text-xs text-amber-800">
-            Remove the GBTK STUDIO watermark completely and print/save crystal-clear charts starting from <strong>$1.49 / 2,000 MMK</strong>!
+          <p id="disp-exp-vip-desc" class="text-xs text-amber-800 leading-relaxed">
+            Remove the GBTK STUDIO watermark completely and print/save crystal-clear charts starting from $1.49 / 2,000 MMK!
           </p>
-          <button onclick="chooseVipFromExport()" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-95 text-white font-bold py-2.5 px-4 rounded-xl text-xs shadow">
+          <button id="disp-exp-vip-btn" onclick="chooseVipFromExport()" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-95 text-white font-bold py-2.5 px-4 rounded-xl text-xs shadow">
             👑 Buy VIP Pass / Enter VIP Link →
           </button>
         </div>
@@ -249,7 +248,6 @@
         <button onclick="switchVipMode('activate')" id="vip-mode-activate" class="py-2 rounded-lg text-slate-600">🔗 I Have a VIP Link</button>
       </div>
 
-      <!-- VIEW A: DIRECT IN-APP CHECKOUT -->
       <div id="vip-buy-section" class="space-y-3.5">
         <div>
           <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">1. Choose VIP Package</label>
@@ -353,7 +351,6 @@
         </div>
       </div>
 
-      <!-- VIEW B: ACTIVATE EXISTING VIP LINK -->
       <div id="vip-activate-section" class="hidden space-y-3 py-2">
         <p class="text-xs text-slate-600">Paste the VIP Magic Link you received after purchase to unlock watermark-free downloads immediately:</p>
         <input type="text" id="vip-link-input" placeholder="https://coloringbooks-ten.vercel.app/kids-reward-chart.html?vip=..." class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 text-xs font-mono" />
@@ -363,8 +360,8 @@
         </button>
       </div>
     </div>
-  </div>
-    <!-- Admin Dashboard Modal -->
+                  </div>
+                    <!-- Admin Dashboard Modal -->
   <div id="admin-modal" class="no-print hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl my-auto max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b pb-3 mb-4">
@@ -386,7 +383,7 @@
             <button onclick="switchAdminTab('orders')" id="tab-btn-orders" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white">📥 Orders</button>
             <button onclick="switchAdminTab('links')" id="tab-btn-links" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white">🔗 VIP Links</button>
             <button onclick="switchAdminTab('themes')" id="tab-btn-themes" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white">🎨 Themes</button>
-            <button onclick="switchAdminTab('payments')" id="tab-btn-payments" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white">💳 Payments</button>
+            <button onclick="switchAdminTab('payments')" id="tab-btn-payments" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-white">💳 Prices & Text</button>
           </div>
           <button onclick="adminLogout()" class="text-xs font-bold text-red-600 px-2">Logout</button>
         </div>
@@ -487,9 +484,12 @@
           <div id="admin-theme-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
 
+        <!-- TAB 4: PRICES, EXPORT POPUP TEXT & PAYMENT SETTINGS -->
         <div id="admin-tab-payments" class="hidden space-y-3 text-xs">
           <div class="bg-slate-50 p-3.5 rounded-xl border space-y-3">
-            <h4 class="font-bold text-sm text-slate-800">💳 Edit All 4 Prices & Payment Accounts</h4>
+            <h4 class="font-bold text-sm text-slate-800">💳 Edit VIP Prices, Export Popup Text & Accounts</h4>
+            
+            <!-- 4 Prices -->
             <div class="grid grid-cols-2 gap-2 bg-white p-2.5 rounded-xl border">
               <div>
                 <label class="font-bold text-slate-600">1 Day Price</label>
@@ -509,6 +509,30 @@
               </div>
             </div>
 
+            <!-- Export Choice Modal VIP Box Text Editor -->
+            <div class="bg-amber-50/70 p-2.5 rounded-xl border border-amber-200 space-y-2">
+              <p class="font-bold text-amber-900">✨ Edit "VIP Clean Export" Popup Box Text</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="font-bold text-slate-600">VIP Box Heading</label>
+                  <input type="text" id="set-exp-vip-title" placeholder="👑 VIP Clean Export (No Watermark)" class="w-full border rounded-lg px-2.5 py-1.5 bg-white mt-0.5" />
+                </div>
+                <div>
+                  <label class="font-bold text-slate-600">VIP Box Badge</label>
+                  <input type="text" id="set-exp-vip-badge" placeholder="BEST QUALITY" class="w-full border rounded-lg px-2.5 py-1.5 bg-white mt-0.5" />
+                </div>
+              </div>
+              <div>
+                <label class="font-bold text-slate-600">VIP Box Description & Price Text</label>
+                <textarea id="set-exp-vip-desc" rows="2" placeholder="Remove the GBTK STUDIO watermark completely and print/save crystal-clear charts starting from $1.49 / 2,000 MMK!" class="w-full border rounded-lg px-2.5 py-1.5 bg-white mt-0.5"></textarea>
+              </div>
+              <div>
+                <label class="font-bold text-slate-600">VIP Button Text</label>
+                <input type="text" id="set-exp-vip-btn" placeholder="👑 Buy VIP Pass / Enter VIP Link →" class="w-full border rounded-lg px-2.5 py-1.5 bg-white mt-0.5" />
+              </div>
+            </div>
+
+            <!-- Payment Accounts -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
                 <label class="font-bold text-slate-600">KBZPay Phone & Name</label>
@@ -537,13 +561,13 @@
             </div>
 
             <button onclick="savePaymentSettings()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow">
-              💾 Save All Prices & Payment Settings
+              💾 Save All Prices, Text & Payment Settings
             </button>
           </div>
         </div>
       </div>
     </div>
-                </div>
+            </div>
     <script>
     const firebaseConfig = {
       apiKey: "AIzaSyBS6G-mexA_toDRo9RAAFDm1_ExtZj_PMc",
@@ -599,6 +623,18 @@
       mapText('disp-price-life', 'set-price-life', s.priceLife);
       mapText('disp-kbz-info', 'set-kbz-info', s.kbzInfo);
       mapText('disp-wave-info', 'set-wave-info', s.waveInfo);
+      mapText('disp-exp-vip-title', 'set-exp-vip-title', s.expVipTitle);
+      mapText('disp-exp-vip-badge', 'set-exp-vip-badge', s.expVipBadge);
+      mapText('disp-exp-vip-btn', 'set-exp-vip-btn', s.expVipBtn);
+
+      if (s.expVipDesc) {
+        document.getElementById('disp-exp-vip-desc').textContent = s.expVipDesc;
+        document.getElementById('set-exp-vip-desc').value = s.expVipDesc;
+      } else if (s.price1d) {
+        document.getElementById('disp-exp-vip-desc').textContent =
+          `Remove the GBTK STUDIO watermark completely and print/save crystal-clear charts starting from ${s.price1d}!`;
+      }
+
       if (s.usdt) { document.getElementById('disp-usdt-addr').value = s.usdt; document.getElementById('set-usdt').value = s.usdt; }
       if (s.bnb) { document.getElementById('disp-bnb-addr').value = s.bnb; document.getElementById('set-bnb').value = s.bnb; }
       if (s.nowpay) { document.getElementById('disp-nowpay-url').href = s.nowpay; document.getElementById('set-nowpay').value = s.nowpay; }
@@ -691,7 +727,6 @@
       document.getElementById('view-score').textContent = `${earned} / ${tasks.length * 7}`;
     }
 
-    // Export Gate: VIPs export directly; Free users see Choice Modal first
     function handleExportClick(type) {
       if (isVip) {
         if (type === 'print') window.print();
@@ -704,22 +739,13 @@
       document.getElementById('export-choice-modal').classList.remove('hidden');
     }
 
-    function closeExportChoiceModal() {
-      document.getElementById('export-choice-modal').classList.add('hidden');
-    }
-
-    function chooseVipFromExport() {
-      closeExportChoiceModal();
-      openVipModal();
-    }
+    function closeExportChoiceModal() { document.getElementById('export-choice-modal').classList.add('hidden'); }
+    function chooseVipFromExport() { closeExportChoiceModal(); openVipModal(); }
 
     function confirmFreeExport() {
       closeExportChoiceModal();
-      if (pendingExportType === 'print') {
-        setTimeout(() => window.print(), 150);
-      } else {
-        executeDownloadPNG();
-      }
+      if (pendingExportType === 'print') setTimeout(() => window.print(), 150);
+      else executeDownloadPNG();
     }
 
     function executeDownloadPNG() {
@@ -767,7 +793,7 @@
       } catch (e) { msg.textContent = e.message; msg.className = 'text-xs font-bold text-center text-red-600'; msg.classList.remove('hidden'); }
       finally { btn.disabled = false; btn.textContent = '✅ Submit Payment Proof'; }
     }
-          function getDeviceId() {
+      function getDeviceId() {
       let d = localStorage.getItem('gbtk_device_id');
       if (!d) { d = 'DEV-' + Math.random().toString(36).substring(2, 12).toUpperCase(); localStorage.setItem('gbtk_device_id', d); }
       return d;
@@ -966,6 +992,10 @@
         price3d: document.getElementById('set-price-3d').value.trim(),
         price30d: document.getElementById('set-price-30d').value.trim(),
         priceLife: document.getElementById('set-price-life').value.trim(),
+        expVipTitle: document.getElementById('set-exp-vip-title').value.trim(),
+        expVipBadge: document.getElementById('set-exp-vip-badge').value.trim(),
+        expVipDesc: document.getElementById('set-exp-vip-desc').value.trim(),
+        expVipBtn: document.getElementById('set-exp-vip-btn').value.trim(),
         kbzInfo: document.getElementById('set-kbz-info').value.trim(),
         waveInfo: document.getElementById('set-wave-info').value.trim(),
         usdt: document.getElementById('set-usdt').value.trim(),
@@ -973,7 +1003,7 @@
         nowpay: document.getElementById('set-nowpay').value.trim(),
         tg: document.getElementById('set-tg').value.trim()
       });
-      alert('All 4 prices & payment settings saved live!');
+      alert('All prices, popup text & payment settings saved live!');
     }
 
     renderThemeButtons(); renderTaskInputs(); renderChart();
