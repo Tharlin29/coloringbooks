@@ -44,7 +44,7 @@
       </div>
     </div>
   </header>
-  <main class="flex-1 max-w-5xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <main class="flex-1 max-w-5xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-6">
     
     <!-- Left Control Panel -->
     <section class="no-print lg:col-span-5 bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-4 h-fit">
@@ -106,12 +106,13 @@
         <div id="task-inputs" class="space-y-2"></div>
       </div>
 
+      <!-- Export Buttons (Triggers Choice Modal for Free Users) -->
       <div class="pt-2 border-t space-y-2">
         <div class="grid grid-cols-2 gap-2">
-          <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-3 rounded-xl text-sm shadow">
+          <button onclick="handleExportClick('print')" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-3 rounded-xl text-sm shadow">
             🖨️ Print PDF
           </button>
-          <button onclick="downloadPNG()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-3 rounded-xl text-sm shadow">
+          <button onclick="handleExportClick('png')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-3 rounded-xl text-sm shadow">
             📥 Save PNG
           </button>
         </div>
@@ -192,7 +193,47 @@
       </div>
     </section>
   </main>
-  <!-- Direct In-App VIP Purchase & Activation Modal -->
+  <!-- Export Choice Modal (Shown before Print/PNG for Free Users) -->
+  <div id="export-choice-modal" class="no-print hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="font-fun font-bold text-lg text-slate-800">✨ Choose Export Option</h3>
+        <button onclick="closeExportChoiceModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">✕</button>
+      </div>
+      
+      <p class="text-xs text-slate-600 leading-relaxed">
+        How would you like to download or print your custom Kids Reward Chart?
+      </p>
+
+      <div class="space-y-3">
+        <!-- Option 1: VIP Clean Export -->
+        <div class="border-2 border-amber-400 bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-fun font-bold text-base text-amber-900">👑 VIP Clean Export (No Watermark)</span>
+            <span class="text-[10px] font-bold bg-amber-500 text-white px-2 py-0.5 rounded-full uppercase">Best Quality</span>
+          </div>
+          <p class="text-xs text-amber-800">
+            Remove the GBTK STUDIO watermark completely and print/save crystal-clear charts starting from <strong>$1.49 / 2,000 MMK</strong>!
+          </p>
+          <button onclick="chooseVipFromExport()" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-95 text-white font-bold py-2.5 px-4 rounded-xl text-xs shadow">
+            👑 Buy VIP Pass / Enter VIP Link →
+          </button>
+        </div>
+
+        <!-- Option 2: Free with Watermark -->
+        <div class="border border-slate-200 bg-slate-50 rounded-2xl p-3.5 space-y-2">
+          <div class="font-bold text-sm text-slate-700">🆓 Free Download (With Watermark)</div>
+          <p class="text-[11px] text-slate-500">
+            Continue exporting for free with the GBTK STUDIO sample watermark across the page.
+          </p>
+          <button onclick="confirmFreeExport()" id="btn-confirm-free-export" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-4 rounded-xl text-xs">
+            Continue with Watermark (Free)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+    <!-- Direct In-App VIP Purchase & Activation Modal -->
   <div id="vip-modal" class="no-print hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl my-auto max-h-[92vh] overflow-y-auto space-y-4">
       <div class="flex justify-between items-center border-b pb-3">
@@ -210,7 +251,6 @@
 
       <!-- VIEW A: DIRECT IN-APP CHECKOUT -->
       <div id="vip-buy-section" class="space-y-3.5">
-        <!-- 1. Select Package (4 Options) -->
         <div>
           <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">1. Choose VIP Package</label>
           <div class="grid grid-cols-2 gap-2 text-xs">
@@ -245,7 +285,6 @@
           </div>
         </div>
 
-        <!-- 2. Payment Methods Tabs -->
         <div>
           <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">2. Select Payment Method</label>
           <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
@@ -254,7 +293,6 @@
             <button type="button" onclick="switchPayTab('nowpay')" id="pay-tab-nowpay" class="py-2 px-2 rounded-lg bg-slate-100 text-slate-700">🌐 NOWPayments</button>
           </div>
 
-          <!-- Myanmar Payment Box (Phone Number Only) -->
           <div id="pay-box-mm" class="mt-2 bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-2 text-xs">
             <div class="bg-white p-2.5 rounded-lg border flex items-center justify-between gap-2">
               <div>
@@ -272,7 +310,6 @@
             </div>
           </div>
 
-          <!-- Direct Crypto Payment Box -->
           <div id="pay-box-crypto" class="hidden mt-2 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 text-xs">
             <div>
               <span class="font-bold text-emerald-700 block">USDT (BEP20 / BSC Network):</span>
@@ -290,7 +327,6 @@
             </div>
           </div>
 
-          <!-- NOWPayments Box -->
           <div id="pay-box-nowpay" class="hidden mt-2 bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-center space-y-2 text-xs">
             <p class="text-slate-700 font-medium">Pay automatically with 300+ cryptocurrencies via NOWPayments gateway:</p>
             <a id="disp-nowpay-url" href="https://nowpayments.io/" target="_blank" class="inline-block w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl shadow">
@@ -299,7 +335,6 @@
           </div>
         </div>
 
-        <!-- 3. Submit Payment Proof -->
         <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
           <label class="block text-xs font-bold text-amber-900">3. Submit Payment Proof to Receive Your VIP Link</label>
           <div class="grid grid-cols-2 gap-2">
@@ -329,7 +364,7 @@
       </div>
     </div>
   </div>
-  <!-- Admin Dashboard Modal -->
+    <!-- Admin Dashboard Modal -->
   <div id="admin-modal" class="no-print hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl my-auto max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b pb-3 mb-4">
@@ -337,7 +372,6 @@
         <button onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
       </div>
 
-      <!-- Admin Login -->
       <div id="admin-login-box" class="space-y-3 max-w-sm mx-auto py-4">
         <p class="text-xs text-slate-500 text-center">Sign in with your Admin Email & Password.</p>
         <input type="email" id="admin-email" placeholder="Admin Email" class="w-full border rounded-xl px-3 py-2 text-sm" />
@@ -346,7 +380,6 @@
         <button onclick="adminLogin()" class="w-full bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm">Login as Admin</button>
       </div>
 
-      <!-- Admin Content -->
       <div id="admin-panel-box" class="hidden space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-2 bg-slate-100 p-2 rounded-xl">
           <div class="flex flex-wrap gap-1.5">
@@ -358,7 +391,6 @@
           <button onclick="adminLogout()" class="text-xs font-bold text-red-600 px-2">Logout</button>
         </div>
 
-        <!-- TAB 1: ORDERS -->
         <div id="admin-tab-orders" class="space-y-3">
           <div class="flex justify-between items-center">
             <h4 class="font-bold text-sm text-slate-800">📥 Customer VIP Purchase Requests</h4>
@@ -367,7 +399,6 @@
           <div id="admin-order-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
         </div>
 
-        <!-- TAB 2: VIP MAGIC LINK GENERATOR -->
         <div id="admin-tab-links" class="hidden space-y-4">
           <div class="bg-amber-50 p-3.5 rounded-xl border border-amber-200 space-y-3">
             <h4 class="font-bold text-sm text-amber-900">🔗 Generate Watermark-Free VIP Link</h4>
@@ -402,7 +433,6 @@
           <div id="admin-link-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
         </div>
 
-        <!-- TAB 3: THEME & URL EDITOR -->
         <div id="admin-tab-themes" class="hidden space-y-4">
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
             <div class="flex justify-between items-center">
@@ -457,12 +487,9 @@
           <div id="admin-theme-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
 
-        <!-- TAB 4: 4 PRICES, PHONE-ONLY KBZ/WAVE & NOWPAYMENTS SETTINGS -->
         <div id="admin-tab-payments" class="hidden space-y-3 text-xs">
           <div class="bg-slate-50 p-3.5 rounded-xl border space-y-3">
             <h4 class="font-bold text-sm text-slate-800">💳 Edit All 4 Prices & Payment Accounts</h4>
-            
-            <!-- 4 Prices Grid -->
             <div class="grid grid-cols-2 gap-2 bg-white p-2.5 rounded-xl border">
               <div>
                 <label class="font-bold text-slate-600">1 Day Price</label>
@@ -482,7 +509,6 @@
               </div>
             </div>
 
-            <!-- Phone Numbers, Crypto & NOWPayments -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
                 <label class="font-bold text-slate-600">KBZPay Phone & Name</label>
@@ -517,8 +543,8 @@
         </div>
       </div>
     </div>
-  </div>
-  <script>
+                </div>
+    <script>
     const firebaseConfig = {
       apiKey: "AIzaSyBS6G-mexA_toDRo9RAAFDm1_ExtZj_PMc",
       authDomain: "coloring-book-b154e.firebaseapp.com",
@@ -549,8 +575,8 @@
     let isVip = false;
     let vipTimerInterval = null;
     let selectedPayMethod = 'KBZPay / Wave Money';
+    let pendingExportType = 'png';
 
-    // Sync Themes & Payment Settings
     db.collection('kids_reward_themes').onSnapshot((snap) => {
       allThemes = { ...defaultThemes };
       snap.forEach((doc) => { allThemes[doc.id] = { id: doc.id, ...doc.data() }; });
@@ -580,8 +606,7 @@
     });
 
     function renderThemeButtons() {
-      const box = document.getElementById('theme-buttons');
-      box.innerHTML = Object.values(allThemes).map((t) => `
+      document.getElementById('theme-buttons').innerHTML = Object.values(allThemes).map((t) => `
         <button onclick="selectTheme('${t.id}')" class="border rounded-xl p-2 text-left text-xs font-bold flex items-center gap-1.5 ${t.id === currentThemeId ? 'ring-2 ring-indigo-600 bg-indigo-50' : 'bg-slate-50 hover:bg-slate-100'}">
           <span class="truncate">${t.badge || '🎨'} ${t.name}</span>
         </button>
@@ -666,7 +691,38 @@
       document.getElementById('view-score').textContent = `${earned} / ${tasks.length * 7}`;
     }
 
-    function downloadPNG() {
+    // Export Gate: VIPs export directly; Free users see Choice Modal first
+    function handleExportClick(type) {
+      if (isVip) {
+        if (type === 'print') window.print();
+        else executeDownloadPNG();
+        return;
+      }
+      pendingExportType = type;
+      document.getElementById('btn-confirm-free-export').textContent =
+        type === 'print' ? '🖨️ Print PDF with Watermark (Free)' : '📥 Save PNG with Watermark (Free)';
+      document.getElementById('export-choice-modal').classList.remove('hidden');
+    }
+
+    function closeExportChoiceModal() {
+      document.getElementById('export-choice-modal').classList.add('hidden');
+    }
+
+    function chooseVipFromExport() {
+      closeExportChoiceModal();
+      openVipModal();
+    }
+
+    function confirmFreeExport() {
+      closeExportChoiceModal();
+      if (pendingExportType === 'print') {
+        setTimeout(() => window.print(), 150);
+      } else {
+        executeDownloadPNG();
+      }
+    }
+
+    function executeDownloadPNG() {
       html2canvas(document.getElementById('chart-canvas'), { scale: 2, useCORS: true, allowTaint: true }).then((canvas) => {
         const link = document.createElement('a');
         link.download = isVip ? `GBTK-Reward-Chart-VIP-${Date.now()}.png` : `GBTK-Reward-Chart-Preview-${Date.now()}.png`;
@@ -675,7 +731,6 @@
       });
     }
 
-    // VIP Checkout & Orders
     function openVipModal() { document.getElementById('vip-modal').classList.remove('hidden'); }
     function closeVipModal() { document.getElementById('vip-modal').classList.add('hidden'); }
 
@@ -712,9 +767,7 @@
       } catch (e) { msg.textContent = e.message; msg.className = 'text-xs font-bold text-center text-red-600'; msg.classList.remove('hidden'); }
       finally { btn.disabled = false; btn.textContent = '✅ Submit Payment Proof'; }
     }
-
-    // VIP Link Activation
-    function getDeviceId() {
+          function getDeviceId() {
       let d = localStorage.getItem('gbtk_device_id');
       if (!d) { d = 'DEV-' + Math.random().toString(36).substring(2, 12).toUpperCase(); localStorage.setItem('gbtk_device_id', d); }
       return d;
@@ -777,7 +830,6 @@
       if (s && s.expiresAt > Date.now()) applyVipState(s.expiresAt);
     })();
 
-    // Admin Controls
     function openAdminModal() { document.getElementById('admin-modal').classList.remove('hidden'); }
     function closeAdminModal() { document.getElementById('admin-modal').classList.add('hidden'); }
 
@@ -854,7 +906,7 @@
       loadAdminOrders();
     }
 
-        async function loadAdminLinks() {
+    async function loadAdminLinks() {
       const snap = await db.collection('gbtk_reward_links').orderBy('createdAt', 'desc').limit(30).get();
       document.getElementById('admin-link-list').innerHTML = snap.docs.map(doc => {
         const k = doc.data(), url = buildVipUrl(k.token);
