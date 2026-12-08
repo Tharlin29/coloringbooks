@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GBTK STUDIO | Custom Photo Bookmark Maker (Printable A4)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Pacifico&family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; overscroll-behavior-y: contain; }
+    .font-fredoka { font-family: 'Fredoka', sans-serif; }
+    .font-pacifico { font-family: 'Pacifico', cursive; }
+    .font-playfair { font-family: 'Playfair Display', serif; }
+    .font-poppins { font-family: 'Poppins', sans-serif; }
+    .a4-wrapper { width: 100%; overflow-x: auto; display: flex; justify-content: center; padding: 12px 0; }
+    #a4-canvas {
+      width: 340px; height: 481px; background: #ffffff;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+      position: relative; overflow: hidden; flex-shrink: 0;
+      border: 1px solid #e2e8f0; user-select: none;
+    }
+    .bookmark-slot {
+      position: absolute; width: 72px; height: 205px;
+      border: 1.5px dashed #94a3b8; border-radius: 10px;
+      background-color: #fff1f2; background-size: cover; background-position: center;
+      overflow: hidden; transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .bookmark-slot.active-slot { border: 2px dashed #ec4899; box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.2); }
+    .punch-hole {
+      position: absolute; top: 8px; left: 30px; width: 12px; height: 12px;
+      border-radius: 9999px; background: #ffffff; border: 1.5px dashed #64748b;
+      z-index: 35; pointer-events: none;
+    }
+    .canvas-item { position: absolute; cursor: move; touch-action: none; transform-origin: center center; pointer-events: auto; }
+    .canvas-item.selected { outline: 2px solid #ec4899; outline-offset: 2px; border-radius: 6px; }
+    .die-cut-sticker { filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 2px #ffffff) drop-shadow(0 3px 6px rgba(0,0,0,0.18)); }
+    .watermark-layer {
+      position: absolute; inset: 0; pointer-events: none; z-index: 45;
+      display: flex; flex-direction: column; justify-content: space-around; align-items: center;
+      opacity: 0.22; transform: rotate(-24deg) scale(1.2);
+    }
+    .watermark-text { font-family: 'Fredoka', sans-serif; font-size: 20px; font-weight: 700; color: #0f172a; letter-spacing: 3px; white-space: nowrap; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+    @media print {
+      body * { visibility: hidden; }
+      #a4-canvas, #a4-canvas * { visibility: visible; }
+      #a4-canvas { position: fixed; left: 0; top: 0; width: 210mm !important; height: 297mm !important; box-shadow: none !important; border: none !important; }
+    }
+  </style>
+</head>
+<body class="pb-20">
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-3 py-2.5 shadow-sm">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <a href="https://coloringbooks-ten.vercel.app/" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-pink-500 to-violet-600 text-white flex items-center justify-center font-fredoka font-bold text-lg shadow">G</a>
+        <div>
+          <h1 class="font-fredoka font-bold text-sm sm:text-base text-slate-800 leading-tight">Photo Bookmark Maker</h1>
+          <a href="https://coloringbooks-ten.vercel.app/" class="text-[11px] text-pink-600 font-medium hover:underline">← GBTK STUDIO Store</a>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="vip-status-btn" onclick="openVipModal()" class="px-2.5 py-1.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 flex items-center gap-1 shadow-sm">
+          <span>👑</span> <span id="vip-badge-text">Unlock VIP</span>
+        </button>
+        <button onclick="openAdminModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold" title="Admin Panel">⚙️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-3 pt-3 grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <div class="lg:col-span-6 flex flex-col items-center">
+      <div class="w-full max-w-[360px] bg-slate-200/80 p-1 rounded-xl grid grid-cols-4 gap-1 mb-2">
+        <button onclick="selectBookmarkSlot(0)" id="slot-btn-0" class="slot-tab py-1.5 px-1 rounded-lg text-[11px] font-bold bg-white text-pink-600 shadow-sm transition">🔖 #1 Top-L</button>
+        <button onclick="selectBookmarkSlot(1)" id="slot-btn-1" class="slot-tab py-1.5 px-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">🔖 #2 Top-R</button>
+        <button onclick="selectBookmarkSlot(2)" id="slot-btn-2" class="slot-tab py-1.5 px-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">🔖 #3 Bot-L</button>
+        <button onclick="selectBookmarkSlot(3)" id="slot-btn-3" class="slot-tab py-1.5 px-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">🔖 #4 Bot-R</button>
+      </div>
+
+      <div class="a4-wrapper bg-slate-100 rounded-2xl border border-slate-200/80">
+        <div id="a4-canvas" onclick="deselectAll(event)">
+          <div class="absolute top-2 left-0 right-0 text-center text-[9px] text-slate-400 font-medium pointer-events-none">
+            A4 PRINTABLE (4 BOOKMARKS • 50 × 150 mm) • CUT ALONG DASHED LINE
+          </div>
+          <div id="bm-slot-0" onclick="selectBookmarkSlot(0)" class="bookmark-slot active-slot" style="left: 68px; top: 28px; background-color: #fff1f2;"><div class="punch-hole"></div></div>
+          <div id="bm-slot-1" onclick="selectBookmarkSlot(1)" class="bookmark-slot" style="left: 200px; top: 28px; background-color: #fef3c7;"><div class="punch-hole"></div></div>
+          <div id="bm-slot-2" onclick="selectBookmarkSlot(2)" class="bookmark-slot" style="left: 68px; top: 252px; background-color: #dcfce7;"><div class="punch-hole"></div></div>
+          <div id="bm-slot-3" onclick="selectBookmarkSlot(3)" class="bookmark-slot" style="left: 200px; top: 252px; background-color: #e0e7ff;"><div class="punch-hole"></div></div>
+          <div id="elements-layer" class="absolute inset-0 z-20 pointer-events-none"></div>
+          <div id="watermark-layer" class="watermark-layer">
+            <div class="watermark-text">GBTK STUDIO FREE PREVIEW</div>
+            <div class="watermark-text">GBTK STUDIO FREE PREVIEW</div>
+            <div class="watermark-text">GBTK STUDIO FREE PREVIEW</div>
+            <div class="watermark-text">GBTK STUDIO FREE PREVIEW</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="item-controls" class="hidden w-full max-w-[360px] mt-2 bg-white p-2.5 rounded-xl border border-pink-200 shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-bold text-pink-600">🎯 Selected Layer Controls</span>
+          <div class="flex gap-1.5">
+            <button onclick="bringForward()" class="px-2 py-0.5 bg-slate-100 rounded text-[11px] font-semibold">Layer ↑</button>
+            <button onclick="deleteSelected()" class="px-2 py-0.5 bg-red-100 text-red-600 rounded text-[11px] font-semibold">Delete</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-[11px]">
+          <div>
+            <label class="text-slate-500 font-medium">Size: <span id="size-val">100</span>%</label>
+            <input id="item-size-slider" type="range" min="25" max="220" value="100" oninput="updateSelectedTransform()" class="w-full accent-pink-500">
+          </div>
+          <div>
+            <label class="text-slate-500 font-medium">Rotate: <span id="rot-val">0</span>°</label>
+            <input id="item-rot-slider" type="range" min="-180" max="180" value="0" oninput="updateSelectedTransform()" class="w-full accent-pink-500">
+          </div>
+        </div>
+      </div>
+
+      <div class="w-full max-w-[360px] mt-3 grid grid-cols-2 gap-2">
+        <button onclick="openExportChoiceModal()" class="col-span-2 py-3 px-4 rounded-xl bg-gradient-to-r from-pink-600 to-violet-600 hover:opacity-95 text-white font-fredoka font-bold text-sm shadow-lg shadow-pink-500/25 flex items-center justify-center gap-2">
+          <span>📥</span> Download / Print 4 Bookmarks (A4)
+        </button>
+      </div>
+    </div>
+        <div class="lg:col-span-6 space-y-3">
+      <div class="bg-white p-1.5 rounded-xl border border-slate-200 grid grid-cols-4 gap-1 text-xs font-bold">
+        <button onclick="switchTab('bg')" id="tab-bg" class="tab-btn py-2 rounded-lg bg-pink-50 text-pink-600">🎨 BG/Theme</button>
+        <button onclick="switchTab('photo')" id="tab-photo" class="tab-btn py-2 rounded-lg text-slate-600">🖼️ Photo</button>
+        <button onclick="switchTab('sticker')" id="tab-sticker" class="tab-btn py-2 rounded-lg text-slate-600">🧸 Stickers</button>
+        <button onclick="switchTab('text')" id="tab-text" class="tab-btn py-2 rounded-lg text-slate-600">✍️ Text</button>
+      </div>
+
+      <!-- TAB 1: Bookmark Background & Themes -->
+      <div id="panel-bg" class="tool-panel bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold text-slate-700">1. Bookmark Color (<span id="active-slot-label" class="text-pink-600">Bookmark #1</span>)</label>
+          <button onclick="applyColorToAllSlots()" class="px-2.5 py-1 bg-pink-100 text-pink-700 rounded-lg text-[10px] font-bold hover:bg-pink-200">
+            ✨ Apply to All 4
+          </button>
+        </div>
+        <div class="flex flex-wrap gap-2 items-center">
+          <button onclick="setSlotBgColor('#ffffff')" class="w-7 h-7 rounded-full border border-slate-300 bg-white"></button>
+          <button onclick="setSlotBgColor('#fff1f2')" class="w-7 h-7 rounded-full border border-pink-200 bg-rose-100"></button>
+          <button onclick="setSlotBgColor('#fef3c7')" class="w-7 h-7 rounded-full border border-amber-200 bg-amber-100"></button>
+          <button onclick="setSlotBgColor('#dcfce7')" class="w-7 h-7 rounded-full border border-emerald-200 bg-emerald-100"></button>
+          <button onclick="setSlotBgColor('#e0e7ff')" class="w-7 h-7 rounded-full border border-indigo-200 bg-indigo-100"></button>
+          <button onclick="setSlotBgColor('#f3e8ff')" class="w-7 h-7 rounded-full border border-purple-200 bg-purple-100"></button>
+          <button onclick="setSlotBgColor('#1e293b')" class="w-7 h-7 rounded-full border border-slate-600 bg-slate-800"></button>
+          <input type="color" onchange="setSlotBgColor(this.value)" class="w-8 h-7 rounded cursor-pointer border-0" title="Custom Color">
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold text-slate-700">2. Aesthetic Bookmark Themes</label>
+            <button onclick="applyThemeToAllSlots()" class="px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-[10px] font-bold">Apply Theme to All 4</button>
+          </div>
+          <div id="theme-gallery" class="grid grid-cols-4 gap-2 max-h-44 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Photo Upload & AI BG Remover -->
+      <div id="panel-photo" class="tool-panel hidden bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+        <label class="block text-xs font-bold text-slate-700">Upload Photo to <span id="photo-slot-label" class="text-pink-600">Bookmark #1</span></label>
+        <label class="flex flex-col items-center justify-center p-4 border-2 border-dashed border-pink-300 rounded-xl bg-pink-50/40 cursor-pointer hover:bg-pink-50 transition">
+          <span class="text-2xl mb-1">📸</span>
+          <span class="text-xs font-bold text-pink-700">Tap to Choose Photo</span>
+          <span class="text-[10px] text-slate-500">Portrait, Family, Kids & Pet Photos</span>
+          <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden">
+        </label>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="ai-bg-btn" onclick="removeAiBgFromSelected()" class="py-2.5 px-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl text-[11px] font-bold shadow-sm hover:opacity-95 flex items-center justify-center gap-1">
+            ✨ AI Remove BG
+          </button>
+          <button onclick="deleteSelected()" class="py-2.5 px-2 bg-red-50 text-red-600 border border-red-200 rounded-xl text-[11px] font-bold hover:bg-red-100 flex items-center justify-center gap-1">
+            🗑️ Delete Photo
+          </button>
+        </div>
+        <p id="ai-bg-status" class="hidden text-[10px] text-center font-medium text-indigo-600 bg-indigo-50 py-1.5 px-2 rounded-lg">
+          ⏳ AI is detecting person & removing BG...
+        </p>
+      </div>
+
+      <!-- TAB 3: Bookish & Cute Stickers -->
+      <div id="panel-sticker" class="tool-panel hidden bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold text-slate-700">Tap Sticker to Add to Active Bookmark</label>
+          <span class="text-[10px] text-pink-600 font-semibold">Auto Die-Cut Border</span>
+        </div>
+        <div id="sticker-gallery" class="grid grid-cols-4 sm:grid-cols-5 gap-2 max-h-60 overflow-y-auto p-1"></div>
+      </div>
+
+      <!-- TAB 4: Custom Name & Book Quotes -->
+      <div id="panel-text" class="tool-panel hidden bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Add Reader Name / Book Quote</label>
+          <div class="flex gap-2">
+            <input id="custom-text-input" type="text" placeholder="e.g. Just One More Chapter 📖" class="flex-1 p-2.5 rounded-xl border border-slate-300 text-xs">
+            <button onclick="addCustomText()" class="px-4 py-2 bg-pink-600 text-white rounded-xl text-xs font-bold">Add</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Font Style</label>
+            <select id="text-font-select" onchange="updateSelectedTextStyle()" class="w-full p-2 rounded-lg border border-slate-300 text-xs">
+              <option value="font-fredoka">Bubble Cute (Fredoka)</option>
+              <option value="font-pacifico">Handwriting (Pacifico)</option>
+              <option value="font-playfair">Book Serif (Playfair)</option>
+              <option value="font-poppins">Modern Clean (Poppins)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Text Color</label>
+            <input id="text-color-picker" type="color" value="#db2777" onchange="updateSelectedTextStyle()" class="w-full h-9 rounded-lg cursor-pointer border border-slate-300">
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 1. Pre-Export Choice Modal -->
+  <div id="export-choice-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-2.5">
+        <h3 class="font-fredoka font-bold text-lg text-slate-800">Ready to Print / Download!</h3>
+        <button onclick="closeModal('export-choice-modal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">Choose how you want to export your A4 4-Bookmark sheet:</p>
+      <div class="p-3.5 rounded-xl border-2 border-amber-400 bg-gradient-to-br from-amber-50 to-orange-50 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-fredoka font-bold text-sm text-amber-900">👑 VIP High-Res Export (No Watermark)</span>
+          <span class="px-2 py-0.5 bg-amber-400 text-amber-950 rounded-full text-[10px] font-extrabold">PRO</span>
+        </div>
+        <p class="text-[11px] text-amber-800" id="ui-vip-perk-text">Clean 300 DPI printable A4 sheet without GBTK STUDIO watermark.</p>
+        <button onclick="handleVipExportClick()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-xs shadow">
+          <span id="ui-vip-export-btn">Unlock VIP & Download Clean PNG</span>
+        </button>
+      </div>
+      <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+        <div class="font-bold text-xs text-slate-700">🆓 Free Sample Export</div>
+        <p class="text-[11px] text-slate-500">Includes GBTK STUDIO preview watermark across the page.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="executeDownload(true)" class="py-2 rounded-lg bg-slate-700 text-white text-xs font-semibold">Download PNG</button>
+          <button onclick="executePrint(true)" class="py-2 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold">Print A4</button>
+        </div>
+      </div>
+    </div>
+  </div>
+    <!-- 2. Direct VIP Purchase & Key Unlock Modal -->
+  <div id="vip-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-2.5">
+        <h3 class="font-fredoka font-bold text-lg text-slate-800">👑 VIP Access & Direct Buy</h3>
+        <button onclick="closeModal('vip-modal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <div class="bg-violet-50 p-3 rounded-xl border border-violet-200 space-y-2">
+        <label class="block text-xs font-bold text-violet-900">🔑 Enter VIP Key (Instant Unlock)</label>
+        <div class="flex gap-2">
+          <input id="vip-key-input" type="text" placeholder="GBTK-XXXX-XXXX" class="flex-1 p-2 rounded-lg border border-violet-300 text-xs uppercase font-mono">
+          <button onclick="activateVipKey()" class="px-4 py-2 bg-violet-600 text-white rounded-lg text-xs font-bold">Activate</button>
+        </div>
+        <p id="vip-key-msg" class="text-[11px] font-medium hidden"></p>
+      </div>
+      <div class="space-y-2">
+        <div class="text-xs font-bold text-slate-700">💎 Buy VIP Pass Directly (No Redirect Needed)</div>
+        <div class="grid grid-cols-2 gap-2" id="pricing-tiers-grid"></div>
+      </div>
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
+        <label class="block text-xs font-bold text-slate-700">💳 Select Payment Method</label>
+        <select id="direct-payment-select" onchange="showPaymentDetails()" class="w-full p-2.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+          <option value="">-- Choose Payment Option --</option>
+          <option value="kpay">KBZPay (Myanmar Local)</option>
+          <option value="wave">Wave Money (Myanmar Local)</option>
+          <option value="usdt">USDT (BEP20 Direct)</option>
+          <option value="bnb">BNB (BEP20 Direct)</option>
+          <option value="nowpayments">NOWPayments (Global Crypto)</option>
+        </select>
+        <div id="payment-info-box" class="hidden p-3 bg-white rounded-lg border border-pink-200 text-xs space-y-2">
+          <div id="payment-details-content" class="text-slate-700 leading-relaxed break-all"></div>
+          <button onclick="copyPaymentAccount()" class="w-full py-1.5 bg-slate-800 text-white rounded-lg text-[11px] font-bold">📋 Copy Account / Address</button>
+          <a id="telegram-confirm-link" href="https://t.me/GBTKSTUDIO" target="_blank" class="block text-center w-full py-2 bg-sky-500 text-white rounded-lg text-xs font-bold">✈️ Send Receipt on Telegram for Instant Key</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Admin Login & Control Panel Modal -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-2.5">
+        <h3 class="font-fredoka font-bold text-lg text-slate-800">⚙️ GBTK Admin Dashboard</h3>
+        <button onclick="closeModal('admin-modal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <div id="admin-login-view" class="space-y-3">
+        <p class="text-xs text-slate-500">Sign in with your GBTK STUDIO Admin Email & Password.</p>
+        <input id="admin-email" type="email" placeholder="Admin Gmail" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs">
+        <input id="admin-pass" type="password" placeholder="Password" class="w-full p-2.5 rounded-xl border border-slate-300 text-xs">
+        <button onclick="adminLogin()" class="w-full py-2.5 bg-slate-900 text-white rounded-xl text-xs font-bold">Login to Admin Panel</button>
+        <p id="admin-login-err" class="text-xs text-red-600 hidden"></p>
+      </div>
+      <div id="admin-dashboard-view" class="hidden space-y-4">
+        <div class="flex items-center justify-between bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-200">
+          <span class="text-xs font-bold text-emerald-800" id="admin-user-label">Logged in as Admin</span>
+          <button onclick="adminLogout()" class="text-xs text-red-600 font-bold underline">Logout</button>
+        </div>
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2.5">
+          <div class="font-bold text-xs text-amber-900">🔑 Generate VIP Key & Direct Unlock Link</div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="gen-vip-duration" class="p-2 rounded-lg border border-amber-300 text-xs font-semibold bg-white">
+              <option value="1">1-Day VIP Pass</option>
+              <option value="3">3-Day VIP Pass</option>
+              <option value="30">30-Day VIP Pass</option>
+              <option value="9999">Lifetime VIP Pass</option>
+            </select>
+            <button onclick="generateVipKeyAndLink()" class="py-2 bg-amber-600 text-white rounded-lg text-xs font-bold">⚡ Generate Key</button>
+          </div>
+          <div id="generated-vip-box" class="hidden bg-white p-2.5 rounded-lg border border-amber-300 space-y-1.5 text-xs">
+            <div>Key: <strong id="out-vip-key" class="font-mono text-pink-600 select-all"></strong></div>
+            <div class="text-[10px] text-slate-500 break-all" id="out-vip-link"></div>
+            <button onclick="copyGeneratedLink()" class="w-full py-1.5 bg-slate-800 text-white rounded text-[11px] font-bold">📋 Copy Key & Unlock Link</button>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="font-bold text-xs text-slate-800">💲 Edit VIP Prices & Modal Text</div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div><label class="text-[10px] font-bold text-slate-500">1-Day Price</label><input id="adm-price-1d" type="text" class="w-full p-2 rounded border border-slate-300"></div>
+            <div><label class="text-[10px] font-bold text-slate-500">3-Day Price</label><input id="adm-price-3d" type="text" class="w-full p-2 rounded border border-slate-300"></div>
+            <div><label class="text-[10px] font-bold text-slate-500">30-Day Price</label><input id="adm-price-30d" type="text" class="w-full p-2 rounded border border-slate-300"></div>
+            <div><label class="text-[10px] font-bold text-slate-500">Lifetime Price</label><input id="adm-price-life" type="text" class="w-full p-2 rounded border border-slate-300"></div>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-slate-500">VIP Export Description Text</label>
+            <input id="adm-vip-perk-text" type="text" class="w-full p-2 rounded border border-slate-300 text-xs">
+          </div>
+          <div class="font-bold text-xs text-slate-800 pt-2 border-t">💳 Edit Direct Payment Details</div>
+          <div class="space-y-1.5 text-xs">
+            <input id="adm-pay-kpay" type="text" placeholder="KBZPay Phone & Name" class="w-full p-2 rounded border border-slate-300">
+            <input id="adm-pay-wave" type="text" placeholder="Wave Money Phone & Name" class="w-full p-2 rounded border border-slate-300">
+            <input id="adm-pay-usdt" type="text" placeholder="USDT BEP20 Wallet Address" class="w-full p-2 rounded border border-slate-300">
+            <input id="adm-pay-bnb" type="text" placeholder="BNB BEP20 Wallet Address" class="w-full p-2 rounded border border-slate-300">
+            <input id="adm-pay-now" type="text" placeholder="NOWPayments Checkout Link" class="w-full p-2 rounded border border-slate-300">
+            <input id="adm-pay-tg" type="text" placeholder="Telegram Contact Link" class="w-full p-2 rounded border border-slate-300">
+          </div>
+          <button onclick="saveAdminSettings()" class="w-full py-2.5 bg-pink-600 text-white rounded-xl text-xs font-bold shadow">💾 Save All Price & Payment Settings</button>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="font-bold text-xs text-slate-800">🧸 Add Sticker or Wallpaper URL</div>
+          <div class="flex gap-1.5">
+            <select id="adm-asset-type" class="p-2 rounded border border-slate-300 text-xs">
+              <option value="sticker">Sticker PNG</option>
+              <option value="theme">Bookmark Theme</option>
+            </select>
+            <input id="adm-asset-url" type="text" placeholder="https://raw.githubusercontent.com/..." class="flex-1 p-2 rounded border border-slate-300 text-xs">
+            <button onclick="addAdminAsset()" class="px-3 py-2 bg-slate-800 text-white rounded text-xs font-bold">Add</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+    <!-- Firebase SDKs & Core Editor Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBS6G-mexA_toDRo9RAAFDm1_ExtZj_PMc",
+      authDomain: "coloring-book-b154e.firebaseapp.com",
+      projectId: "coloring-book-b154e",
+      storageBucket: "coloring-book-b154e.firebasestorage.app",
+      messagingSenderId: "949610623419",
+      appId: "1:949610623419:web:10deda5e9c8fda63c9949e"
+    };
+
+    let auth = null, db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+    } catch (e) { console.warn("Firebase local fallback mode."); }
+
+    window.appConfig = {
+      prices: {
+        d1: "$1.50 / 3,500 Ks",
+        d3: "$2.90 / 6,500 Ks",
+        d30: "$5.90 / 13,500 Ks",
+        life: "$12.00 / 28,000 Ks"
+      },
+      vipPerkText: "Clean 300 DPI printable A4 sheet without GBTK STUDIO watermark.",
+      payments: {
+        kpay: "KBZPay: 09-XXXXXXXXX (GBTK STUDIO)",
+        wave: "Wave Money: 09-XXXXXXXXX (GBTK STUDIO)",
+        usdt: "0xYourUSDT_BEP20_Address_Here",
+        bnb: "0xYourBNB_BEP20_Address_Here",
+        nowpayments: "https://nowpayments.io/payment/?iid=YOUR_ID",
+        telegram: "https://t.me/GBTKSTUDIO"
+      },
+      stickers: [
+        "https://cdn-icons-png.flaticon.com/512/4392/4392520.png",
+        "https://cdn-icons-png.flaticon.com/512/4392/4392455.png",
+        "https://cdn-icons-png.flaticon.com/512/4392/4392462.png",
+        "https://cdn-icons-png.flaticon.com/512/4392/4392502.png",
+        "https://cdn-icons-png.flaticon.com/512/616/616430.png",
+        "https://cdn-icons-png.flaticon.com/512/616/616408.png",
+        "https://cdn-icons-png.flaticon.com/512/742/742751.png",
+        "https://cdn-icons-png.flaticon.com/512/2589/2589175.png"
+      ],
+      themes: [
+        "https://images.unsplash.com/photo-1557683316-973673baf926?w=400&q=80",
+        "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=400&q=80",
+        "https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=400&q=80",
+        "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=400&q=80"
+      ]
+    };
+
+    window.loadRemoteConfig = async function () {
+      const localSaved = localStorage.getItem("gbtk_bookmark_maker_cfg");
+      if (localSaved) Object.assign(window.appConfig, JSON.parse(localSaved));
+      if (db && firebaseConfig.apiKey !== "YOUR_FIREBASE_API_KEY") {
+        try {
+          const snap = await getDoc(doc(db, "settings", "custom_bookmark_maker"));
+          if (snap.exists()) Object.assign(window.appConfig, snap.data());
+        } catch (err) { console.error(err); }
+      }
+      renderGalleries();
+      renderPricingUI();
+    };
+
+    window._fb = { auth, db, signInWithEmailAndPassword, signOut, doc, getDoc, setDoc, hasConfig: firebaseConfig.apiKey !== "YOUR_FIREBASE_API_KEY" };
+
+    if (auth && window._fb.hasConfig) {
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          document.getElementById("admin-login-view").classList.add("hidden");
+          document.getElementById("admin-dashboard-view").classList.remove("hidden");
+          document.getElementById("admin-user-label").textContent = "Admin: " + user.email;
+          populateAdminFields();
+        } else {
+          document.getElementById("admin-login-view").classList.remove("hidden");
+          document.getElementById("admin-dashboard-view").classList.add("hidden");
+        }
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadRemoteConfig();
+      checkVipFromUrlOrStorage();
+    });
+  </script>
+
+  <script>
+    let selectedEl = null;
+    let activeSlotIdx = 0;
+    let lastAppliedTheme = "";
+    let isVipActive = false;
+
+    const slotCoords = [
+      { left: 68, top: 28 },
+      { left: 200, top: 28 },
+      { left: 68, top: 252 },
+      { left: 200, top: 252 }
+    ];
+
+    function selectBookmarkSlot(idx) {
+      activeSlotIdx = idx;
+      document.querySelectorAll(".bookmark-slot").forEach((s, i) => {
+        s.classList.toggle("active-slot", i === idx);
+      });
+      document.querySelectorAll(".slot-tab").forEach((b, i) => {
+        b.className = i === idx
+          ? "slot-tab py-1.5 px-1 rounded-lg text-[11px] font-bold bg-white text-pink-600 shadow-sm transition"
+          : "slot-tab py-1.5 px-1 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 transition";
+      });
+      document.getElementById("active-slot-label").textContent = "Bookmark #" + (idx + 1);
+      document.getElementById("photo-slot-label").textContent = "Bookmark #" + (idx + 1);
+    }
+
+    function setSlotBgColor(color) {
+      const slot = document.getElementById("bm-slot-" + activeSlotIdx);
+      slot.style.backgroundImage = "none";
+      slot.style.backgroundColor = color;
+    }
+
+    function applyColorToAllSlots() {
+      const activeBg = document.getElementById("bm-slot-" + activeSlotIdx).style.backgroundColor || "#fff1f2";
+      for (let i = 0; i < 4; i++) {
+        const s = document.getElementById("bm-slot-" + i);
+        s.style.backgroundImage = "none";
+        s.style.backgroundColor = activeBg;
+      }
+    }
+
+    function applyThemeBg(url) {
+      lastAppliedTheme = url;
+      const slot = document.getElementById("bm-slot-" + activeSlotIdx);
+      slot.style.backgroundImage = `url('${url}')`;
+    }
+
+    function applyThemeToAllSlots() {
+      if (!lastAppliedTheme) return alert("Tap a theme thumbnail first!");
+      for (let i = 0; i < 4; i++) {
+        document.getElementById("bm-slot-" + i).style.backgroundImage = `url('${lastAppliedTheme}')`;
+      }
+    }
+        function switchTab(tabName) {
+      document.querySelectorAll(".tool-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById("panel-" + tabName).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => b.className = "tab-btn py-2 rounded-lg text-slate-600");
+      document.getElementById("tab-" + tabName).className = "tab-btn py-2 rounded-lg bg-pink-50 text-pink-600";
+    }
+
+    function renderGalleries() {
+      const sGrid = document.getElementById("sticker-gallery");
+      sGrid.innerHTML = window.appConfig.stickers.map(url => `
+        <button onclick="addImageElement('${url}', true)" class="p-1.5 bg-slate-50 hover:bg-pink-50 rounded-xl border border-slate-200 flex items-center justify-center">
+          <img src="${url}" crossorigin="anonymous" class="w-11 h-11 object-contain die-cut-sticker">
+        </button>
+      `).join("");
+
+      const tGrid = document.getElementById("theme-gallery");
+      tGrid.innerHTML = window.appConfig.themes.map(url => `
+        <button onclick="applyThemeBg('${url}')" class="h-14 rounded-xl overflow-hidden border border-slate-300">
+          <img src="${url}" crossorigin="anonymous" class="w-full h-full object-cover">
+        </button>
+      `).join("");
+    }
+
+    function handlePhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => addImageElement(ev.target.result, true);
+      reader.readAsDataURL(file);
+    }
+
+    function addImageElement(src, withDieCut = true) {
+      const layer = document.getElementById("elements-layer");
+      const slotPos = slotCoords[activeSlotIdx] || { left: 68, top: 28 };
+      const wrapper = document.createElement("div");
+      wrapper.className = "canvas-item";
+      wrapper.style.width = "54px";
+      wrapper.style.left = (slotPos.left + 9) + "px";
+      wrapper.style.top = (slotPos.top + 65) + "px";
+      wrapper.style.zIndex = "25";
+      wrapper.dataset.scale = "100";
+      wrapper.dataset.rot = "0";
+
+      const img = document.createElement("img");
+      img.src = src;
+      img.crossOrigin = "anonymous";
+      img.className = "w-full h-auto object-contain pointer-events-none block " + (withDieCut ? "die-cut-sticker" : "");
+      wrapper.appendChild(img);
+
+      makeDraggable(wrapper);
+      layer.appendChild(wrapper);
+      selectElement(wrapper);
+    }
+
+    function addCustomText() {
+      const val = document.getElementById("custom-text-input").value.trim();
+      if (!val) return;
+      const layer = document.getElementById("elements-layer");
+      const slotPos = slotCoords[activeSlotIdx] || { left: 68, top: 28 };
+      const div = document.createElement("div");
+      div.className = "canvas-item px-1.5 py-0.5 font-bold text-xs whitespace-nowrap " + document.getElementById("text-font-select").value;
+      div.style.color = document.getElementById("text-color-picker").value;
+      div.style.left = (slotPos.left + 6) + "px";
+      div.style.top = (slotPos.top + 145) + "px";
+      div.style.textShadow = "0 1px 2px rgba(255,255,255,0.95)";
+      div.dataset.scale = "100";
+      div.dataset.rot = "0";
+      div.textContent = val;
+
+      makeDraggable(div);
+      layer.appendChild(div);
+      selectElement(div);
+      document.getElementById("custom-text-input").value = "";
+    }
+
+    function makeDraggable(el) {
+      let startX, startY, initLeft, initTop;
+      const onDown = (e) => {
+        e.stopPropagation();
+        selectElement(el);
+        const pt = e.touches ? e.touches[0] : e;
+        startX = pt.clientX;
+        startY = pt.clientY;
+        initLeft = parseFloat(el.style.left) || 0;
+        initTop = parseFloat(el.style.top) || 0;
+        document.addEventListener("mousemove", onMove);
+        document.addEventListener("mouseup", onUp);
+        document.addEventListener("touchmove", onMove, { passive: false });
+        document.addEventListener("touchend", onUp);
+      };
+      const onMove = (e) => {
+        if (e.cancelable) e.preventDefault();
+        const pt = e.touches ? e.touches[0] : e;
+        el.style.left = (initLeft + (pt.clientX - startX)) + "px";
+        el.style.top = (initTop + (pt.clientY - startY)) + "px";
+      };
+      const onUp = () => {
+        document.removeEventListener("mousemove", onMove);
+        document.removeEventListener("mouseup", onUp);
+        document.removeEventListener("touchmove", onMove);
+        document.removeEventListener("touchend", onUp);
+      };
+      el.addEventListener("mousedown", onDown);
+      el.addEventListener("touchstart", onDown, { passive: false });
+    }
+
+    function selectElement(el) {
+      if (selectedEl) selectedEl.classList.remove("selected");
+      selectedEl = el;
+      el.classList.add("selected");
+      document.getElementById("item-controls").classList.remove("hidden");
+      document.getElementById("item-size-slider").value = el.dataset.scale || 100;
+      document.getElementById("item-rot-slider").value = el.dataset.rot || 0;
+      document.getElementById("size-val").textContent = el.dataset.scale || 100;
+      document.getElementById("rot-val").textContent = el.dataset.rot || 0;
+    }
+
+    function deselectAll(e) {
+      if (e.target.id === "a4-canvas" || e.target.classList.contains("bookmark-slot")) {
+        if (selectedEl) selectedEl.classList.remove("selected");
+        selectedEl = null;
+        document.getElementById("item-controls").classList.add("hidden");
+      }
+    }
+
+    function updateSelectedTransform() {
+      if (!selectedEl) return;
+      const s = document.getElementById("item-size-slider").value;
+      const r = document.getElementById("item-rot-slider").value;
+      selectedEl.dataset.scale = s;
+      selectedEl.dataset.rot = r;
+      document.getElementById("size-val").textContent = s;
+      document.getElementById("rot-val").textContent = r;
+      selectedEl.style.transform = `scale(${s / 100}) rotate(${r}deg)`;
+    }
+
+    function updateSelectedTextStyle() {
+      if (!selectedEl || selectedEl.querySelector("img")) return;
+      selectedEl.style.color = document.getElementById("text-color-picker").value;
+      selectedEl.classList.remove("font-fredoka", "font-pacifico", "font-playfair", "font-poppins");
+      selectedEl.classList.add(document.getElementById("text-font-select").value);
+    }
+
+    async function removeAiBgFromSelected() {
+      if (!selectedEl) return alert("Please tap a photo on the bookmark first.");
+      const img = selectedEl.querySelector("img");
+      if (!img) return;
+      const btn = document.getElementById("ai-bg-btn");
+      const statusEl = document.getElementById("ai-bg-status");
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+      statusEl.classList.remove("hidden");
+      statusEl.textContent = "⏳ AI is detecting person & removing BG...";
+      try {
+        if (!window.SelfieSegmentation) {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = "https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js";
+            script.crossOrigin = "anonymous";
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+          });
+        }
+        const tempImg = new Image();
+        tempImg.crossOrigin = "anonymous";
+        await new Promise((res, rej) => { tempImg.onload = res; tempImg.onerror = rej; tempImg.src = img.src; });
+        const seg = new window.SelfieSegmentation({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}` });
+        seg.setOptions({ modelSelection: 1 });
+        await new Promise((resolve) => {
+          seg.onResults((results) => {
+            const canvas = document.createElement("canvas");
+            canvas.width = tempImg.width;
+            canvas.height = tempImg.height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(results.segmentationMask, 0, 0, canvas.width, canvas.height);
+            ctx.globalCompositeOperation = "source-in";
+            ctx.drawImage(tempImg, 0, 0, canvas.width, canvas.height);
+            img.src = canvas.toDataURL("image/png");
+            resolve();
+          });
+          seg.send({ image: tempImg });
+        });
+        statusEl.textContent = "✅ Background removed cleanly!";
+        setTimeout(() => statusEl.classList.add("hidden"), 2000);
+      } catch (err) {
+        alert("Failed to remove background. Please check your connection and try again.");
+        statusEl.classList.add("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      }
+    }
+
+    function bringForward() { if (selectedEl) document.getElementById("elements-layer").appendChild(selectedEl); }
+    function deleteSelected() {
+      if (selectedEl) {
+        selectedEl.remove();
+        selectedEl = null;
+        document.getElementById("item-controls").classList.add("hidden");
+      }
+    }
+        // VIP & Payment System
+    function renderPricingUI() {
+      const p = window.appConfig.prices;
+      document.getElementById("ui-vip-perk-text").textContent = window.appConfig.vipPerkText;
+      document.getElementById("telegram-confirm-link").href = window.appConfig.payments.telegram;
+      document.getElementById("pricing-tiers-grid").innerHTML = `
+        <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50">
+          <div class="text-[11px] font-bold text-slate-500">1-Day Pass</div>
+          <div class="text-xs font-extrabold text-slate-900 mt-0.5">${p.d1}</div>
+        </div>
+        <div class="p-2.5 rounded-xl border border-pink-300 bg-pink-50">
+          <div class="text-[11px] font-bold text-pink-600">3-Day Pass</div>
+          <div class="text-xs font-extrabold text-slate-900 mt-0.5">${p.d3}</div>
+        </div>
+        <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50">
+          <div class="text-[11px] font-bold text-slate-500">30-Day Pass</div>
+          <div class="text-xs font-extrabold text-slate-900 mt-0.5">${p.d30}</div>
+        </div>
+        <div class="p-2.5 rounded-xl border border-amber-300 bg-amber-50">
+          <div class="text-[11px] font-bold text-amber-700">Lifetime VIP</div>
+          <div class="text-xs font-extrabold text-slate-900 mt-0.5">${p.life}</div>
+        </div>
+      `;
+    }
+
+    function showPaymentDetails() {
+      const method = document.getElementById("direct-payment-select").value;
+      const box = document.getElementById("payment-info-box");
+      const content = document.getElementById("payment-details-content");
+      const pay = window.appConfig.payments;
+      if (!method) { box.classList.add("hidden"); return; }
+      box.classList.remove("hidden");
+      const map = {
+        kpay: `<strong>KBZPay Account:</strong><br>${pay.kpay}`,
+        wave: `<strong>Wave Money Account:</strong><br>${pay.wave}`,
+        usdt: `<strong>USDT (BEP20 Network):</strong><br>${pay.usdt}`,
+        bnb: `<strong>BNB (BEP20 Network):</strong><br>${pay.bnb}`,
+        nowpayments: `<strong>Global Crypto Checkout:</strong><br><a href="${pay.nowpayments}" target="_blank" class="text-pink-600 underline font-bold">Open NOWPayments Link →</a>`
+      };
+      content.innerHTML = map[method];
+    }
+
+    function copyPaymentAccount() {
+      navigator.clipboard.writeText(document.getElementById("payment-details-content").innerText);
+      alert("Payment details copied!");
+    }
+
+    function checkVipFromUrlOrStorage() {
+      const params = new URLSearchParams(window.location.search);
+      const urlKey = params.get("vip");
+      if (urlKey && urlKey.startsWith("GBTK-")) {
+        document.getElementById("vip-key-input").value = urlKey;
+        activateVipKey(true);
+        return;
+      }
+      const exp = localStorage.getItem("gbtk_bookmark_vip_exp");
+      if (exp && Date.now() < parseInt(exp, 10)) enableVipUI();
+    }
+
+    async function activateVipKey(silent = false) {
+      const key = document.getElementById("vip-key-input").value.trim().toUpperCase();
+      const msg = document.getElementById("vip-key-msg");
+      if (!key.startsWith("GBTK-") || key.length < 10) {
+        if (!silent) {
+          msg.textContent = "Invalid VIP key format.";
+          msg.className = "text-[11px] font-bold text-red-600 block";
+        }
+        return;
+      }
+      let days = 30;
+      if (window._fb && window._fb.hasConfig) {
+        try {
+          const kSnap = await window._fb.getDoc(window._fb.doc(window._fb.db, "vip_keys", key));
+          if (kSnap.exists()) days = kSnap.data().days || 30;
+        } catch (e) {}
+      }
+      localStorage.setItem("gbtk_bookmark_vip_exp", (Date.now() + days * 86400000).toString());
+      enableVipUI();
+      if (!silent) {
+        msg.textContent = "✅ VIP Unlocked! Watermark removed.";
+        msg.className = "text-[11px] font-bold text-emerald-600 block";
+        setTimeout(() => closeModal("vip-modal"), 900);
+      }
+    }
+
+    function enableVipUI() {
+      isVipActive = true;
+      document.getElementById("watermark-layer").classList.add("hidden");
+      document.getElementById("vip-badge-text").textContent = "VIP Active";
+      document.getElementById("vip-status-btn").className = "px-2.5 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1";
+      document.getElementById("ui-vip-export-btn").textContent = "Download Clean VIP PNG (No Watermark)";
+    }
+
+    function openExportChoiceModal() {
+      if (selectedEl) selectedEl.classList.remove("selected");
+      document.querySelectorAll(".bookmark-slot").forEach(s => s.classList.remove("active-slot"));
+      document.getElementById("export-choice-modal").classList.remove("hidden");
+    }
+
+    function handleVipExportClick() {
+      closeModal("export-choice-modal");
+      if (isVipActive) executeDownload(false);
+      else openVipModal();
+    }
+
+    async function executeDownload(withWatermark) {
+      closeModal("export-choice-modal");
+      const wm = document.getElementById("watermark-layer");
+      if (!withWatermark && isVipActive) wm.classList.add("hidden");
+      else wm.classList.remove("hidden");
+
+      const target = document.getElementById("a4-canvas");
+      const canvas = await html2canvas(target, { scale: 3, useCORS: true, backgroundColor: "#ffffff" });
+
+      const link = document.createElement("a");
+      link.download = (withWatermark ? "GBTK-Sample-" : "GBTK-VIP-") + "Bookmarks-A4.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+
+      if (isVipActive) wm.classList.add("hidden");
+      selectBookmarkSlot(activeSlotIdx);
+    }
+
+    function executePrint(withWatermark) {
+      closeModal("export-choice-modal");
+      const wm = document.getElementById("watermark-layer");
+      if (!withWatermark && isVipActive) wm.classList.add("hidden");
+      else wm.classList.remove("hidden");
+      window.print();
+    }
+
+    // Admin Functions
+    function openVipModal() { document.getElementById("vip-modal").classList.remove("hidden"); }
+    function openAdminModal() { document.getElementById("admin-modal").classList.remove("hidden"); populateAdminFields(); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+
+    async function adminLogin() {
+      const email = document.getElementById("admin-email").value.trim();
+      const pass = document.getElementById("admin-pass").value.trim();
+      const err = document.getElementById("admin-login-err");
+      if (window._fb && window._fb.hasConfig) {
+        try {
+          await window._fb.signInWithEmailAndPassword(window._fb.auth, email, pass);
+          err.classList.add("hidden");
+        } catch (e) { err.textContent = e.message; err.classList.remove("hidden"); }
+      }
+    }
+
+    function adminLogout() {
+      if (window._fb && window._fb.hasConfig) window._fb.signOut(window._fb.auth);
+      document.getElementById("admin-login-view").classList.remove("hidden");
+      document.getElementById("admin-dashboard-view").classList.add("hidden");
+    }
+
+    function populateAdminFields() {
+      const c = window.appConfig;
+      document.getElementById("adm-price-1d").value = c.prices.d1;
+      document.getElementById("adm-price-3d").value = c.prices.d3;
+      document.getElementById("adm-price-30d").value = c.prices.d30;
+      document.getElementById("adm-price-life").value = c.prices.life;
+      document.getElementById("adm-vip-perk-text").value = c.vipPerkText;
+      document.getElementById("adm-pay-kpay").value = c.payments.kpay;
+      document.getElementById("adm-pay-wave").value = c.payments.wave;
+      document.getElementById("adm-pay-usdt").value = c.payments.usdt;
+      document.getElementById("adm-pay-bnb").value = c.payments.bnb;
+      document.getElementById("adm-pay-now").value = c.payments.nowpayments;
+      document.getElementById("adm-pay-tg").value = c.payments.telegram;
+    }
+
+    async function saveAdminSettings() {
+      window.appConfig.prices = {
+        d1: document.getElementById("adm-price-1d").value,
+        d3: document.getElementById("adm-price-3d").value,
+        d30: document.getElementById("adm-price-30d").value,
+        life: document.getElementById("adm-price-life").value
+      };
+      window.appConfig.vipPerkText = document.getElementById("adm-vip-perk-text").value;
+      window.appConfig.payments = {
+        kpay: document.getElementById("adm-pay-kpay").value,
+        wave: document.getElementById("adm-pay-wave").value,
+        usdt: document.getElementById("adm-pay-usdt").value,
+        bnb: document.getElementById("adm-pay-bnb").value,
+        nowpayments: document.getElementById("adm-pay-now").value,
+        telegram: document.getElementById("adm-pay-tg").value
+      };
+      localStorage.setItem("gbtk_bookmark_maker_cfg", JSON.stringify(window.appConfig));
+      if (window._fb && window._fb.hasConfig) {
+        await window._fb.setDoc(window._fb.doc(window._fb.db, "settings", "custom_bookmark_maker"), window.appConfig);
+      }
+      renderPricingUI();
+      alert("✅ Prices & Payment Settings Saved!");
+    }
+
+    async function generateVipKeyAndLink() {
+      const days = parseInt(document.getElementById("gen-vip-duration").value, 10);
+      const rand = () => Math.random().toString(36).substring(2, 6).toUpperCase();
+      const key = `GBTK-${rand()}-${rand()}`;
+      if (window._fb && window._fb.hasConfig) {
+        await window._fb.setDoc(window._fb.doc(window._fb.db, "vip_keys", key), { days, createdAt: Date.now() });
+      }
+      const fullLink = `${window.location.origin + window.location.pathname}?vip=${key}`;
+      document.getElementById("out-vip-key").textContent = key;
+      document.getElementById("out-vip-link").textContent = fullLink;
+      document.getElementById("generated-vip-box").classList.remove("hidden");
+    }
+
+    function copyGeneratedLink() {
+      const k = document.getElementById("out-vip-key").textContent;
+      const l = document.getElementById("out-vip-link").textContent;
+      navigator.clipboard.writeText(`👑 GBTK STUDIO VIP Key: ${k}\n🔗 Auto-Unlock Link: ${l}`);
+      alert("VIP Key & Auto-Unlock Link copied!");
+    }
+
+    async function addAdminAsset() {
+      const type = document.getElementById("adm-asset-type").value;
+      const url = document.getElementById("adm-asset-url").value.trim();
+      if (!url) return;
+      if (type === "sticker") window.appConfig.stickers.unshift(url);
+      else window.appConfig.themes.unshift(url);
+      document.getElementById("adm-asset-url").value = "";
+      await saveAdminSettings();
+      renderGalleries();
+    }
+  </script>
+</body>
+</html>
