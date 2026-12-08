@@ -998,20 +998,21 @@
   else wm.classList.remove("hidden");
 
   const target = document.getElementById("a4-canvas");
-  const scale = 3;
-  const canvas = await html2canvas(target, { scale: scale, useCORS: true, backgroundColor: "#ffffff" });
+  const canvas = await html2canvas(target, { scale: 3, useCORS: true, backgroundColor: "#ffffff" });
 
-  // Draw Camera Cutout directly on exported canvas when in 'case' mode
+  // Draw Camera Cutout with exact proportional ratio
   const phoneFrame = document.getElementById("phone-frame");
   const camEl = document.getElementById("camera-cutout");
   if (phoneFrame && camEl && !phoneFrame.classList.contains("hidden") && !camEl.classList.contains("hidden")) {
     const targetRect = target.getBoundingClientRect();
     const camRect = camEl.getBoundingClientRect();
-    const x = (camRect.left - targetRect.left) * scale;
-    const y = (camRect.top - targetRect.top) * scale;
-    const w = camRect.width * scale;
-    const h = camRect.height * scale;
-    const r = (parseFloat(getComputedStyle(camEl).borderRadius) || 14) * scale;
+    const ratio = canvas.width / targetRect.width;
+
+    const x = (camRect.left - targetRect.left) * ratio;
+    const y = (camRect.top - targetRect.top) * ratio;
+    const w = camRect.width * ratio;
+    const h = camRect.height * ratio;
+    const r = (parseFloat(getComputedStyle(camEl).borderRadius) || 14) * (ratio / (targetRect.width / target.offsetWidth));
 
     const ctx = canvas.getContext("2d");
     ctx.save();
@@ -1019,14 +1020,14 @@
     ctx.roundRect(x, y, w, h, r);
     ctx.fillStyle = "#ffffff";
     ctx.fill();
-    ctx.setLineDash([4 * scale, 3 * scale]);
-    ctx.lineWidth = 2 * scale;
+    ctx.setLineDash([4 * ratio, 3 * ratio]);
+    ctx.lineWidth = 1.5 * ratio;
     ctx.strokeStyle = "#475569";
     ctx.stroke();
 
     ctx.setLineDash([]);
     ctx.fillStyle = "#475569";
-    ctx.font = `700 ${9 * scale}px Inter, sans-serif`;
+    ctx.font = `700 ${9 * (canvas.width / target.offsetWidth)}px Inter, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("CAMERA", x + w / 2, y + h / 2);
@@ -1040,7 +1041,6 @@
 
   if (isVipActive) wm.classList.add("hidden");
 }
-
 
     function executePrint(withWatermark) {
       closeModal("export-choice-modal");
