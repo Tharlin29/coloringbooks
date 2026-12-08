@@ -445,6 +445,20 @@
         <span class="gbtk-tool-cta">🎨 Design Phone Stickers Free →</span>
       </div>
     </a>
+          <!-- Card 6: Custom Photo Bookmark Maker -->
+    <a href="custom-bookmark-maker.html" class="gbtk-tool-card">
+      <div class="gbtk-tool-thumb">
+        <span class="gbtk-tool-badge">🔖 4-IN-1 A4 PRINTABLE</span>
+        <img id="homeBookmarkBannerImg" src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&q=80" alt="Custom Photo Bookmark Maker">
+      </div>
+      <div class="gbtk-tool-body">
+        <div>
+          <div class="gbtk-tool-title">🔖 Custom Photo Bookmark Maker</div>
+          <div class="gbtk-tool-desc">Design 4 custom photo bookmarks (50×150 mm) on one printable A4 sheet with 1-click AI BG remover & cute stickers.</div>
+        </div>
+        <span class="gbtk-tool-cta">✨ Create Bookmarks Free →</span>
+      </div>
+    </a>
   </div>
 </section>
         <!-- SECOND SECTION: COMPACT HERO FREEBIE CARD (LEFT) + AUTO BOOK SHOWCASE SLIDESHOW (RIGHT) -->
@@ -1015,6 +1029,17 @@
                             <img id="preview-tool-sticker-img" src="https://raw.githubusercontent.com/Tharlin29/image/refs/heads/main/1795542505894.jpg" class="w-full h-32 object-cover rounded-lg" onerror="this.src=window.DEFAULT_BRAND_IMAGE">
                         </div>
                     </div>
+                                <!-- 6. Custom Photo Bookmark Maker -->
+                                <div class="p-4 rounded-2xl border border-pink-200 bg-pink-50/30 space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-extrabold text-pink-700">6. Photo Bookmark Maker</span>
+                                        <a href="custom-bookmark-maker.html" target="_blank" class="text-[11px] text-pink-600 font-bold hover:underline">Open Tool ↗</a>
+                                    </div>
+                                    <input type="url" id="tool-bookmark-img-input" required placeholder="https://raw.githubusercontent.com/..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs bg-white">
+                                    <div class="bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center h-28 overflow-hidden">
+                                        <img id="preview-tool-bookmark-img" src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&q=80" alt="Bookmark Preview" class="h-full object-contain rounded-lg">
+                                    </div>
+                                </div>
 
                 </div>
 
@@ -1583,7 +1608,9 @@
             calendarImg: "https://raw.githubusercontent.com/Tharlin29/Col2/refs/heads/main/adscalan.jpg",
             weddingImg: "https://raw.githubusercontent.com/Tharlin29/image/refs/heads/main/1795542505894.jpg",
             kidsImg: "https://raw.githubusercontent.com/Tharlin29/image/refs/heads/main/1795542505894.jpg",
-            stickerImg: "https://raw.githubusercontent.com/Tharlin29/image/refs/heads/main/1795542505894.jpg"
+            stickerImg: "https://raw.githubusercontent.com/Tharlin29/image/refs/heads/main/1795542505894.jpg",
+                  bookmarkImg: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&q=80"
+        
         };
         window.customToolsSettings = { ...window.DEFAULT_CUSTOM_TOOLS };
 
@@ -1594,12 +1621,16 @@
             const wedEl = document.getElementById('homeWeddingBannerImg');
             const kidsEl = document.getElementById('homeKidsChartBannerImg');
             const stickerEl = document.getElementById('homePhoneStickerBannerImg');
+                const bookmarkEl = document.getElementById('homeBookmarkBannerImg');
+        
 
             if (inviteEl && t.inviteImg) inviteEl.src = t.inviteImg;
             if (calEl && t.calendarImg) calEl.src = t.calendarImg;
             if (wedEl && t.weddingImg) wedEl.src = t.weddingImg;
             if (kidsEl && t.kidsImg) kidsEl.src = t.kidsImg;
             if (stickerEl && t.stickerImg) stickerEl.src = t.stickerImg;
+                if (bookmarkEl) bookmarkEl.src = t.bookmarkImg;
+        
         };
 
         // Promo Code, ?re= Referral & Showcase Announcement State
@@ -3005,7 +3036,9 @@
                 calendarImg: d.calendarImg || window.DEFAULT_CUSTOM_TOOLS.calendarImg,
                 weddingImg: d.weddingImg || window.DEFAULT_CUSTOM_TOOLS.weddingImg,
                 kidsImg: d.kidsImg || window.DEFAULT_CUSTOM_TOOLS.kidsImg,
-                stickerImg: d.stickerImg || window.DEFAULT_CUSTOM_TOOLS.stickerImg
+                stickerImg: d.stickerImg || window.DEFAULT_CUSTOM_TOOLS.stickerImg,
+                        bookmarkImg: d.bookmarkImg || window.DEFAULT_CUSTOM_TOOLS.bookmarkImg
+                
             };
 
             window.applyCustomToolsImagesToDOM();
@@ -3015,7 +3048,9 @@
                 ['tool-calendar-img-input', 'preview-tool-calendar-img', window.customToolsSettings.calendarImg],
                 ['tool-wedding-img-input', 'preview-tool-wedding-img', window.customToolsSettings.weddingImg],
                 ['tool-kids-img-input', 'preview-tool-kids-img', window.customToolsSettings.kidsImg],
-                ['tool-sticker-img-input', 'preview-tool-sticker-img', window.customToolsSettings.stickerImg]
+                ['tool-sticker-img-input', 'preview-tool-sticker-img', window.customToolsSettings.stickerImg],
+                        ['tool-bookmark-img-input', 'preview-tool-bookmark-img', window.customToolsSettings.bookmarkImg],
+                
             ];
             fields.forEach(([inId, prevId, val]) => {
                 const inEl = document.getElementById(inId);
@@ -3039,7 +3074,8 @@
                 weddingImg: normalizeUrl(document.getElementById('tool-wedding-img-input').value) || window.DEFAULT_CUSTOM_TOOLS.weddingImg,
                 kidsImg: normalizeUrl(document.getElementById('tool-kids-img-input').value) || window.DEFAULT_CUSTOM_TOOLS.kidsImg,
                 stickerImg: normalizeUrl(document.getElementById('tool-sticker-img-input').value) || window.DEFAULT_CUSTOM_TOOLS.stickerImg,
-                updatedAt: serverTimestamp()
+                bookmarkImg: normalizeUrl(document.getElementById('tool-bookmark-img-input').value) || window.DEFAULT_CUSTOM_TOOLS.bookmarkImg,
+                 updatedAt: serverTimestamp()
             };
 
             try {
