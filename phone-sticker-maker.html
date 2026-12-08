@@ -1030,53 +1030,28 @@ async function executeDownload(withWatermark) {
   else wm.classList.remove("hidden");
 
   const target = document.getElementById("a4-canvas");
-  const phoneFrame = document.getElementById("phone-frame");
-  const camEl = document.getElementById("camera-cutout");
-  const isCaseMode = phoneFrame && camEl && !phoneFrame.classList.contains("hidden") && !camEl.classList.contains("hidden");
+  const prevTransform = target.style.transform;
 
-  // 1. Temporarily hide HTML camera element so html2canvas doesn't mis-scale it
-  if (isCaseMode) camEl.style.display = "none";
+  // Reset mobile zoom transform temporarily so html2canvas captures exact 1:1 layout
+  target.style.transform = "none";
 
-  const canvas = await html2canvas(target, { scale: 3, useCORS: true, backgroundColor: "#ffffff" });
+  const canvas = await html2canvas(target, {
+    scale: 3,
+    useCORS: true,
+    backgroundColor: "#ffffff",
+    onclone: (clonedDoc) => {
+      const clonedTarget = clonedDoc.getElementById("a4-canvas");
+      if (clonedTarget) clonedTarget.style.transform = "none";
+      const clonedCam = clonedDoc.getElementById("camera-cutout");
+      if (clonedCam) {
+        clonedCam.style.display = "flex";
+        clonedCam.style.zIndex = "50";
+      }
+    }
+  });
 
-  // 2. Restore HTML camera element
-  if (isCaseMode) camEl.style.display = "flex";
-
-  // 3. Draw exact-size Camera Cutout onto the 1020x1443 exported PNG
-  if (isCaseMode) {
-    const scaleX = canvas.width / 340;
-    const scaleY = canvas.height / 481;
-
-    const frameW = parseFloat(phoneFrame.style.width) || 175;
-    const frameH = parseFloat(phoneFrame.style.height) || 365;
-    const frameLeft = (340 - frameW) / 2;
-    const frameTop = (481 - frameH) / 2;
-
-    const x = (frameLeft + (parseFloat(camEl.style.left) || 14)) * scaleX;
-    const y = (frameTop + (parseFloat(camEl.style.top) || 14)) * scaleY;
-    const w = (parseFloat(camEl.style.width) || 68) * scaleX;
-    const h = (parseFloat(camEl.style.height) || 72) * scaleY;
-    const r = (parseFloat(camEl.style.borderRadius) || 14) * scaleX;
-
-    const ctx = canvas.getContext("2d");
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, r);
-    ctx.fillStyle = "#ffffff";
-    ctx.fill();
-    ctx.setLineDash([10, 8]);
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = "#475569";
-    ctx.stroke();
-
-    ctx.setLineDash([]);
-    ctx.fillStyle = "#475569";
-    ctx.font = "bold 24px Inter, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("CAMERA", x + w / 2, y + h / 2);
-    ctx.restore();
-  }
+  // Restore mobile zoom transform
+  target.style.transform = prevTransform;
 
   const link = document.createElement("a");
   link.download = (withWatermark ? "GBTK-Sample-" : "GBTK-VIP-") + "Phone-Stickers-A4.png";
@@ -1085,7 +1060,6 @@ async function executeDownload(withWatermark) {
 
   if (isVipActive) wm.classList.add("hidden");
 }
-
 
     // Admin Functions
     function openVipModal() { document.getElementById("vip-modal").classList.remove("hidden"); }
