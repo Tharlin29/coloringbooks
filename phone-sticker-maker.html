@@ -826,59 +826,74 @@
       selectedEl.classList.add(document.getElementById("text-font-select").value);
     }
 
-    function removeAiBgFromSelected() {
-  if (!selectedEl) return alert("ကျေးဇူးပြု၍ ပုံကို အရင်နှိပ်ရွေးပေးပါ။");
+    async function removeAiBgFromSelected() {
+  if (!selectedEl) return alert("Please tap a photo on the sheet first.");
   const img = selectedEl.querySelector("img");
   if (!img) return;
 
+  const btn = document.getElementById("ai-bg-btn");
   const statusEl = document.getElementById("ai-bg-status");
+  btn.disabled = true;
+  btn.classList.add("opacity-60");
   statusEl.classList.remove("hidden");
-  statusEl.textContent = "⏳ Removing background...";
+  statusEl.textContent = "⏳ AI is detecting person & removing BG...";
 
-  setTimeout(() => {
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
+  try {
+    // Load lightweight Google MediaPipe Selfie Segmentation (~200KB, fast on mobile)
+    if (!window.SelfieSegmentation) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js";
+        script.crossOrigin = "anonymous";
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+    }
+
     const tempImg = new Image();
     tempImg.crossOrigin = "anonymous";
-    tempImg.onload = () => {
-      const w = tempImg.width;
-      const h = tempImg.height;
-      canvas.width = w;
-      canvas.height = h;
-      ctx.drawImage(tempImg, 0, 0);
+    await new Promise((res, rej) => {
+      tempImg.onload = res;
+      tempImg.onerror = rej;
+      tempImg.src = img.src;
+    });
 
-      const imgData = ctx.getImageData(0, 0, w, h);
-      const data = imgData.data;
+    const seg = new window.SelfieSegmentation({
+      locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
+    });
+    seg.setOptions({ modelSelection: 1 });
 
-      // Sample corner background color (top-left pixel)
-      const bgR = data[0], bgG = data[1], bgB = data[2];
-      const tolerance = 50;
+    await new Promise((resolve) => {
+      seg.onResults((results) => {
+        const w = tempImg.width;
+        const h = tempImg.height;
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
 
-      const visited = new Uint8Array(w * h);
-      const stack = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]];
+        // Draw AI segmentation mask and keep only the person/subject
+        ctx.drawImage(results.segmentationMask, 0, 0, w, h);
+        ctx.globalCompositeOperation = "source-in";
+        ctx.drawImage(tempImg, 0, 0, w, h);
 
-      while (stack.length > 0) {
-        const [x, y] = stack.pop();
-        if (x < 0 || x >= w || y < 0 || y >= h) continue;
-        const idx = y * w + x;
-        if (visited[idx]) continue;
-        visited[idx] = 1;
+        img.src = canvas.toDataURL("image/png");
+        resolve();
+      });
+      seg.send({ image: tempImg });
+    });
 
-        const p = idx * 4;
-        const diff = Math.abs(data[p] - bgR) + Math.abs(data[p + 1] - bgG) + Math.abs(data[p + 2] - bgB);
-        if (diff <= tolerance * 3) {
-          data[p + 3] = 0; // Make background transparent
-          stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
-        }
-      }
-
-      ctx.putImageData(imgData, 0, 0);
-      img.src = canvas.toDataURL("image/png");
-      statusEl.textContent = "✅ Background removed!";
-      setTimeout(() => statusEl.classList.add("hidden"), 2000);
-    };
-    tempImg.src = img.src;
-  }, 50);
+    statusEl.textContent = "✅ Background removed cleanly!";
+    setTimeout(() => statusEl.classList.add("hidden"), 2000);
+  } catch (err) {
+    console.error("MediaPipe BG Error:", err);
+    alert("Failed to remove background. Please check your internet connection and try again.");
+    statusEl.classList.add("hidden");
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove("opacity-60");
+  }
 }
 
 
