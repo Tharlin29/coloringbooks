@@ -299,7 +299,34 @@
     .slot-3 { top: 148px; left: 32px; width: 68px; height: 68px; border-radius: 6px; }
     .slot-4 { top: 218px; left: 32px; width: 68px; height: 68px; border-radius: 6px; }
     .slot-5 { top: 288px; left: 2px; width: 124px; height: 84px; border-radius: 10px 10px 14px 14px; }
+    /* Number 2 Collage Shape */
+    .num-shape-2 .slot-1 { top: 6px; left: 6px; width: 118px; height: 68px; border-radius: 36px 36px 8px 8px; }
+    .num-shape-2 .slot-2 { top: 76px; left: 54px; width: 70px; height: 68px; border-radius: 8px 20px 8px 8px; }
+    .num-shape-2 .slot-3 { top: 146px; left: 24px; width: 78px; height: 68px; border-radius: 14px; }
+    .num-shape-2 .slot-4 { top: 216px; left: 4px; width: 70px; height: 68px; border-radius: 20px 8px 8px 8px; }
+    .num-shape-2 .slot-5 { top: 286px; left: 4px; width: 122px; height: 84px; border-radius: 8px 8px 14px 14px; }
 
+    /* Number 3 Collage Shape */
+    .num-shape-3 .slot-1 { top: 6px; left: 6px; width: 118px; height: 68px; border-radius: 28px 28px 8px 8px; }
+    .num-shape-3 .slot-2 { top: 76px; left: 52px; width: 72px; height: 68px; border-radius: 8px; }
+    .num-shape-3 .slot-3 { top: 146px; left: 22px; width: 102px; height: 68px; border-radius: 20px 8px 8px 20px; }
+    .num-shape-3 .slot-4 { top: 216px; left: 52px; width: 72px; height: 68px; border-radius: 8px; }
+    .num-shape-3 .slot-5 { top: 286px; left: 6px; width: 118px; height: 84px; border-radius: 8px 8px 28px 28px; }
+
+    /* Number 4 Collage Shape */
+    .num-shape-4 .slot-1 { top: 6px; left: 56px; width: 68px; height: 68px; border-radius: 14px 14px 4px 4px; }
+    .num-shape-4 .slot-2 { top: 76px; left: 16px; width: 108px; height: 68px; border-radius: 20px 4px 4px 4px; }
+    .num-shape-4 .slot-3 { top: 146px; left: 4px; width: 122px; height: 68px; border-radius: 10px; }
+    .num-shape-4 .slot-4 { top: 216px; left: 56px; width: 68px; height: 68px; border-radius: 4px; }
+    .num-shape-4 .slot-5 { top: 286px; left: 56px; width: 68px; height: 84px; border-radius: 4px 4px 14px 14px; }
+
+    /* Number 5 Collage Shape */
+    .num-shape-5 .slot-1 { top: 6px; left: 6px; width: 118px; height: 68px; border-radius: 12px; }
+    .num-shape-5 .slot-2 { top: 76px; left: 6px; width: 68px; height: 68px; border-radius: 4px; }
+    .num-shape-5 .slot-3 { top: 146px; left: 6px; width: 118px; height: 68px; border-radius: 4px 24px 8px 4px; }
+    .num-shape-5 .slot-4 { top: 216px; left: 56px; width: 68px; height: 68px; border-radius: 4px; }
+    .num-shape-5 .slot-5 { top: 286px; left: 6px; width: 118px; height: 84px; border-radius: 8px 8px 26px 26px; }
+             
     /* Decorative corner elements around poster */
     .poster-deco { position: absolute; z-index: 5; font-size: 1.35rem; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.15)); }
 
@@ -465,7 +492,54 @@
       <input type="hidden" id="editDesignIndex" value="-1">
       <div id="adminDesignList" style="display:flex; flex-direction:column; gap:6px; max-height:190px; overflow-y:auto;"></div>
     </div>
-
+    <!-- NEW: Admin Collage Poster Template Creator -->
+    <div style="background:#0f172a; border:1.5px solid #ec4899; border-radius:12px; padding:12px; margin-bottom:12px;">
+      <div style="font-weight:800; color:#f472b6; font-size:0.9rem; margin-bottom:8px;">
+        🎂 Add / Edit Collage Poster Templates (1st, 2nd, 3rd, 4th, 5th Year)
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap:8px; margin-bottom:8px;">
+        <input type="text" id="pTplName" placeholder="Button Name (e.g. 👑 2nd Birthday Pink)" style="padding:8px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.8rem;">
+        <select id="pTplNumShape" style="padding:8px; border-radius:8px; background:#1e293b; color:#fde047; border:1px solid #475569; font-size:0.8rem; font-weight:700;">
+          <option value="1">🔢 Collage Number: 1</option>
+          <option value="2">🔢 Collage Number: 2</option>
+          <option value="3">🔢 Collage Number: 3</option>
+          <option value="4">🔢 Collage Number: 4</option>
+          <option value="5">🔢 Collage Number: 5</option>
+        </select>
+        <input type="text" id="pTplScript" placeholder="Script Title (e.g. 2nd Birthday)" style="padding:8px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.8rem;">
+        <input type="text" id="pTplChildName" placeholder="Sample Name (e.g. Bella)" style="padding:8px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.8rem;">
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap:8px; margin-bottom:8px;">
+        <input type="text" id="pTplSub" placeholder="Ribbon Text (Our Sweet Two)" style="padding:8px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.8rem;">
+        <input type="text" id="pTplQuote" placeholder="Top Quote (Two Years of Magic...)" style="padding:8px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.8rem;">
+        <input type="text" id="pTplDate" placeholder="Days Text (730 Days of Joy...)" style="padding:8px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.8rem;">
+        <input type="text" id="pTplDecos" placeholder="4 Stickers (🦋,👑,🧸,🎂)" value="🦋,👑,🧸,🎂" style="padding:8px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.8rem;">
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:8px; margin-bottom:8px; align-items:center;">
+        <div style="display:flex; align-items:center; gap:5px;">
+          <span style="font-size:0.72rem; color:#94a3b8;">BG Top:</span>
+          <input type="color" id="pTplBg1" value="#fff1f2" style="height:30px; width:42px;">
+        </div>
+        <div style="display:flex; align-items:center; gap:5px;">
+          <span style="font-size:0.72rem; color:#94a3b8;">BG Bottom:</span>
+          <input type="color" id="pTplBg2" value="#fbcfe8" style="height:30px; width:42px;">
+        </div>
+        <div style="display:flex; align-items:center; gap:5px;">
+          <span style="font-size:0.72rem; color:#94a3b8;">Ribbon/Border:</span>
+          <input type="color" id="pTplAccent" value="#db2777" style="height:30px; width:42px;">
+        </div>
+        <div style="display:flex; align-items:center; gap:5px;">
+          <span style="font-size:0.72rem; color:#94a3b8;">Text Color:</span>
+          <input type="color" id="pTplTextColor" value="#831843" style="height:30px; width:42px;">
+        </div>
+        <button type="button" id="btnSavePosterTpl" onclick="addOrUpdatePosterTemplate()" style="background:#ec4899; color:#fff; border:none; padding:8px 12px; border-radius:8px; font-weight:800; font-size:0.8rem; cursor:pointer;">
+          + Add Poster Template
+        </button>
+      </div>
+      <input type="hidden" id="editPosterTplIndex" value="-1">
+      <div id="adminPosterTplList" style="display:flex; flex-direction:column; gap:6px; max-height:170px; overflow-y:auto;"></div>
+    </div>
+    
     <button onclick="saveAdminPromoSettings()" style="width:100%; background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; border:none; padding:11px; border-radius:10px; font-weight:800; cursor:pointer;">
       💾 Save & Publish Live Changes
     </button>
@@ -1744,6 +1818,186 @@
       if (!wrap || !xEl || !yEl) return;
       wrap.style.transform = `translate(${xEl.value}px, ${yEl.value}px)`;
     }
+        let customPosterTemplates = [];
+
+    function setCollageNumberShape(numStr) {
+      const wrap = document.querySelector('.num1-collage-wrap');
+      if (!wrap) return;
+      wrap.classList.remove('num-shape-1', 'num-shape-2', 'num-shape-3', 'num-shape-4', 'num-shape-5');
+      wrap.classList.add('num-shape-' + (numStr || '1'));
+    }
+
+    const _baseApplyPosterTheme = window.applyPosterTheme;
+    window.applyPosterTheme = function(key, btn) {
+      if (key.startsWith('admin_poster_')) {
+        const idx = parseInt(key.replace('admin_poster_', ''), 10);
+        applyAdminPosterTemplate(idx, btn);
+        return;
+      }
+      setCollageNumberShape('1');
+      if (typeof _baseApplyPosterTheme === 'function') _baseApplyPosterTheme(key, btn);
+    };
+
+    function applyAdminPosterTemplate(idx, btn) {
+      const tpl = customPosterTemplates[idx];
+      if (!tpl) return;
+
+      document.querySelectorAll('.poster-pill').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      const card = document.getElementById('invitation-card');
+      const img = document.getElementById('bg-img');
+      img.style.display = 'none';
+      card.style.background = `radial-gradient(circle at 70% 25%, ${tpl.bg1} 0%, ${tpl.bg2} 100%)`;
+
+      document.getElementById('cardLayoutSelect').value = 'poster-1st';
+      changeCardLayout('poster-1st');
+      setCollageNumberShape(tpl.numShape || '1');
+
+      document.getElementById('inTop').value = 'HAPPY';
+      document.getElementById('inName').value = tpl.childName || 'Bella';
+      document.getElementById('inSub').value = tpl.subText || 'Our Little Star';
+      document.getElementById('inQuote').value = tpl.quote || 'Years of Love & Laughter';
+      document.getElementById('inDate').value = tpl.dateText || 'Celebrating Another Magical Year!';
+      document.getElementById('outScriptBirthday').innerText = tpl.scriptText || '2nd Birthday';
+      updateText();
+
+      document.getElementById('titleFont').value = "'Great Vibes', cursive";
+      document.getElementById('titleEffect').value = 'effect-gold';
+      document.getElementById('bodyColor').value = tpl.textColor || '#831843';
+      document.getElementById('accentColor').value = tpl.accent || '#db2777';
+
+      document.querySelectorAll('.num1-slot').forEach(slot => {
+        slot.style.borderColor = tpl.accent || '#db2777';
+      });
+            const decos = (tpl.decos || '🦋,👑,🧸,🎂').split(',');
+      document.getElementById('pDeco1').innerText = (decos[0] || '🦋').trim();
+      document.getElementById('pDeco2').innerText = (decos[1] || '👑').trim();
+      document.getElementById('pDeco3').innerText = (decos[2] || '🧸').trim();
+      document.getElementById('pDeco4').innerText = (decos[3] || '🎂').trim();
+
+      const childImg = document.getElementById('child-img');
+      const fallback = 'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=600&q=80';
+      const activeSrc = (childImg.src && childImg.src.startsWith('data:')) ? childImg.src : fallback;
+      childImg.src = activeSrc;
+      document.getElementById('poster-faded-img').src = activeSrc;
+      for (let i = 1; i <= 5; i++) {
+        const sImg = document.getElementById(`slot-img-${i}`);
+        if (!sImg.dataset.custom) sImg.src = activeSrc;
+      }
+      updateStyles();
+    }
+
+    function renderCustomPosterButtons() {
+      const bar = document.querySelector('.poster-quick-bar');
+      if (!bar) return;
+      bar.querySelectorAll('.admin-custom-poster-pill').forEach(el => el.remove());
+
+      customPosterTemplates.forEach((tpl, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'poster-pill admin-custom-poster-pill';
+        btn.onclick = function() { applyAdminPosterTemplate(idx, btn); };
+        btn.innerHTML = `<span class="poster-dot" style="background:${tpl.accent || '#ec4899'};"></span> ${tpl.name}`;
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderAdminPosterList() {
+      const list = document.getElementById('adminPosterTplList');
+      if (!list) return;
+      list.innerHTML = customPosterTemplates.map((t, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:6px 10px; border-radius:8px; font-size:0.78rem; gap:8px; border-left:3px solid ${t.accent || '#ec4899'};">
+          <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            <strong style="color:#fff;">${t.name}</strong>
+            <span style="color:#fde047; margin-left:6px;">[Number #${t.numShape}]</span>
+            <span style="color:#94a3b8; margin-left:6px;">${t.scriptText}</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button type="button" onclick="editPosterTemplate(${i})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:0.72rem;">Edit</button>
+            <button type="button" onclick="deletePosterTemplate(${i})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:0.72rem;">Del</button>
+          </div>
+        </div>
+      `).join('');
+    }
+        function addOrUpdatePosterTemplate() {
+      const name = document.getElementById('pTplName').value.trim();
+      const numShape = document.getElementById('pTplNumShape').value;
+      const scriptText = document.getElementById('pTplScript').value.trim() || '2nd Birthday';
+      const childName = document.getElementById('pTplChildName').value.trim() || 'Bella';
+      const subText = document.getElementById('pTplSub').value.trim() || 'Our Little Star';
+      const quote = document.getElementById('pTplQuote').value.trim() || 'Years of Love & Magic';
+      const dateText = document.getElementById('pTplDate').value.trim() || 'Celebrating Another Magical Year!';
+      const decos = document.getElementById('pTplDecos').value.trim() || '🦋,👑,🧸,🎂';
+      const bg1 = document.getElementById('pTplBg1').value;
+      const bg2 = document.getElementById('pTplBg2').value;
+      const accent = document.getElementById('pTplAccent').value;
+      const textColor = document.getElementById('pTplTextColor').value;
+      const editIdx = parseInt(document.getElementById('editPosterTplIndex').value, 10);
+
+      if (!name) return alert('Template နာမည် (Button Name) ထည့်ပေးပါခင်ဗျာ။');
+
+      const item = { name, numShape, scriptText, childName, subText, quote, dateText, decos, bg1, bg2, accent, textColor };
+      if (editIdx >= 0) {
+        customPosterTemplates[editIdx] = item;
+        document.getElementById('editPosterTplIndex').value = '-1';
+        document.getElementById('btnSavePosterTpl').innerText = '+ Add Poster Template';
+      } else {
+        customPosterTemplates.push(item);
+      }
+
+      document.getElementById('pTplName').value = '';
+      renderAdminPosterList();
+      renderCustomPosterButtons();
+    }
+
+    function editPosterTemplate(i) {
+      const t = customPosterTemplates[i];
+      document.getElementById('pTplName').value = t.name;
+      document.getElementById('pTplNumShape').value = t.numShape || '1';
+      document.getElementById('pTplScript').value = t.scriptText || '';
+      document.getElementById('pTplChildName').value = t.childName || '';
+      document.getElementById('pTplSub').value = t.subText || '';
+      document.getElementById('pTplQuote').value = t.quote || '';
+      document.getElementById('pTplDate').value = t.dateText || '';
+      document.getElementById('pTplDecos').value = t.decos || '🦋,👑,🧸,🎂';
+      document.getElementById('pTplBg1').value = t.bg1 || '#fff1f2';
+      document.getElementById('pTplBg2').value = t.bg2 || '#fbcfe8';
+      document.getElementById('pTplAccent').value = t.accent || '#db2777';
+      document.getElementById('pTplTextColor').value = t.textColor || '#831843';
+      document.getElementById('editPosterTplIndex').value = i;
+      document.getElementById('btnSavePosterTpl').innerText = '✓ Update Poster';
+    }
+
+    function deletePosterTemplate(i) {
+      customPosterTemplates.splice(i, 1);
+      renderAdminPosterList();
+      renderCustomPosterButtons();
+    }
+
+    const _origLoadLivePromoSettings = window.loadLivePromoSettings;
+    window.loadLivePromoSettings = async function() {
+      if (typeof _origLoadLivePromoSettings === 'function') await _origLoadLivePromoSettings();
+      try {
+        const doc = await db.collection('settings').doc('invitation_pro').get();
+        if (doc.exists && Array.isArray(doc.data().customPosterTemplates)) {
+          customPosterTemplates = doc.data().customPosterTemplates;
+        }
+      } catch (e) {}
+      renderAdminPosterList();
+      renderCustomPosterButtons();
+    };
+
+    const _origSaveAdminPromoSettings = window.saveAdminPromoSettings;
+    window.saveAdminPromoSettings = async function() {
+      try {
+        await db.collection('settings').doc('invitation_pro').set({
+          customPosterTemplates: customPosterTemplates
+        }, { merge: true });
+      } catch (e) {}
+      if (typeof _origSaveAdminPromoSettings === 'function') await _origSaveAdminPromoSettings();
+    };
+    
   </script>
 </body>
 </html>
