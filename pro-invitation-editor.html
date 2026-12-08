@@ -87,19 +87,34 @@
     input[type="color"] { width: 100%; height: 36px; border: none; border-radius: 8px; cursor: pointer; background: transparent; }
     input[type="range"] { width: 100%; accent-color: #f59e0b; cursor: pointer; }
 
-    /* Pinterest Theme Chips */
-    .theme-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+    /* Poster Quick Theme Selector Pills */
+    .poster-quick-bar {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;
     }
-    @media (max-width: 500px) { .theme-grid { grid-template-columns: repeat(2, 1fr); } }
-    .theme-chip {
-      background: #0b1120; border: 1.5px solid #334155; color: #e2e8f0;
-      padding: 8px 6px; border-radius: 10px; font-size: 0.78rem; font-weight: 700;
-      cursor: pointer; text-align: center; transition: 0.2s;
+    .poster-pill {
+      padding: 9px 10px; border-radius: 11px; font-size: 0.78rem; font-weight: 800;
+      border: 1.5px solid #334155; background: #0f172a; color: #e2e8f0;
+      cursor: pointer; text-align: left; display: flex; align-items: center; gap: 7px; transition: 0.2s;
     }
-    .theme-chip:hover, .theme-chip.active {
+    .poster-pill:hover, .poster-pill.active {
       border-color: #f59e0b; background: rgba(245, 158, 11, 0.15); color: #fde68a;
     }
+    .poster-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; border: 1.5px solid #fff; }
+
+    /* Collage Upload Panel */
+    #poster-collage-controls {
+      background: rgba(15, 23, 42, 0.85); border: 1.5px dashed #f59e0b;
+      border-radius: 14px; padding: 12px; margin-bottom: 12px; display: none;
+    }
+    .collage-upload-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px;
+    }
+    .slot-upload-btn {
+      background: #1e293b; border: 1px solid #475569; color: #fde68a;
+      border-radius: 8px; padding: 7px 4px; font-size: 0.72rem; font-weight: 800;
+      text-align: center; cursor: pointer; display: block;
+    }
+    .slot-upload-btn:hover { border-color: #f59e0b; background: #334155; }
 
     /* Sticker Toggles */
     .sticker-bar { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -126,8 +141,7 @@
       background: linear-gradient(135deg, #10b981 0%, #059669 100%);
       color: #fff; font-family: 'Fredoka', sans-serif; font-size: 0.95rem; cursor: pointer;
     }
-
-    /* Preview Area */
+        /* Preview Area */
     .preview-area { display: flex; flex-direction: column; align-items: center; position: sticky; top: 16px; }
     #invitation-card {
       width: 100%; max-width: 420px; aspect-ratio: 5 / 7;
@@ -149,40 +163,27 @@
 
     /* Diagonal Watermark Overlay */
     #watermark-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 8;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-around;
-      align-items: center;
-      overflow: hidden;
+      position: absolute; inset: 0; z-index: 12; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-around; align-items: center; overflow: hidden;
     }
     .wm-line {
-      font-family: 'Montserrat', sans-serif;
-      font-weight: 800;
-      font-size: 1.05rem;
-      letter-spacing: 3px;
-      color: rgba(15, 23, 42, 0.22);
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
-      transform: rotate(-28deg);
-      white-space: nowrap;
-      user-select: none;
+      font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.05rem; letter-spacing: 3px;
+      color: rgba(15, 23, 42, 0.22); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+      transform: rotate(-28deg); white-space: nowrap; user-select: none;
     }
 
     .card-sticker {
-      position: absolute; z-index: 4; font-size: 1.7rem; pointer-events: none;
+      position: absolute; z-index: 7; font-size: 1.7rem; pointer-events: none;
       filter: drop-shadow(0 3px 5px rgba(0,0,0,0.18)); display: none;
     }
     #st-tl { top: 16px; left: 18px; transform: rotate(-12deg); }
     #st-tr { top: 16px; right: 18px; transform: rotate(12deg); }
     #st-bl { bottom: 16px; left: 18px; transform: rotate(10deg); }
     #st-br { bottom: 16px; right: 18px; transform: rotate(-10deg); }
-    #st-top-center { font-size: 1.8rem; margin-bottom: 4px; position: relative; z-index: 4; display: none; }
+    #st-top-center { font-size: 1.8rem; margin-bottom: 4px; position: relative; z-index: 7; display: none; }
 
     #child-photo-wrap {
-      position: relative; z-index: 4; width: 88px; height: 88px; margin-bottom: 8px;
+      position: relative; z-index: 5; width: 88px; height: 88px; margin-bottom: 8px;
       border-radius: 50%; border: 4px solid #ffffff; box-shadow: 0 5px 15px rgba(0,0,0,0.22);
       overflow: hidden; display: none; background: #fff;
     }
@@ -194,10 +195,9 @@
     .shape-arch { border-radius: 50px 50px 10px 10px !important; }
 
     .inv-content {
-      position: relative; z-index: 3; width: 100%;
+      position: relative; z-index: 4; width: 100%;
       background: rgba(255, 255, 255, 0.75);
-      padding: 18px 14px; border-radius: 20px;
-      transition: all 0.2s;
+      padding: 18px 14px; border-radius: 20px; transition: all 0.2s;
     }
     .box-arch { border-radius: 150px 150px 20px 20px !important; padding-top: 28px !important; }
     .box-glass { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
@@ -237,7 +237,119 @@
     .effect-retro { text-shadow: 2px 2px 0px #fde047, 4px 4px 0px #f472b6; }
     .effect-glow { text-shadow: 0 0 8px #ffffff, 0 0 18px rgba(99, 102, 241, 0.75); }
 
-    /* Export Upgrade Modal */
+    /* Side-by-Side Full Photo Layout */
+    #invitation-card.layout-side-photo #child-photo-wrap {
+      position: absolute !important; left: 12px !important; bottom: 12px !important; top: auto !important;
+      width: auto !important; height: auto !important; margin: 0 !important;
+      border: none !important; border-radius: 0 !important; box-shadow: none !important;
+      background: transparent !important; overflow: visible !important; z-index: 5; pointer-events: none;
+    }
+    #invitation-card.layout-side-photo #child-img {
+      width: 145px; height: auto !important; max-height: 380px !important;
+      object-fit: contain !important; border-radius: 0 !important; border: none !important; box-shadow: none !important;
+    }
+    #invitation-card.layout-side-photo #invBox {
+      margin-left: auto !important; margin-right: 10px !important; width: 56% !important; padding: 14px 10px !important;
+    }
+
+    /* =====================================================================
+       NEW: 1ST BIRTHDAY PINTEREST POSTER LAYOUT (NUMBER "1" COLLAGE + FADED BG)
+       ===================================================================== */
+    #poster-layout-layer {
+      position: absolute; inset: 0; z-index: 3; pointer-events: none; display: none; overflow: hidden;
+    }
+    #invitation-card.layout-poster-1st {
+      padding: 0 !important; justify-content: flex-start !important; align-items: stretch !important;
+    }
+    #invitation-card.layout-poster-1st #poster-layout-layer { display: block; }
+
+    /* Top-right giant faded portrait */
+    .poster-faded-portrait {
+      position: absolute; top: -8px; right: -14px; width: 68%; height: 55%;
+      object-fit: cover; opacity: 0.28;
+      -webkit-mask-image: radial-gradient(ellipse at 65% 40%, #000 45%, transparent 78%);
+      mask-image: radial-gradient(ellipse at 65% 40%, #000 45%, transparent 78%);
+      filter: contrast(1.04) saturate(0.85);
+      z-index: 1;
+    }
+
+    /* Top-left quote */
+    .poster-quote-tl {
+      position: absolute; top: 14px; left: 14px; width: 42%;
+      font-family: 'Playfair Display', serif; font-style: italic; font-weight: 700;
+      font-size: 0.72rem; line-height: 1.25; text-align: center; z-index: 4;
+    }
+
+    /* Giant Number "1" Photo Collage */
+    .num1-collage-wrap {
+      position: absolute; top: 56px; left: 12px; width: 132px; height: 395px; z-index: 3;
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.14));
+    }
+    .num1-frame-outline {
+      position: absolute; inset: 0; border-radius: 12px;
+    }
+    .num1-slot {
+      position: absolute; overflow: hidden; background: rgba(255,255,255,0.75);
+      border: 2.5px solid #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .num1-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    /* 5 slots forming the silhouette of Number "1" */
+    .slot-1 { top: 8px; left: 4px; width: 96px; height: 68px; border-radius: 22px 10px 6px 12px; }
+    .slot-2 { top: 78px; left: 32px; width: 68px; height: 68px; border-radius: 6px; }
+    .slot-3 { top: 148px; left: 32px; width: 68px; height: 68px; border-radius: 6px; }
+    .slot-4 { top: 218px; left: 32px; width: 68px; height: 68px; border-radius: 6px; }
+    .slot-5 { top: 288px; left: 2px; width: 124px; height: 84px; border-radius: 10px 10px 14px 14px; }
+
+    /* Decorative corner elements around poster */
+    .poster-deco { position: absolute; z-index: 5; font-size: 1.35rem; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.15)); }
+
+    /* Center-left Hero Cutout Child Photo */
+    #invitation-card.layout-poster-1st #child-photo-wrap {
+      position: absolute !important; left: 68px !important; bottom: 16px !important; top: auto !important;
+      width: auto !important; height: auto !important; margin: 0 !important;
+      border: none !important; border-radius: 0 !important; box-shadow: none !important;
+      background: transparent !important; overflow: visible !important; z-index: 6 !important;
+      display: block !important;
+    }
+    #invitation-card.layout-poster-1st #child-img {
+      width: 175px !important; height: auto !important; max-height: 360px !important;
+      object-fit: contain !important; border-radius: 0 !important;
+      filter: drop-shadow(0 8px 16px rgba(0,0,0,0.18));
+    }
+
+    /* Right-side Poster Typography Block */
+    #invitation-card.layout-poster-1st #invBox {
+      position: absolute !important; right: 10px !important; bottom: 48px !important; top: auto !important;
+      width: 48% !important; background: transparent !important; border: none !important;
+      backdrop-filter: none !important; padding: 6px 4px !important; z-index: 7 !important;
+      text-align: center !important;
+    }
+    #invitation-card.layout-poster-1st .inv-top {
+      font-size: 0.68rem !important; letter-spacing: 2.5px !important; margin-bottom: 0 !important;
+    }
+    #invitation-card.layout-poster-1st .poster-script-birthday {
+      font-family: 'Great Vibes', cursive; font-size: 2.05rem; line-height: 1.05; margin: -2px 0 2px 0;
+    }
+    #invitation-card.layout-poster-1st .poster-crown-icon {
+      font-size: 1.15rem; line-height: 1; margin-bottom: -4px;
+    }
+    #invitation-card.layout-poster-1st .inv-name {
+      font-size: 2.25rem !important; line-height: 1.02 !important; margin-bottom: 6px !important;
+    }
+    #invitation-card.layout-poster-1st .inv-sub {
+      display: inline-block !important; padding: 4px 12px !important; border-radius: 999px !important;
+      color: #ffffff !important; font-size: 0.7rem !important; font-weight: 800 !important;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.14); margin-bottom: 8px !important;
+    }
+    #invitation-card.layout-poster-1st .inv-divider { display: none !important; }
+    #invitation-card.layout-poster-1st .inv-details {
+      font-size: 0.68rem !important; line-height: 1.35 !important; font-weight: 700 !important;
+    }
+    #invitation-card.layout-poster-1st .inv-rsvp {
+      font-size: 0.65rem !important; margin-top: 5px !important;
+    }
+
+    /* Export Upgrade Modal & Admin Panel */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(11, 17, 32, 0.88);
       backdrop-filter: blur(6px); z-index: 9999;
@@ -269,45 +381,11 @@
       width: 100%; padding: 11px; border-radius: 12px; background: #334155; border: none;
       color: #e2e8f0; font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 0.88rem; cursor: pointer;
     }
-
-    /* Hidden Admin 7-Day Pass Generator Panel */
     #admin-pass-panel {
       max-width: 1220px; margin: 0 auto 16px auto;
       background: #1e293b; border: 2px dashed #10b981; border-radius: 16px;
       padding: 16px; display: none;
-    }    /* New Side-by-Side Full Photo Layout (Preserves Classic Center Layout) */
-    #invitation-card.layout-side-photo #child-photo-wrap {
-      position: absolute !important;
-      left: 12px !important;
-      bottom: 12px !important;
-      top: auto !important;
-      width: auto !important;
-      height: auto !important;
-      margin: 0 !important;
-      border: none !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-      background: transparent !important;
-      overflow: visible !important;
-      z-index: 4;
-      pointer-events: none;
     }
-    #invitation-card.layout-side-photo #child-img {
-      width: 145px;
-      height: auto !important;
-      max-height: 380px !important;
-      object-fit: contain !important;
-      border-radius: 0 !important;
-      border: none !important;
-      box-shadow: none !important;
-    }
-    #invitation-card.layout-side-photo #invBox {
-      margin-left: auto !important;
-      margin-right: 10px !important;
-      width: 56% !important;
-      padding: 14px 10px !important;
-    }
-
   </style>
 </head>
 <body>
@@ -328,7 +406,6 @@
       <input type="text" id="magicLinkOutput" readonly style="width:100%; padding:9px; border-radius:8px; background:#0f172a; color:#fde047; border:1px solid #475569; font-size:0.82rem;">
     </div>
 
-    <!-- Live Pricing & Promo Editor -->
     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:12px;">
       <div>
         <label style="font-size:0.75rem; color:#94a3b8;">Pass Title & Price (USD)</label>
@@ -351,7 +428,6 @@
 ✅ Keep your current design — no work lost!</textarea>
     </div>
 
-    <!-- Payment Details Editor -->
     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:12px;">
       <div>
         <label style="font-size:0.75rem; color:#94a3b8;">USDT (BEP20) / BNB Address</label>
@@ -370,7 +446,7 @@
         <input type="text" id="admTgUrl" placeholder="https://t.me/..." style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.82rem;">
       </div>
     </div>
-              <!-- Manage Invitation Designs (Add / Edit / Delete) -->
+
     <div style="background:#0f172a; border:1px solid #334155; border-radius:12px; padding:12px; margin-bottom:12px;">
       <div style="font-weight:800; color:#fbbf24; font-size:0.88rem; margin-bottom:8px;">
         🖼️ Manage Invitation Designs (Add / Edit Image URLs)
@@ -397,7 +473,6 @@
     <div id="admSaveMsg" style="color:#34d399; font-size:0.82rem; margin-top:6px; text-align:center; display:none;">✅ Saved! All visitors now see your updated price & promo text.</div>
   </div>
 
-
   <!-- Top Bar -->
   <div class="top-bar">
     <a href="index.html" class="back-btn">← Back to GBTK STUDIO</a>
@@ -409,18 +484,62 @@
   <div class="workspace">
     <!-- Left Control Panel -->
     <div class="controls">
-      <div class="section-title">1. Pinterest Trending Designs & Photo</div>     
+      <div class="section-title">1. New 1st Birthday Posters & Classic Themes</div>
+
+      <!-- 4 New Pinterest 1st Birthday Poster Templates -->
+      <label style="font-size:0.78rem; color:#fde68a; font-weight:700; display:block; margin-bottom:6px;">
+        ✨ 1st Birthday Collage Posters (Tap to Apply):
+      </label>
+      <div class="poster-quick-bar">
+        <button type="button" class="poster-pill" onclick="applyPosterTheme('poster_pink', this)">
+          <span class="poster-dot" style="background:#f9a8d4;"></span> 🌸 Blush Pink Princess
+        </button>
+        <button type="button" class="poster-pill" onclick="applyPosterTheme('poster_blue', this)">
+          <span class="poster-dot" style="background:#7dd3fc;"></span> 🩵 Sky Blue Little Prince
+        </button>
+        <button type="button" class="poster-pill" onclick="applyPosterTheme('poster_boho', this)">
+          <span class="poster-dot" style="background:#fdba74;"></span> 🧸 Boho Peach Sunshine
+        </button>
+        <button type="button" class="poster-pill" onclick="applyPosterTheme('poster_lavender', this)">
+          <span class="poster-dot" style="background:#c4b5fd;"></span> 🧚 Lavender Fairy Dream
+        </button>
+      </div>
+
+      <!-- Number 1 Collage Photo Upload Box (Shown automatically when a Poster Theme is selected) -->
+      <div id="poster-collage-controls">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:0.8rem; color:#fbbf24;">🔢 Number "1" Collage Photos (5 Slots)</strong>
+          <span style="font-size:0.7rem; color:#94a3b8;">Auto-fills from Child's Photo</span>
+        </div>
+        <div class="collage-upload-grid">
+          <label class="slot-upload-btn">📷 #1<input type="file" accept="image/*" hidden onchange="uploadCollageSlot(1, event)"></label>
+          <label class="slot-upload-btn">📷 #2<input type="file" accept="image/*" hidden onchange="uploadCollageSlot(2, event)"></label>
+          <label class="slot-upload-btn">📷 #3<input type="file" accept="image/*" hidden onchange="uploadCollageSlot(3, event)"></label>
+          <label class="slot-upload-btn">📷 #4<input type="file" accept="image/*" hidden onchange="uploadCollageSlot(4, event)"></label>
+          <label class="slot-upload-btn">📷 #5<input type="file" accept="image/*" hidden onchange="uploadCollageSlot(5, event)"></label>
+        </div>
+      </div>
+
       <div class="form-group" style="margin-bottom:12px;">
-        <label style="font-size:0.8rem; color:#94a3b8; display:block; margin-bottom:5px;">Choose Invitation Background Design:</label>
+        <label style="font-size:0.8rem; color:#94a3b8; display:block; margin-bottom:5px;">Or Choose Classic / Custom Design:</label>
         <select id="themeSelect" onchange="handleThemeSelectChange(this.value)" style="width:100%; padding:11px 12px; border-radius:10px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.9rem; font-weight:700; cursor:pointer;">
-          <option value="winter3d">❄️ 3D Snow Toy</option>
-          <option value="coquette">🎀 Coquette Bow</option>
-          <option value="boho">🧸 Boho Teddy</option>
-          <option value="groovy">🌼 Retro Groovy</option>
-          <option value="fairy">🧚 Fairy Garden</option>
-          <option value="space">🚀 Space Galaxy</option>
+          <optgroup label="✨ 1st Birthday Collage Posters">
+            <option value="poster_pink">🌸 1st Birthday Blush Pink</option>
+            <option value="poster_blue">🩵 1st Birthday Sky Blue Boy</option>
+            <option value="poster_boho">🧸 1st Birthday Boho Peach</option>
+            <option value="poster_lavender">🧚 1st Birthday Lavender Fairy</option>
+          </optgroup>
+          <optgroup label="🎨 Classic & 3D Invitation Designs">
+            <option value="winter3d" selected>❄️ 3D Snow Toy</option>
+            <option value="coquette">🎀 Coquette Bow</option>
+            <option value="boho">🧸 Boho Teddy</option>
+            <option value="groovy">🌼 Retro Groovy</option>
+            <option value="fairy">🧚 Fairy Garden</option>
+            <option value="space">🚀 Space Galaxy</option>
+          </optgroup>
         </select>
       </div>
+
       <div class="row-2">
         <div class="form-group">
           <label>Upload Custom 3D Image</label>
@@ -431,12 +550,14 @@
           <input type="file" accept="image/*" onchange="uploadChildPhoto(event)">
         </div>
       </div>
+
       <div class="row-2" style="margin-top:8px; margin-bottom:8px; align-items:end;">
         <div class="form-group">
           <label>Card Layout Style</label>
           <select id="cardLayoutSelect" onchange="changeCardLayout(this.value)">
-            <option value="classic">🎯 Classic Center </option>
-            <option value="side-photo">🧍 Side Full Photo </option>
+            <option value="classic">🎯 Classic Center</option>
+            <option value="side-photo">🧍 Side Full Photo</option>
+            <option value="poster-1st">🔢 1st Birthday Poster Collage</option>
           </select>
         </div>
         <div class="form-group">
@@ -446,7 +567,7 @@
         </div>
       </div>
       <div id="bgRemoveStatus" style="font-size:0.74rem; color:#38bdf8; margin-bottom:8px; display:none;"></div>
-      
+
       <div class="row-3">
         <div class="form-group">
           <label>Photo Shape</label>
@@ -460,13 +581,14 @@
         </div>
         <div class="form-group">
           <label>Photo Size</label>
-          <input type="range" id="photoSize" min="65" max="125" value="88" oninput="updateStyles()">
+          <input type="range" id="photoSize" min="65" max="135" value="88" oninput="updateStyles()">
         </div>
         <div class="form-group">
           <label>Photo Border</label>
           <input type="color" id="photoBorder" value="#ffffff" oninput="updateStyles()">
         </div>
       </div>
+
       <div class="row-2" style="margin-top:8px; margin-bottom:6px;">
         <div class="form-group">
           <label>Photo Left / Right (X)</label>
@@ -477,8 +599,8 @@
           <input type="range" id="photoPosY" min="-250" max="150" value="0" oninput="updatePhotoPosition()" />
         </div>
       </div>
-      
-      <div class="section-title">2. Party Details</div>
+
+      <div class="section-title">2. Party & Poster Details</div>
       <div class="row-2">
         <div class="form-group">
           <label>Header Text</label>
@@ -489,13 +611,19 @@
           <input type="text" id="inName" value="LEO'S 1ST BIRTHDAY" oninput="updateText()">
         </div>
       </div>
-      <div class="form-group">
-        <label>Subtitle</label>
-        <input type="text" id="inSub" value="Join us for fun, cake & snow toys!" oninput="updateText()">
+      <div class="row-2">
+        <div class="form-group">
+          <label>Subtitle / Ribbon Title</label>
+          <input type="text" id="inSub" value="Join us for fun, cake & snow toys!" oninput="updateText()">
+        </div>
+        <div class="form-group">
+          <label>Poster Top-Left Quote</label>
+          <input type="text" id="inQuote" value="A year of Love, Laughter & Pure Magic" oninput="updateText()">
+        </div>
       </div>
       <div class="row-2">
         <div class="form-group">
-          <label>Date</label>
+          <label>Date / Milestone Text</label>
           <input type="text" id="inDate" value="Saturday, Dec 20, 2026" oninput="updateText()">
         </div>
         <div class="form-group">
@@ -575,10 +703,12 @@
           <input type="color" id="bodyColor" value="#1e293b" oninput="updateStyles()">
         </div>
         <div class="form-group">
-          <label>Accent / Header Color</label>
+          <label>Accent / Ribbon Color</label>
           <input type="color" id="accentColor" value="#0284c7" oninput="updateStyles()">
         </div>
-      </div>      <div class="section-title">4. Text Box Style, Frame & Party Stickers</div>
+      </div>
+
+      <div class="section-title">4. Text Box Style, Frame & Party Stickers</div>
       <div class="row-3">
         <div class="form-group">
           <label>Text Box Shape</label>
@@ -622,7 +752,7 @@
 
       <div class="form-group">
         <label>Add Cute Decorative Stickers (Tap to Toggle)</label>
-        <div class="sticker-bar">
+            <div class="sticker-bar">
           <button type="button" class="sticker-btn" onclick="toggleSticker('crown', this)">👑 Crown</button>
           <button type="button" class="sticker-btn" onclick="toggleSticker('bow', this)">🎀 Pink Bow</button>
           <button type="button" class="sticker-btn" onclick="toggleSticker('cake', this)">🎂 Birthday Cake</button>
@@ -643,6 +773,25 @@
       <div id="invitation-card">
         <img id="bg-img" crossorigin="anonymous" src="https://raw.githubusercontent.com/Tharlin29/Col2/refs/heads/main/birthday.jpg" alt="Background">
         <div id="card-frame-overlay"></div>
+
+        <!-- NEW: 1st Birthday Poster Layer (Giant Faded Portrait + Number 1 Collage + Decor) -->
+        <div id="poster-layout-layer">
+          <img id="poster-faded-img" class="poster-faded-portrait" src="https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=600&q=80" alt="">
+          <div class="poster-quote-tl" id="outQuote">A year of Love, Laughter & Pure Magic</div>
+
+          <div class="num1-collage-wrap">
+            <div class="num1-slot slot-1"><img id="slot-img-1" src="https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=300&q=80" alt=""></div>
+            <div class="num1-slot slot-2"><img id="slot-img-2" src="https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=300&q=80" alt=""></div>
+            <div class="num1-slot slot-3"><img id="slot-img-3" src="https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=300&q=80" alt=""></div>
+            <div class="num1-slot slot-4"><img id="slot-img-4" src="https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=300&q=80" alt=""></div>
+            <div class="num1-slot slot-5"><img id="slot-img-5" src="https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=300&q=80" alt=""></div>
+          </div>
+
+          <div class="poster-deco" id="pDeco1" style="top:16px; left:6px;">🦋</div>
+          <div class="poster-deco" id="pDeco2" style="top:42px; left:138px;">🦋</div>
+          <div class="poster-deco" id="pDeco3" style="bottom:14px; left:10px;">🧸</div>
+          <div class="poster-deco" id="pDeco4" style="bottom:14px; right:12px;">🌹</div>
+        </div>
 
         <!-- Watermark Layer (Removed automatically when 7-Day Pass is active) -->
         <div id="watermark-layer">
@@ -666,6 +815,8 @@
         <!-- Text Content -->
         <div class="inv-content" id="invBox">
           <div class="inv-top" id="outTop">YOU ARE INVITED TO</div>
+          <div class="poster-script-birthday" id="outScriptBirthday" style="display:none;">1st Birthday</div>
+          <div class="poster-crown-icon" id="outPosterCrown" style="display:none;">👑</div>
           <div class="inv-name" id="outName">LEO'S 1ST BIRTHDAY</div>
           <div class="inv-sub" id="outSub">Join us for fun, cake & snow toys!</div>
           <div class="inv-divider"></div>
@@ -679,15 +830,13 @@
       </div>
     </div>
   </div>
-
-  <!-- Export Plan Selection Modal with Direct Payment -->
+    <!-- Export Plan Selection Modal with Direct Payment -->
   <div id="upgradeModal" class="modal-backdrop">
     <div class="modal-card" style="max-height: 92vh; overflow-y: auto;">
       <button class="modal-close" onclick="closeUpgradeModal()">×</button>
       <h3>✨ Your Invitation Looks Amazing!</h3>
       <p>Unlock <strong>Zero Watermark</strong> Ultra-HD downloads for 7 full days ($3.00 one-time):</p>
 
-      <!-- Step 1: Plan Info -->
       <div id="step-plan-info">
         <div class="plan-box">
           <div style="font-weight:800; color:#fbbf24; font-size:0.95rem; margin-bottom:6px;">🎟️ 7-Day Party Pass — $2.99 (One-Time)</div>
@@ -707,7 +856,6 @@
         </button>
       </div>
 
-      <!-- Step 2: Direct Payment Selection (Opens inside Modal) -->
       <div id="step-payment-box" style="display:none; text-align:left;">
         <label style="font-size:0.82rem; font-weight:700; color:#fde68a; display:block; margin-bottom:6px;">Select Payment Method ($3.00 / 15,000 MMK):</label>
         <select id="modalPayMethod" onchange="switchModalPay(this.value)" style="width:100%; padding:10px; border-radius:10px; background:#0f172a; color:#fff; border:1.5px solid #f59e0b; font-weight:700; margin-bottom:12px;">
@@ -716,28 +864,24 @@
           <option value="gateway">💳 Card / Global Crypto (Rocketr / NOWPayments)</option>
         </select>
 
-        <!-- Option A: Direct USDT / BNB -->
         <div id="pay-crypto_direct" style="background:#0f172a; padding:12px; border-radius:12px; border:1px solid #334155; font-size:0.82rem; margin-bottom:12px;">
           <div style="color:#34d399; font-weight:700; margin-bottom:4px;">Send $3.00 USDT (BEP20) or BNB:</div>
           <input type="text" readonly value="0x0ed6952e661723008713B2729A8AaADFfcF64dc1" onclick="this.select(); navigator.clipboard?.writeText(this.value);" style="width:100%; padding:8px; border-radius:8px; background:#1e293b; color:#fde047; border:1px solid #475569; font-size:0.78rem; margin-bottom:6px;">
           <div style="color:#94a3b8; font-size:0.75rem;">Tap address above to copy. Send payment screenshot to Telegram below for your instant 7-Day Magic Link!</div>
         </div>
 
-        <!-- Option B: KBZ Pay / Wave Money -->
         <div id="pay-mm_qr" style="display:none; background:#0f172a; padding:12px; border-radius:12px; border:1px solid #334155; font-size:0.82rem; margin-bottom:12px;">
           <div style="color:#38bdf8; font-weight:700; margin-bottom:4px;">KBZ Pay / Wave Money — 15,000 MMK:</div>
           <div style="color:#e2e8f0; margin-bottom:4px;">Account / Phone: <strong>09250534088</strong></div>
           <div style="color:#94a3b8; font-size:0.75rem;">ငွေလွှဲပြီးပါက Screenshot ကို Telegram သို့ ပို့ပေးပါ။ ၇ ရက်သုံး Magic Link ချက်ချင်း ပြန်ပို့ပေးပါမယ်။</div>
         </div>
 
-        <!-- Option C: Rocketr / NOWPayments -->
         <div id="pay-gateway" style="display:none; background:#0f172a; padding:12px; border-radius:12px; border:1px solid #334155; font-size:0.82rem; margin-bottom:12px;">
           <a href="https://nowpayments.io/payment/?iid=4392559834" target="_blank" style="display:block; text-align:center; background:#4f46e5; color:#fff; padding:10px; border-radius:10px; text-decoration:none; font-weight:700;">
             🌐 Pay $3.00 Online Now →
           </a>
         </div>
 
-        <!-- Instant Telegram Delivery Button -->
         <a href="https://t.me/tharlin29" target="_blank" style="display:block; text-align:center; background:#0284c7; color:#fff; padding:11px; border-radius:12px; text-decoration:none; font-weight:700; font-size:0.9rem; margin-bottom:8px;">
           ✈️ Send Receipt on Telegram (Get Instant Pass Link)
         </a>
@@ -755,9 +899,7 @@
       document.getElementById('pay-mm_qr').style.display = (val === 'mm_qr') ? 'block' : 'none';
       document.getElementById('pay-gateway').style.display = (val === 'gateway') ? 'block' : 'none';
     }
-  </script>
 
-  <script>
     const DEFAULT_3D_IMG = "https://raw.githubusercontent.com/Tharlin29/Col2/refs/heads/main/birthday.jpg";
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
     let isPassActive = false;
@@ -765,11 +907,9 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
-
       if (params.get('admin') === '1') {
         document.getElementById('admin-pass-panel').style.display = 'block';
       }
-
       const passParam = params.get('pass');
       if (passParam) {
         const expiry = validatePassToken(passParam);
@@ -778,7 +918,6 @@
           window.history.replaceState({}, document.title, window.location.pathname);
         }
       }
-
       const savedExp = parseInt(localStorage.getItem('gbtk_party_pass_exp') || '0', 10);
       if (savedExp > Date.now()) {
         activateSevenDayPass(savedExp);
@@ -812,40 +951,30 @@
     function activateSevenDayPass(expTimestamp) {
       isPassActive = true;
       document.getElementById('watermark-layer').style.display = 'none';
-
       const remainingMs = expTimestamp - Date.now();
       const days = Math.floor(remainingMs / (1000 * 60 * 60 * 24));
       const hours = Math.floor((remainingMs / (1000 * 60 * 60)) % 24);
-
       const badge = document.getElementById('passStatusBadge');
       badge.className = 'status-pill status-pro';
       badge.onclick = null;
       badge.innerText = `⏳ 7-Day Party Pass Active (${days}d ${hours}h left)`;
     }
-
-    function handleExport(type) {
+        function handleExport(type) {
       pendingExportType = type;
-      if (isPassActive) {
-        runExport(type);
-      } else {
-        openUpgradeModal(type);
-      }
+      if (isPassActive) runExport(type);
+      else openUpgradeModal(type);
     }
-
     function openUpgradeModal(type) {
       pendingExportType = type;
       document.getElementById('upgradeModal').style.display = 'flex';
     }
-
     function closeUpgradeModal() {
       document.getElementById('upgradeModal').style.display = 'none';
     }
-
     function exportWithWatermark() {
       closeUpgradeModal();
       runExport(pendingExportType);
     }
-
     function runExport(type) {
       if (type === 'single') downloadSingle();
       else if (type === 'story') downloadMobileEvite();
@@ -856,6 +985,7 @@
       document.getElementById('outTop').innerText = document.getElementById('inTop').value;
       document.getElementById('outName').innerText = document.getElementById('inName').value;
       document.getElementById('outSub').innerText = document.getElementById('inSub').value;
+      document.getElementById('outQuote').innerText = document.getElementById('inQuote').value;
       document.getElementById('outDate').innerText = document.getElementById('inDate').value;
       document.getElementById('outTime').innerText = document.getElementById('inTime').value;
       document.getElementById('outLoc').innerText = document.getElementById('inLoc').value;
@@ -867,9 +997,155 @@
       return `${(bigint >> 16) & 255}, ${(bigint >> 8) & 255}, ${bigint & 255}`;
     }
 
-    function applyTheme(theme, btn) {
-      document.querySelectorAll('.theme-chip').forEach(c => c.classList.remove('active'));
+    /* 4 NEW 1ST BIRTHDAY PINTEREST POSTER THEMES */
+    const POSTER_PRESETS = {
+      poster_pink: {
+        bg: 'radial-gradient(circle at 70% 25%, #fff5f7 0%, #fce7f3 52%, #f9d5e5 100%)',
+        quote: 'A year of Love, Laughter & Pure Magic',
+        topText: 'HAPPY',
+        scriptText: '1st Birthday',
+        nameText: 'Alia',
+        subText: 'Our Little Princess',
+        dateText: '365 DAYS OF LOVE, LAUGHTER & PURE JOY ♥',
+        timeText: 'Saturday, Dec 20, 2026 • 2:00 PM',
+        titleFont: "'Great Vibes', cursive",
+        titleEffect: 'effect-gold',
+        titleColor: '#b45309',
+        bodyColor: '#831843',
+        accentColor: '#db2777',
+        slotBorder: '#f472b6',
+        decos: ['🦋', '🦋', '🧸', '🌹'],
+        samplePhoto: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=600&q=80'
+      },
+      poster_blue: {
+        bg: 'radial-gradient(circle at 70% 25%, #f0f9ff 0%, #e0f2fe 55%, #bae6fd 100%)',
+        quote: 'A Year of Love, Wonder & Blessings',
+        topText: 'HAPPY',
+        scriptText: '1st Birthday',
+        nameText: 'Ethan',
+        subText: 'Our Little Prince',
+        dateText: '365 Days of Smiles, Giggles & Pure Joy',
+        timeText: 'Sunday, Dec 21, 2026 • 3:00 PM',
+        titleFont: "'Pacifico', cursive",
+        titleEffect: 'none',
+        titleColor: '#1d4ed8',
+        bodyColor: '#1e3a8a',
+        accentColor: '#2563eb',
+        slotBorder: '#60a5fa',
+        decos: ['☁️', '⭐', '🧸', '🎈'],
+        samplePhoto: 'https://images.unsplash.com/photo-1544126592-807ade215a0b?auto=format&fit=crop&w=600&q=80'
+      },
+      poster_boho: {
+        bg: 'linear-gradient(180deg, #fffaf5 0%, #faedcd 55%, #f3d5b5 100%)',
+        quote: 'A Year of Love, Laughter & Golden Memories',
+        topText: 'HAPPY',
+        scriptText: '1st Birthday',
+        nameText: 'Chloe',
+        subText: 'Our Little Sunshine',
+        dateText: '365 Days of Love, Giggles & Sweet Blessings',
+        timeText: 'Saturday, Dec 20, 2026 • 2:00 PM',
+        titleFont: "'Playfair Display', serif",
+        titleEffect: 'effect-gold',
+        titleColor: '#92400e',
+        bodyColor: '#78350f',
+        accentColor: '#d97706',
+        slotBorder: '#fbbf24',
+        decos: ['🌾', '🌼', '🧸', '🤎'],
+        samplePhoto: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=600&q=80'
+      },
+      poster_lavender: {
+        bg: 'radial-gradient(circle at 70% 25%, #faf5ff 0%, #f3e8ff 55%, #e9d5ff 100%)',
+        quote: 'A Year of Magic, Dreams & Endless Love',
+        topText: 'HAPPY',
+        scriptText: '1st Birthday',
+        nameText: 'Mia',
+        subText: 'Our Little Fairy',
+        dateText: '365 Days of Joy, Wonder & Magic ✨',
+        timeText: 'Sunday, Dec 21, 2026 • 4:00 PM',
+        titleFont: "'Great Vibes', cursive",
+        titleEffect: 'effect-gold',
+        titleColor: '#6d28d9',
+        bodyColor: '#581c87',
+        accentColor: '#9333ea',
+        slotBorder: '#c084fc',
+        decos: ['🌈', '🦋', '🧸', '✨'],
+        samplePhoto: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=600&q=80'
+      }
+    };
+        function applyPosterTheme(key, btn) {
+      const preset = POSTER_PRESETS[key];
+      if (!preset) return;
+
+      document.querySelectorAll('.poster-pill').forEach(p => p.classList.remove('active'));
       if (btn) btn.classList.add('active');
+      document.getElementById('themeSelect').value = key;
+
+      const card = document.getElementById('invitation-card');
+      const img = document.getElementById('bg-img');
+      img.style.display = 'none';
+      card.style.background = preset.bg;
+
+      document.getElementById('cardLayoutSelect').value = 'poster-1st';
+      changeCardLayout('poster-1st');
+
+      document.getElementById('inTop').value = preset.topText;
+      document.getElementById('inName').value = preset.nameText;
+      document.getElementById('inSub').value = preset.subText;
+      document.getElementById('inQuote').value = preset.quote;
+      document.getElementById('inDate').value = preset.dateText;
+      document.getElementById('inTime').value = preset.timeText;
+      document.getElementById('outScriptBirthday').innerText = preset.scriptText;
+      updateText();
+
+      document.getElementById('titleFont').value = preset.titleFont;
+      document.getElementById('titleEffect').value = preset.titleEffect;
+      document.getElementById('titleColor').value = preset.titleColor;
+      document.getElementById('bodyColor').value = preset.bodyColor;
+      document.getElementById('accentColor').value = preset.accentColor;
+
+      document.querySelectorAll('.num1-slot').forEach(slot => {
+        slot.style.borderColor = preset.slotBorder;
+      });
+      document.getElementById('pDeco1').innerText = preset.decos[0];
+      document.getElementById('pDeco2').innerText = preset.decos[1];
+      document.getElementById('pDeco3').innerText = preset.decos[2];
+      document.getElementById('pDeco4').innerText = preset.decos[3];
+
+      const childImg = document.getElementById('child-img');
+      const activeSrc = (childImg.src && childImg.src.startsWith('data:')) ? childImg.src : preset.samplePhoto;
+      childImg.src = activeSrc;
+      document.getElementById('poster-faded-img').src = activeSrc;
+      for (let i = 1; i <= 5; i++) {
+        const sImg = document.getElementById(`slot-img-${i}`);
+        if (!sImg.dataset.custom) sImg.src = activeSrc;
+      }
+
+      updateStyles();
+    }
+
+    function uploadCollageSlot(slotNum, event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const sImg = document.getElementById(`slot-img-${slotNum}`);
+        sImg.src = e.target.result;
+        sImg.dataset.custom = '1';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyTheme(theme, btn) {
+      document.querySelectorAll('.poster-pill').forEach(p => p.classList.remove('active'));
+      if (POSTER_PRESETS[theme]) {
+        applyPosterTheme(theme, null);
+        return;
+      }
+
+      if (document.getElementById('cardLayoutSelect').value === 'poster-1st') {
+        document.getElementById('cardLayoutSelect').value = 'classic';
+        changeCardLayout('classic');
+      }
 
       const card = document.getElementById('invitation-card');
       const img = document.getElementById('bg-img');
@@ -943,8 +1219,9 @@
       }
       updateStyles();
     }
-
-    function updateStyles() {
+        function updateStyles() {
+      const card = document.getElementById('invitation-card');
+      const isPoster = card.classList.contains('layout-poster-1st');
       const nameEl = document.getElementById('outName');
       const boxEl = document.getElementById('invBox');
       const photoWrap = document.getElementById('child-photo-wrap');
@@ -968,35 +1245,61 @@
       const aColor = document.getElementById('accentColor').value;
       document.getElementById('outTop').style.color = aColor;
       document.getElementById('outRsvp').style.color = aColor;
-      document.getElementById('outSub').style.color = bColor;
       document.getElementById('outDetails').style.color = bColor;
+      document.getElementById('outQuote').style.color = bColor;
+      document.getElementById('outScriptBirthday').style.color = aColor;
 
-      const bShape = document.getElementById('boxShape').value;
-      boxEl.className = 'inv-content' + (bShape === 'arch' ? ' box-arch' : bShape === 'glass' ? ' box-glass' : '');
-      const rgb = hexToRgb(document.getElementById('boxBgColor').value);
-      const op = document.getElementById('boxOpacity').value;
-      boxEl.style.background = `rgba(${rgb}, ${op})`;
-      boxEl.style.border = document.getElementById('boxBorder').value;
+      if (isPoster) {
+        document.getElementById('outSub').style.background = aColor;
+        document.getElementById('outSub').style.color = '#ffffff';
+        boxEl.style.background = 'transparent';
+        boxEl.style.border = 'none';
+      } else {
+        document.getElementById('outSub').style.background = 'transparent';
+        document.getElementById('outSub').style.color = bColor;
+        const bShape = document.getElementById('boxShape').value;
+        boxEl.className = 'inv-content' + (bShape === 'arch' ? ' box-arch' : bShape === 'glass' ? ' box-glass' : '');
+        const rgb = hexToRgb(document.getElementById('boxBgColor').value);
+        const op = document.getElementById('boxOpacity').value;
+        boxEl.style.background = `rgba(${rgb}, ${op})`;
+        boxEl.style.border = document.getElementById('boxBorder').value;
+      }
 
       const ov = document.getElementById('cardOverlay').value;
       overlayEl.className = ov !== 'none' ? ov : '';
 
       const pShape = document.getElementById('photoShape').value;
-      const pSize = document.getElementById('photoSize').value + 'px';
-      photoWrap.style.width = pSize;
-      photoWrap.style.height = pSize;
+      const pSize = document.getElementById('photoSize').value;
+      const img = document.getElementById('child-img');
+
+      if (card.classList.contains('layout-side-photo')) {
+        img.style.width = (parseInt(pSize, 10) * 1.55) + 'px';
+        img.style.height = 'auto';
+      } else if (isPoster) {
+        img.style.width = (parseInt(pSize, 10) * 1.95) + 'px';
+        img.style.height = 'auto';
+      } else {
+        photoWrap.style.width = pSize + 'px';
+        photoWrap.style.height = pSize + 'px';
+        img.style.width = '100%';
+        img.style.height = '100%';
+      }
+
       photoWrap.style.borderColor = document.getElementById('photoBorder').value;
       photoWrap.className = '';
 
-      if (pShape === 'hide') {
+      if (pShape === 'hide' && !isPoster) {
         photoWrap.style.display = 'none';
-      } else if (document.getElementById('child-img').src) {
+      } else if (img.src) {
         photoWrap.style.display = 'block';
-        if (pShape === 'circle') photoWrap.style.borderRadius = '50%';
-        else if (pShape === 'square') photoWrap.style.borderRadius = '16px';
-        else if (pShape === 'arch') photoWrap.classList.add('shape-arch');
-        else if (pShape === 'heart') photoWrap.classList.add('shape-heart');
+        if (!isPoster && !card.classList.contains('layout-side-photo')) {
+          if (pShape === 'circle') photoWrap.style.borderRadius = '50%';
+          else if (pShape === 'square') photoWrap.style.borderRadius = '16px';
+          else if (pShape === 'arch') photoWrap.classList.add('shape-arch');
+          else if (pShape === 'heart') photoWrap.classList.add('shape-heart');
+        }
       }
+      updatePhotoPosition();
     }
 
     function toggleSticker(type, btn) {
@@ -1004,12 +1307,10 @@
       const active = btn.classList.contains('active');
       if (type === 'crown') {
         const el = document.getElementById('st-top-center');
-        el.innerText = '👑';
-        el.style.display = active ? 'block' : 'none';
+        el.innerText = '👑'; el.style.display = active ? 'block' : 'none';
       } else if (type === 'bow') {
         const el = document.getElementById('st-top-center');
-        el.innerText = '🎀';
-        el.style.display = active ? 'block' : 'none';
+        el.innerText = '🎀'; el.style.display = active ? 'block' : 'none';
       } else if (type === 'stars') {
         document.getElementById('st-tl').innerText = '✨';
         document.getElementById('st-tr').innerText = '✨';
@@ -1041,14 +1342,19 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = e => {
-        document.getElementById('child-img').src = e.target.result;
+        const dataUrl = e.target.result;
+        document.getElementById('child-img').src = dataUrl;
         document.getElementById('child-photo-wrap').style.display = 'block';
+        document.getElementById('poster-faded-img').src = dataUrl;
+        for (let i = 1; i <= 5; i++) {
+          const sImg = document.getElementById(`slot-img-${i}`);
+          if (!sImg.dataset.custom) sImg.src = dataUrl;
+        }
         updateStyles();
       };
       reader.readAsDataURL(file);
     }
-
-    function downloadSingle() {
+        function downloadSingle() {
       const card = document.getElementById('invitation-card');
       html2canvas(card, { scale: 3, useCORS: true }).then(canvas => {
         const link = document.createElement('a');
@@ -1062,21 +1368,16 @@
       const card = document.getElementById('invitation-card');
       html2canvas(card, { scale: 3, useCORS: true }).then(cardCanvas => {
         const story = document.createElement('canvas');
-        story.width = 1080;
-        story.height = 1920;
+        story.width = 1080; story.height = 1920;
         const ctx = story.getContext('2d');
         ctx.fillStyle = '#f8fafc';
         ctx.fillRect(0, 0, story.width, story.height);
-
-                const targetW = 940;
+        const targetW = 940;
         const targetH = Math.round(targetW * (7 / 5));
         const x = (story.width - targetW) / 2;
         const y = (story.height - targetH) / 2;
-
-        ctx.shadowColor = 'rgba(0,0,0,0.18)';
-        ctx.shadowBlur = 35;
+        ctx.shadowColor = 'rgba(0,0,0,0.18)'; ctx.shadowBlur = 35;
         ctx.drawImage(cardCanvas, x, y, targetW, targetH);
-
         const link = document.createElement('a');
         link.download = isPassActive ? 'GBTK-PRO-Mobile-Evite.png' : 'GBTK-Preview-Mobile-Evite.png';
         link.href = story.toDataURL('image/png');
@@ -1088,32 +1389,24 @@
       const card = document.getElementById('invitation-card');
       html2canvas(card, { scale: 3, useCORS: true }).then(cardCanvas => {
         const sheet = document.createElement('canvas');
-        sheet.width = 3300;
-        sheet.height = 2550;
+        sheet.width = 3300; sheet.height = 2550;
         const ctx = sheet.getContext('2d');
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, sheet.width, sheet.height);
-
-        const cardW = 1500;
-        const cardH = 2100;
+        const cardW = 1500; const cardH = 2100;
         const yPos = (sheet.height - cardH) / 2;
-
         ctx.drawImage(cardCanvas, 100, yPos, cardW, cardH);
         ctx.drawImage(cardCanvas, 1700, yPos, cardW, cardH);
-
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.setLineDash([15, 15]);
-        ctx.beginPath();
-        ctx.moveTo(1650, 100);
-        ctx.lineTo(1650, 2450);
-        ctx.stroke();
-
+        ctx.strokeStyle = '#cbd5e1'; ctx.setLineDash([15, 15]);
+        ctx.beginPath(); ctx.moveTo(1650, 100); ctx.lineTo(1650, 2450); ctx.stroke();
         const link = document.createElement('a');
         link.download = isPassActive ? 'GBTK-PRO-2Up-PrintSheet-8.5x11.png' : 'GBTK-Preview-2Up-PrintSheet.png';
         link.href = sheet.toDataURL('image/png');
         link.click();
-      }); } 
-          const builtInList = [
+      });
+    }
+
+    const builtInList = [
       { key: 'winter3d', defaultName: '❄️ 3D Snow Toy' },
       { key: 'coquette', defaultName: '🎀 Coquette Bow' },
       { key: 'boho',     defaultName: '🧸 Boho Teddy' },
@@ -1125,40 +1418,38 @@
     let customDesigns = [];
     let editingBuiltInKey = null;
 
-    // Wrap original applyTheme so Admin URL changes apply automatically
     const _origApplyTheme = window.applyTheme;
     window.applyTheme = function(key, btn) {
-      if (typeof _origApplyTheme === 'function') {
-        _origApplyTheme(key, btn || document.createElement('button'));
-      }
+      if (typeof _origApplyTheme === 'function') _origApplyTheme(key, btn || document.createElement('button'));
       if (builtInOverrides[key]) {
         const ov = builtInOverrides[key];
         if (ov.img) {
           const img = document.getElementById('bg-img');
-          img.src = ov.img;
-          img.style.display = 'block';
+          img.src = ov.img; img.style.display = 'block';
         }
         if (ov.titleColor) {
           document.getElementById('titleColor').value = ov.titleColor;
-          if (typeof updateStyles === 'function') updateStyles();
+          updateStyles();
         }
       }
     };
 
-    // Handle Dropdown Select Change
     function handleThemeSelectChange(val) {
+      if (POSTER_PRESETS[val]) {
+        applyPosterTheme(val, null);
+        return;
+      }
       if (val.startsWith('custom_')) {
         const idx = parseInt(val.replace('custom_', ''), 10);
         const item = customDesigns[idx];
         if (!item) return;
         const img = document.getElementById('bg-img');
-        img.src = item.img;
-        img.style.display = 'block';
+        img.src = item.img; img.style.display = 'block';
         document.getElementById('titleColor').value = item.titleColor || '#1e3a8a';
         document.getElementById('titleEffect').value = 'none';
         document.getElementById('boxBgColor').value = '#ffffff';
         document.getElementById('boxOpacity').value = '0.78';
-        if (typeof updateStyles === 'function') updateStyles();
+        updateStyles();
       } else {
         window.applyTheme(val, document.createElement('button'));
       }
@@ -1168,16 +1459,10 @@
       const select = document.getElementById('themeSelect');
       if (!select) return;
       const currentVal = select.value || 'winter3d';
-
       builtInList.forEach(item => {
         const opt = select.querySelector(`option[value="${item.key}"]`);
-        if (opt) {
-          opt.innerText = (builtInOverrides[item.key] && builtInOverrides[item.key].name)
-            ? builtInOverrides[item.key].name
-            : item.defaultName;
-        }
+        if (opt) opt.innerText = (builtInOverrides[item.key] && builtInOverrides[item.key].name) ? builtInOverrides[item.key].name : item.defaultName;
       });
-
       select.querySelectorAll('.custom-admin-opt').forEach(el => el.remove());
       customDesigns.forEach((item, idx) => {
         const opt = document.createElement('option');
@@ -1186,16 +1471,11 @@
         opt.innerText = item.name;
         select.appendChild(opt);
       });
-
-      if (select.querySelector(`option[value="${currentVal}"]`)) {
-        select.value = currentVal;
-      }
+      if (select.querySelector(`option[value="${currentVal}"]`)) select.value = currentVal;
     }
-
-    function renderAdminDesignList() {
+        function renderAdminDesignList() {
       const list = document.getElementById('adminDesignList');
       if (!list) return;
-
       const builtInHtml = builtInList.map(item => {
         const ov = builtInOverrides[item.key] || {};
         const displayName = ov.name || item.defaultName;
@@ -1207,8 +1487,7 @@
               <span style="color:#94a3b8; margin-left:6px;">${displayUrl}</span>
             </div>
             <button type="button" onclick="editBuiltInItem('${item.key}')" style="background:#0284c7; color:#fff; border:none; padding:4px 10px; border-radius:6px; cursor:pointer; font-size:0.72rem; flex-shrink:0;">Edit</button>
-          </div>
-        `;
+          </div>`;
       }).join('');
 
       const customHtml = customDesigns.map((d, i) => `
@@ -1221,22 +1500,18 @@
             <button type="button" onclick="editDesignItem(${i})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:0.72rem;">Edit</button>
             <button type="button" onclick="deleteDesignItem(${i})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:6px; cursor:pointer; font-size:0.72rem;">Del</button>
           </div>
-        </div>
-      `).join('');
-
+        </div>`).join('');
       list.innerHTML = builtInHtml + customHtml;
     }
 
     function editBuiltInItem(key) {
       const meta = builtInList.find(b => b.key === key);
       const ov = builtInOverrides[key] || {};
-      const origTheme = (typeof themes !== 'undefined' && themes[key]) ? themes[key] : {};
-
       editingBuiltInKey = key;
       document.getElementById('editDesignIndex').value = '-1';
       document.getElementById('newDesignName').value = ov.name || (meta ? meta.defaultName : '');
-      document.getElementById('newDesignImg').value = ov.img || origTheme.img || origTheme.bg || '';
-      document.getElementById('newDesignTitleColor').value = ov.titleColor || origTheme.titleColor || '#1e3a8a';
+      document.getElementById('newDesignImg').value = ov.img || '';
+      document.getElementById('newDesignTitleColor').value = ov.titleColor || '#1e3a8a';
       document.getElementById('btnAddDesign').innerText = '✓ Update Default';
     }
 
@@ -1256,27 +1531,21 @@
       const titleColor = document.getElementById('newDesignTitleColor').value;
       const editIdx = parseInt(document.getElementById('editDesignIndex').value, 10);
       const select = document.getElementById('themeSelect');
-
       if (!name || !img) return alert('Design Name နှင့် Image URL နှစ်ခုလုံး ဖြည့်ပါ။');
 
       if (editingBuiltInKey) {
         builtInOverrides[editingBuiltInKey] = { name, img, titleColor };
-        if (select && select.value === editingBuiltInKey) {
-          handleThemeSelectChange(editingBuiltInKey);
-        }
+        if (select && select.value === editingBuiltInKey) handleThemeSelectChange(editingBuiltInKey);
         editingBuiltInKey = null;
         document.getElementById('btnAddDesign').innerText = '+ Add Design';
       } else if (editIdx >= 0) {
         customDesigns[editIdx] = { name, img, titleColor };
-        if (select && select.value === `custom_${editIdx}`) {
-          handleThemeSelectChange(`custom_${editIdx}`);
-        }
+        if (select && select.value === `custom_${editIdx}`) handleThemeSelectChange(`custom_${editIdx}`);
         document.getElementById('editDesignIndex').value = '-1';
         document.getElementById('btnAddDesign').innerText = '+ Add Design';
       } else {
         customDesigns.push({ name, img, titleColor });
       }
-
       document.getElementById('newDesignName').value = '';
       document.getElementById('newDesignImg').value = '';
       renderAdminDesignList();
@@ -1330,12 +1599,9 @@
       }
       renderThemeGrid();
       renderAdminDesignList();
-      if (builtInOverrides['winter3d']) {
-        handleThemeSelectChange('winter3d');
-      }
+      if (builtInOverrides['winter3d']) handleThemeSelectChange('winter3d');
     }
-
-    async function saveAdminPromoSettings() {
+        async function saveAdminPromoSettings() {
       const payload = {
         priceTitle: document.getElementById('admPriceTitle').value.trim(),
         btnText: document.getElementById('admBtnText').value.trim(),
@@ -1360,21 +1626,34 @@
       }
     }
 
-    window.addEventListener('DOMContentLoaded', loadLivePromoSettings);         
-     function changeCardLayout(mode) {
+    window.addEventListener('DOMContentLoaded', loadLivePromoSettings);
+
+    function changeCardLayout(mode) {
       const card = document.getElementById('invitation-card');
+      const collageCtrl = document.getElementById('poster-collage-controls');
+      const scriptBday = document.getElementById('outScriptBirthday');
+      const posterCrown = document.getElementById('outPosterCrown');
       if (!card) return;
+
+      card.classList.remove('layout-side-photo', 'layout-poster-1st');
+      collageCtrl.style.display = 'none';
+      scriptBday.style.display = 'none';
+      posterCrown.style.display = 'none';
+
       if (mode === 'side-photo') {
         card.classList.add('layout-side-photo');
-      } else {
-        card.classList.remove('layout-side-photo');
+      } else if (mode === 'poster-1st') {
+        card.classList.add('layout-poster-1st');
+        collageCtrl.style.display = 'block';
+        scriptBday.style.display = 'block';
+        posterCrown.style.display = 'block';
       }
-      if (typeof updateStyles === 'function') updateStyles();
+      updateStyles();
     }
 
     let imglyRemoveBgFn = null;
 
-        function resizeImageForAI(src, maxDim = 768) {
+    function resizeImageForAI(src, maxDim = 768) {
       return new Promise((resolve, reject) => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
@@ -1385,8 +1664,7 @@
             else { w = Math.round(w * maxDim / h); h = maxDim; }
           }
           const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
+          canvas.width = w; canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
           canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Image resize failed')), 'image/jpeg', 0.9);
         };
@@ -1396,7 +1674,7 @@
     }
 
     async function removeChildPhotoBackground() {
-      const childImg = document.getElementById('child-photo') || document.querySelector('#child-photo-wrap img');
+      const childImg = document.querySelector('#child-photo-wrap img');
       const btn = document.getElementById('btnRemoveChildBg');
       const status = document.getElementById('bgRemoveStatus');
 
@@ -1412,13 +1690,11 @@
       status.innerText = 'Preparing image and loading AI cutout model...';
 
       try {
-                const resizedBlob = await resizeImageForAI(childImg.src, 384);
-
+        const resizedBlob = await resizeImageForAI(childImg.src, 384);
         if (!imglyRemoveBgFn) {
           const mod = await import('https://esm.sh/@imgly/background-removal@1.4.5');
           imglyRemoveBgFn = mod.removeBackground || mod.default;
         }
-
         status.innerText = 'Downloading AI model: 0%...';
         const blob = await imglyRemoveBgFn(resizedBlob, {
           model: 'small',
@@ -1432,7 +1708,6 @@
           }
         });
 
-
         const reader = new FileReader();
         reader.onloadend = function() {
           childImg.src = reader.result;
@@ -1441,7 +1716,7 @@
           if (xEl) xEl.value = 0;
           if (yEl) yEl.value = 0;
           const layoutSel = document.getElementById('cardLayoutSelect');
-          if (layoutSel && layoutSel.value !== 'side-photo') {
+          if (layoutSel && layoutSel.value === 'classic') {
             layoutSel.value = 'side-photo';
             changeCardLayout('side-photo');
           } else {
@@ -1462,33 +1737,13 @@
       }
     }
 
-        function updatePhotoPosition() {
+    function updatePhotoPosition() {
       const wrap = document.getElementById('child-photo-wrap');
       const xEl = document.getElementById('photoPosX');
       const yEl = document.getElementById('photoPosY');
       if (!wrap || !xEl || !yEl) return;
       wrap.style.transform = `translate(${xEl.value}px, ${yEl.value}px)`;
     }
-
-        const _origUpdateStyles = window.updateStyles;
-    window.updateStyles = function() {
-      if (typeof _origUpdateStyles === 'function') _origUpdateStyles();
-      const card = document.getElementById('invitation-card');
-      const img = document.getElementById('child-img');
-      const sizeEl = document.getElementById('photoSize');
-      if (card && img && sizeEl) {
-        if (card.classList.contains('layout-side-photo')) {
-          img.style.width = (parseInt(sizeEl.value, 10) * 1.55) + 'px';
-          img.style.height = 'auto';
-        } else {
-          img.style.width = '100%';
-          img.style.height = '100%';
-        }
-      }
-      updatePhotoPosition();
-    };
-
-    
   </script>
 </body>
 </html>
