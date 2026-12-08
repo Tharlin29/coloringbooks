@@ -38,13 +38,11 @@
       border: 1px solid #e2e8f0;
       user-select: none;
     }
-
     /* Phone Case Template Guide */
     .phone-frame {
       position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
+      left: 82.5px;
+      top: 58px;
       border: 2px dashed #94a3b8;
       background-size: cover;
       background-position: center;
@@ -171,12 +169,13 @@
           <div id="sheet-header-guide" class="absolute top-2 left-0 right-0 text-center text-[9px] text-slate-400 font-medium pointer-events-none">
             A4 PRINTABLE (210 × 297 mm) • CUT ALONG DASHED LINE
           </div>
-          <!-- Phone Case Cutout Frame (Visible in 'case' mode) -->
+                    <!-- Phone Case Cutout Frame (Visible in 'case' mode) -->
           <div id="phone-frame" class="phone-frame" style="width: 175px; height: 365px; border-radius: 28px; background-color: #fff1f2;">
-            <div id="camera-cutout" data-html2canvas-ignore="true" class="camera-cutout" style="width: 68px; height: 72px; border-radius: 18px;">
+            <div id="camera-cutout" class="camera-cutout" style="width: 68px; height: 72px; border-radius: 18px;">
               CAMERA
             </div>
           </div>
+
 
           <!-- Dynamic Elements Container -->
           <div id="elements-layer" class="absolute inset-0 z-20"></div>
@@ -649,17 +648,20 @@
       }
     }
 
-    function changePhoneModel() {
+        function changePhoneModel() {
       const m = phoneModels[document.getElementById("phone-model-select").value];
       const frame = document.getElementById("phone-frame");
       const cam = document.getElementById("camera-cutout");
       frame.style.width = m.w + "px";
       frame.style.height = m.h + "px";
+      frame.style.left = ((340 - m.w) / 2) + "px";
+      frame.style.top = ((481 - m.h) / 2) + "px";
       frame.style.borderRadius = m.r + "px";
       cam.style.width = m.camW + "px";
       cam.style.height = m.camH + "px";
       cam.style.borderRadius = m.camR + "px";
     }
+
 
     function setCaseBgColor(color) {
       if (currentEditorMode === "case") {
@@ -1019,68 +1021,18 @@
         openVipModal();
       }
     }
-    async function executeDownload(withWatermark) {
+        async function executeDownload(withWatermark) {
       closeModal("export-choice-modal");
       const wm = document.getElementById("watermark-layer");
       if (!withWatermark && isVipActive) wm.classList.add("hidden");
       else wm.classList.remove("hidden");
 
       const target = document.getElementById("a4-canvas");
-      const phoneFrame = document.getElementById("phone-frame");
-      const camEl = document.getElementById("camera-cutout");
-      const isCaseMode = phoneFrame && camEl && !phoneFrame.classList.contains("hidden") && !camEl.classList.contains("hidden");
-
-      const prevTransform = target.style.transform;
-      target.style.transform = "none";
-
       const canvas = await html2canvas(target, {
         scale: 3,
         useCORS: true,
-        backgroundColor: "#ffffff",
-        onclone: (clonedDoc) => {
-          const clonedTarget = clonedDoc.getElementById("a4-canvas");
-          if (clonedTarget) clonedTarget.style.transform = "none";
-        }
+        backgroundColor: "#ffffff"
       });
-
-      target.style.transform = prevTransform;
-
-      // Draw exact-size Camera Cutout directly onto the exported 1020x1443 canvas
-      if (isCaseMode) {
-        const fw = parseFloat(phoneFrame.style.width) || 175;
-        const fh = parseFloat(phoneFrame.style.height) || 365;
-        const cw = parseFloat(camEl.style.width) || 68;
-        const ch = parseFloat(camEl.style.height) || 72;
-        const cr = parseFloat(camEl.style.borderRadius) || 18;
-
-        const frameLeft = (340 - fw) / 2;
-        const frameTop = (481 - fh) / 2;
-
-        const x = (frameLeft + 14) * 3;
-        const y = (frameTop + 14) * 3;
-        const w = cw * 3;
-        const h = ch * 3;
-        const r = cr * 3;
-
-        const ctx = canvas.getContext("2d");
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect(x, y, w, h, r);
-        ctx.fillStyle = "#ffffff";
-        ctx.fill();
-        ctx.setLineDash([10, 8]);
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = "#475569";
-        ctx.stroke();
-
-        ctx.setLineDash([]);
-        ctx.fillStyle = "#475569";
-        ctx.font = "bold 24px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("CAMERA", x + w / 2, y + h / 2);
-        ctx.restore();
-      }
 
       const link = document.createElement("a");
       link.download = (withWatermark ? "GBTK-Sample-" : "GBTK-VIP-") + "Phone-Stickers-A4.png";
@@ -1089,6 +1041,7 @@
 
       if (isVipActive) wm.classList.add("hidden");
     }
+
 
     function executePrint(withWatermark) {
       closeModal("export-choice-modal");
