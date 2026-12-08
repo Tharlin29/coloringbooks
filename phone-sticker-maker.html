@@ -1030,10 +1030,25 @@ async function executeDownload(withWatermark) {
   else wm.classList.remove("hidden");
 
   const target = document.getElementById("a4-canvas");
-  const prevTransform = target.style.transform;
+  const phoneFrame = document.getElementById("phone-frame");
+  const camEl = document.getElementById("camera-cutout");
+  const isCaseMode = phoneFrame && camEl && !phoneFrame.classList.contains("hidden") && !camEl.classList.contains("hidden");
 
-  // Reset mobile zoom transform temporarily so html2canvas captures exact 1:1 layout
+  const prevTransform = target.style.transform;
   target.style.transform = "none";
+
+  // Capture exact layout positions before hiding camEl
+  let camBox = null;
+  if (isCaseMode) {
+    camBox = {
+      x: (phoneFrame.offsetLeft + camEl.offsetLeft) * 3,
+      y: (phoneFrame.offsetTop + camEl.offsetTop) * 3,
+      w: camEl.offsetWidth * 3,
+      h: camEl.offsetHeight * 3,
+      r: (parseFloat(getComputedStyle(camEl).borderRadius) || 14) * 3
+    };
+    camEl.style.display = "none";
+  }
 
   const canvas = await html2canvas(target, {
     scale: 3,
@@ -1042,16 +1057,33 @@ async function executeDownload(withWatermark) {
     onclone: (clonedDoc) => {
       const clonedTarget = clonedDoc.getElementById("a4-canvas");
       if (clonedTarget) clonedTarget.style.transform = "none";
-      const clonedCam = clonedDoc.getElementById("camera-cutout");
-      if (clonedCam) {
-        clonedCam.style.display = "flex";
-        clonedCam.style.zIndex = "50";
-      }
     }
   });
 
-  // Restore mobile zoom transform
+  if (isCaseMode) camEl.style.display = "flex";
   target.style.transform = prevTransform;
+
+  // Draw exact-size Camera Cutout on top of the exported canvas
+  if (camBox && camBox.w > 0) {
+    const ctx = canvas.getContext("2d");
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(camBox.x, camBox.y, camBox.w, camBox.h, camBox.r);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.setLineDash([10, 8]);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#475569";
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#475569";
+    ctx.font = "bold 24px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("CAMERA", camBox.x + camBox.w / 2, camBox.y + camBox.h / 2);
+    ctx.restore();
+  }
 
   const link = document.createElement("a");
   link.download = (withWatermark ? "GBTK-Sample-" : "GBTK-VIP-") + "Phone-Stickers-A4.png";
