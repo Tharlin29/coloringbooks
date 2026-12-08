@@ -990,8 +990,7 @@
         openVipModal();
       }
     }
-
-    async function executeDownload(withWatermark) {
+async function executeDownload(withWatermark) {
   closeModal("export-choice-modal");
   const wm = document.getElementById("watermark-layer");
   if (!withWatermark && isVipActive) wm.classList.add("hidden");
@@ -1000,19 +999,27 @@
   const target = document.getElementById("a4-canvas");
   const canvas = await html2canvas(target, { scale: 3, useCORS: true, backgroundColor: "#ffffff" });
 
-  // Draw Camera Cutout with exact proportional ratio
+  // Draw Camera Cutout using exact CSS layout dimensions (immune to mobile viewport zoom)
   const phoneFrame = document.getElementById("phone-frame");
   const camEl = document.getElementById("camera-cutout");
   if (phoneFrame && camEl && !phoneFrame.classList.contains("hidden") && !camEl.classList.contains("hidden")) {
-    const targetRect = target.getBoundingClientRect();
-    const camRect = camEl.getBoundingClientRect();
-    const ratio = canvas.width / targetRect.width;
+    const s = canvas.width / 340; // Exact scale factor based on 340px base canvas width
+    const frameW = parseFloat(phoneFrame.style.width) || 175;
+    const frameH = parseFloat(phoneFrame.style.height) || 365;
+    const frameLeft = (340 - frameW) / 2;
+    const frameTop = (481 - frameH) / 2;
 
-    const x = (camRect.left - targetRect.left) * ratio;
-    const y = (camRect.top - targetRect.top) * ratio;
-    const w = camRect.width * ratio;
-    const h = camRect.height * ratio;
-    const r = (parseFloat(getComputedStyle(camEl).borderRadius) || 14) * (ratio / (targetRect.width / target.offsetWidth));
+    const camLeft = frameLeft + (parseFloat(camEl.style.left) || 14);
+    const camTop = frameTop + (parseFloat(camEl.style.top) || 14);
+    const camW = parseFloat(camEl.style.width) || 68;
+    const camH = parseFloat(camEl.style.height) || 72;
+    const camR = parseFloat(camEl.style.borderRadius) || 14;
+
+    const x = camLeft * s;
+    const y = camTop * s;
+    const w = camW * s;
+    const h = camH * s;
+    const r = camR * s;
 
     const ctx = canvas.getContext("2d");
     ctx.save();
@@ -1020,14 +1027,14 @@
     ctx.roundRect(x, y, w, h, r);
     ctx.fillStyle = "#ffffff";
     ctx.fill();
-    ctx.setLineDash([4 * ratio, 3 * ratio]);
-    ctx.lineWidth = 1.5 * ratio;
+    ctx.setLineDash([4 * s, 3 * s]);
+    ctx.lineWidth = 1.5 * s;
     ctx.strokeStyle = "#475569";
     ctx.stroke();
 
     ctx.setLineDash([]);
     ctx.fillStyle = "#475569";
-    ctx.font = `700 ${9 * (canvas.width / target.offsetWidth)}px Inter, sans-serif`;
+    ctx.font = `700 ${9 * s}px Inter, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("CAMERA", x + w / 2, y + h / 2);
@@ -1041,14 +1048,6 @@
 
   if (isVipActive) wm.classList.add("hidden");
 }
-
-    function executePrint(withWatermark) {
-      closeModal("export-choice-modal");
-      const wm = document.getElementById("watermark-layer");
-      if (!withWatermark && isVipActive) wm.classList.add("hidden");
-      else wm.classList.remove("hidden");
-      window.print();
-    }
 
     // Admin Functions
     function openVipModal() { document.getElementById("vip-modal").classList.remove("hidden"); }
