@@ -1037,15 +1037,28 @@ async function executeDownload(withWatermark) {
   const prevTransform = target.style.transform;
   target.style.transform = "none";
 
-  // Capture exact layout positions before hiding camEl
+  // Read exact pixel sizes from computed style
   let camBox = null;
   if (isCaseMode) {
+    const fStyle = getComputedStyle(phoneFrame);
+    const cStyle = getComputedStyle(camEl);
+    const fw = parseFloat(fStyle.width) || 175;
+    const fh = parseFloat(fStyle.height) || 365;
+    const cw = parseFloat(cStyle.width) || 68;
+    const ch = parseFloat(cStyle.height) || 72;
+    const cl = parseFloat(cStyle.left) || 14;
+    const ct = parseFloat(cStyle.top) || 14;
+    const cr = parseFloat(cStyle.borderRadius) || 14;
+
+    const frameLeft = (340 - fw) / 2;
+    const frameTop = (481 - fh) / 2;
+
     camBox = {
-      x: (phoneFrame.offsetLeft + camEl.offsetLeft) * 3,
-      y: (phoneFrame.offsetTop + camEl.offsetTop) * 3,
-      w: camEl.offsetWidth * 3,
-      h: camEl.offsetHeight * 3,
-      r: (parseFloat(getComputedStyle(camEl).borderRadius) || 14) * 3
+      x: (frameLeft + cl) * 3,
+      y: (frameTop + ct) * 3,
+      w: cw * 3,
+      h: ch * 3,
+      r: cr * 3
     };
     camEl.style.display = "none";
   }
@@ -1063,8 +1076,8 @@ async function executeDownload(withWatermark) {
   if (isCaseMode) camEl.style.display = "flex";
   target.style.transform = prevTransform;
 
-  // Draw exact-size Camera Cutout on top of the exported canvas
-  if (camBox && camBox.w > 0) {
+  // Draw Camera Cutout directly on exported PNG
+  if (camBox) {
     const ctx = canvas.getContext("2d");
     ctx.save();
     ctx.beginPath();
@@ -1092,6 +1105,7 @@ async function executeDownload(withWatermark) {
 
   if (isVipActive) wm.classList.add("hidden");
 }
+
 
     // Admin Functions
     function openVipModal() { document.getElementById("vip-modal").classList.remove("hidden"); }
