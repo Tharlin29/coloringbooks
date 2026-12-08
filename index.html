@@ -107,7 +107,6 @@
     </style>
 </head>
 <body class="bg-[#F8F9FA] text-slate-800 antialiased selection:bg-[#FF500A] selection:text-white">
-
     <!-- ==================== 3D CLAY STYLE SPLASH / LOADING OVERLAY ==================== -->
     <div id="gbtk-loading-splash" class="fixed inset-0 z-[100] flex flex-col items-center justify-center px-5 text-center transition-opacity duration-500 bg-gradient-to-br from-[#FFF3E6] via-[#FFF9F2] to-[#EBF9F5]">
         <div class="absolute top-10 left-8 w-16 h-16 rounded-full bg-rose-200/45 blur-xl pointer-events-none"></div>
@@ -169,7 +168,8 @@
 
                 <div class="hidden md:flex items-center gap-5 text-sm font-bold text-slate-600">
                     <a href="#free-gifts-section" onclick="switchView('user')" class="hover:text-[#FF500A] transition">Free Gifts</a>
-                    <a href="#freebie-section" onclick="switchView('user')" class="hover:text-[#FF500A] transition">Showcase &amp; Spotlight</a>
+                    <a href="#design-tools-section" onclick="switchView('user')" class="hover:text-[#FF500A] transition">Design Tools</a>
+                    <a href="#freebie-section" onclick="switchView('user')" class="hover:text-[#FF500A] transition">Showcase</a>
                     <a href="#store-section" onclick="switchView('user')" class="hover:text-[#FF500A] transition">Premium Books</a>
                     <button type="button" onclick="openSupportModal()" class="hover:text-[#FF500A] transition flex items-center gap-1.5">
                         <i class="fas fa-headset text-[#FF500A]"></i> Support
@@ -179,6 +179,7 @@
 
             <div class="flex items-center gap-2.5 sm:gap-3">
                 <a href="#free-gifts-section" onclick="switchView('user')" class="md:hidden text-xs font-bold text-slate-600 hover:text-[#FF500A]">Gifts</a>
+                <a href="#design-tools-section" onclick="switchView('user')" class="md:hidden text-xs font-bold text-slate-600 hover:text-[#FF500A]">Tools</a>
                 <a href="#store-section" onclick="switchView('user')" class="md:hidden text-xs font-bold text-slate-600 hover:text-[#FF500A]">Books</a>
                 <button type="button" onclick="openSupportModal()" class="md:hidden text-xs font-bold text-[#FF500A] hover:underline flex items-center gap-1">
                     <i class="fas fa-headset"></i> Help
@@ -194,18 +195,18 @@
     <!-- ==================== 1. USER LANDING VIEW ==================== -->
     <main id="user-view" class="block">
         <!-- Free Invitation Maker Promo Banner -->
-<div class="max-w-6xl mx-auto px-4 mt-4 mb-2">
-  <div style="background: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 100%); border: 2px solid #93c5fd; border-radius: 20px; padding: 16px 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; box-shadow: 0 6px 16px rgba(79,70,229,0.08);">
-    <div>
-      <span style="background: #4f46e5; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; letter-spacing: 0.5px;">NEW FREE TOOL</span>
-      <h3 style="margin: 6px 0 2px 0; font-size: 1.15rem; font-weight: 800; color: #1e3a8a;">🎂 Free Editable 3D Birthday Invitation Maker</h3>
-      <p style="margin: 0; font-size: 0.9rem; color: #475569;">Customize child's name, date & location online and download 5"x7" printable PNG instantly!</p>
-    </div>
-    <a href="pro-invitation-editor.html" style="background: #4f46e5; color: #ffffff; text-decoration: none; font-weight: 700; padding: 12px 22px; border-radius: 14px; font-size: 0.95rem; white-space: nowrap; box-shadow: 0 4px 12px rgba(79,70,229,0.28);">
-      ✨ Create Invitation Free →
-    </a>
-  </div>
-</div>
+        <div class="max-w-6xl mx-auto px-4 mt-4 mb-2">
+          <div style="background: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 100%); border: 2px solid #93c5fd; border-radius: 20px; padding: 16px 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; box-shadow: 0 6px 16px rgba(79,70,229,0.08);">
+            <div>
+              <span style="background: #4f46e5; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; letter-spacing: 0.5px;">NEW FREE TOOLS</span>
+              <h3 style="margin: 6px 0 2px 0; font-size: 1.15rem; font-weight: 800; color: #1e3a8a;">🎂 Free Editable 3D Birthday &amp; Wedding Invitation Makers</h3>
+              <p style="margin: 0; font-size: 0.9rem; color: #475569;">Customize names, dates, photos &amp; phone stickers online and download printable PNGs instantly!</p>
+            </div>
+            <a href="#design-tools-section" style="background: #4f46e5; color: #ffffff; text-decoration: none; font-weight: 700; padding: 12px 22px; border-radius: 14px; font-size: 0.95rem; white-space: nowrap; box-shadow: 0 4px 12px rgba(79,70,229,0.28);">
+              ✨ Explore All 5 Tools →
+            </a>
+          </div>
+        </div>
 
         <!-- TOP SECTION: FREE PRINTABLE GIFTS LIBRARY -->
         <section id="free-gifts-section" class="relative bg-gradient-to-b from-emerald-50/70 via-[#F8F9FA] to-[#F8F9FA] pt-10 pb-12 px-4 sm:px-6 lg:px-8 border-b border-slate-200/80">
@@ -240,7 +241,7 @@
                 </div>
             </div>
         </section>
-<!-- GBTK STUDIO Interactive Custom Makers Showcase -->
+        <!-- GBTK STUDIO Interactive Custom Makers Showcase -->
 <style>
   .gbtk-tools-showcase {
     max-width: 1140px;
@@ -249,10 +250,10 @@
   }
   .gbtk-tools-heading {
     text-align: center;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
   }
   .gbtk-tools-heading h2 {
-    font-size: 1.35rem;
+    font-size: 1.4rem;
     font-weight: 800;
     color: #1e293b;
     margin-bottom: 4px;
@@ -263,10 +264,13 @@
   }
   .gbtk-tools-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 18px;
   }
-  @media (max-width: 720px) {
+  @media (max-width: 960px) {
+    .gbtk-tools-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
     .gbtk-tools-grid { grid-template-columns: 1fr; }
   }
   .gbtk-tool-card {
@@ -320,13 +324,13 @@
     justify-content: space-between;
   }
   .gbtk-tool-title {
-    font-size: 1.12rem;
+    font-size: 1.08rem;
     font-weight: 800;
     color: #0f172a;
     margin-bottom: 6px;
   }
   .gbtk-tool-desc {
-    font-size: 0.83rem;
+    font-size: 0.82rem;
     color: #475569;
     line-height: 1.45;
     margin-bottom: 14px;
@@ -337,18 +341,32 @@
     padding: 11px 16px;
     border-radius: 12px;
     font-weight: 800;
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     color: #ffffff;
     background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
   }
   .gbtk-tool-card.cal-card .gbtk-tool-cta {
     background: linear-gradient(135deg, #f59e0b 0%, #ec4899 100%);
   }
+  .gbtk-tool-card.wed-card .gbtk-tool-cta {
+    background: linear-gradient(135deg, #e11d48 0%, #d97706 100%);
+  }
+  .gbtk-tool-card.kids-card .gbtk-tool-cta {
+    background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+  }
+  .gbtk-tool-card.sticker-card .gbtk-tool-cta {
+    background: linear-gradient(135deg, #6366f1 0%, #ec4899 100%);
+  }
 </style>
 
-<section class="gbtk-tools-showcase">
+<section id="design-tools-section" class="gbtk-tools-showcase">
   <div class="gbtk-tools-heading">
-    <h2>✨ Interactive Custom Design Studio</h2>
+    <div class="flex flex-wrap items-center justify-center gap-2 mb-1">
+      <h2>✨ Interactive Custom Design Studio</h2>
+      <button type="button" onclick="quickAdminEditTools()" class="admin-only-control hidden bg-slate-900 hover:bg-[#FF500A] text-white text-xs font-bold px-3 py-1 rounded-full transition items-center gap-1.5 shadow-sm">
+        <i class="fas fa-image"></i> Edit Tool Banner URLs
+      </button>
+    </div>
     <p>Personalize online in seconds with 1-Click AI Photo Cutout — Free Live Preview!</p>
   </div>
 
@@ -356,13 +374,13 @@
     <!-- Card 1: Birthday Invitation Maker -->
     <a href="pro-invitation-editor.html" class="gbtk-tool-card">
       <div class="gbtk-tool-thumb">
-        <span class="gbtk-tool-badge">🎂 5x7 PRINT & E-VITE</span>
+        <span class="gbtk-tool-badge">🎂 5x7 PRINT &amp; E-VITE</span>
         <img id="homeInviteBannerImg" src="https://raw.githubusercontent.com/Tharlin29/Col2/refs/heads/main/bads.jpg" alt="Custom 3D Birthday Invitation Maker">
       </div>
       <div class="gbtk-tool-body">
         <div>
           <div class="gbtk-tool-title">🎈 3D Birthday Invitation Maker</div>
-          <div class="gbtk-tool-desc">Add your child's photo with AI background removal, customize 20+ 3D clay themes & download 300 DPI print cards or mobile e-vites.</div>
+          <div class="gbtk-tool-desc">Add your child's photo with AI background removal, customize 20+ 3D clay themes &amp; download 300 DPI print cards or mobile e-vites.</div>
         </div>
         <span class="gbtk-tool-cta">✨ Customize Invitation Free →</span>
       </div>
@@ -377,14 +395,58 @@
       <div class="gbtk-tool-body">
         <div>
           <div class="gbtk-tool-title">📅 2027 Custom Photo Calendar Maker</div>
-          <div class="gbtk-tool-desc">Create all 12 months of 2027 with family photos, Circle/Heart/Full Banner frames, custom birthday notes & 8.5"x11" print export.</div>
+          <div class="gbtk-tool-desc">Create all 12 months of 2027 with family photos, Circle/Heart/Full Banner frames, custom birthday notes &amp; 8.5"x11" print export.</div>
         </div>
         <span class="gbtk-tool-cta">🖼️ Create 2027 Calendar Free →</span>
       </div>
     </a>
+
+    <!-- Card 3: Pro Wedding Invitation Editor -->
+    <a href="Pro-wedding-editor.html" class="gbtk-tool-card wed-card">
+      <div class="gbtk-tool-thumb">
+        <span class="gbtk-tool-badge">💍 LUXURY WEDDING &amp; RSVP</span>
+        <img id="homeWeddingBannerImg" src="https://raw.githubusercontent.com/Tharlin29/image/refs/heads/main/1795542505894.jpg" alt="Pro 3D Wedding Invitation Editor">
+      </div>
+      <div class="gbtk-tool-body">
+        <div>
+          <div class="gbtk-tool-title">💍 Pro Wedding Invitation Maker</div>
+          <div class="gbtk-tool-desc">Design romantic 3D clay &amp; floral wedding cards, customize couple names, venue details &amp; export high-res print or mobile invites.</div>
+        </div>
+        <span class="gbtk-tool-cta">💖 Create Wedding Card Free →</span>
+      </div>
+    </a>
+
+    <!-- Card 4: Kids Reward Chart Maker -->
+    <a href="Kids-reward-chart.html" class="gbtk-tool-card kids-card">
+      <div class="gbtk-tool-thumb">
+        <span class="gbtk-tool-badge">🌟 KIDS CHORE &amp; STAR CHART</span>
+        <img id="homeKidsChartBannerImg" src="https://raw.githubusercontent.com/Tharlin29/image/refs/heads/main/1795542505894.jpg" alt="Kids Printable Reward Chart Maker">
+      </div>
+      <div class="gbtk-tool-body">
+        <div>
+          <div class="gbtk-tool-title">🌟 Kids Reward &amp; Star Chart Maker</div>
+          <div class="gbtk-tool-desc">Build personalized weekly habit, homework &amp; good-behavior star charts with your child's name and cute 3D stickers for instant printing.</div>
+        </div>
+        <span class="gbtk-tool-cta">🏆 Customize Reward Chart Free →</span>
+      </div>
+    </a>
+
+    <!-- Card 5: 3D Phone Sticker & Case Maker -->
+    <a href="phone-sticker-editor.html" class="gbtk-tool-card sticker-card">
+      <div class="gbtk-tool-thumb">
+        <span class="gbtk-tool-badge">📱 PHONE STICKER &amp; WALLPAPER</span>
+        <img id="homePhoneStickerBannerImg" src="https://raw.githubusercontent.com/Tharlin29/image/refs/heads/main/1795542505894.jpg" alt="3D Phone Sticker & Case Design Maker">
+      </div>
+      <div class="gbtk-tool-body">
+        <div>
+          <div class="gbtk-tool-title">📱 3D Phone Sticker &amp; Case Maker</div>
+          <div class="gbtk-tool-desc">Create custom die-cut 3D phone stickers, name tags &amp; aesthetic phone case inserts with AI photo cutout and instant PNG download.</div>
+        </div>
+        <span class="gbtk-tool-cta">🎨 Design Phone Stickers Free →</span>
+      </div>
+    </a>
   </div>
 </section>
-        
         <!-- SECOND SECTION: COMPACT HERO FREEBIE CARD (LEFT) + AUTO BOOK SHOWCASE SLIDESHOW (RIGHT) -->
         <section id="freebie-section" class="relative overflow-hidden bg-white border-b border-slate-200/80 py-10 px-4 sm:px-6 lg:px-8">
             <div class="absolute inset-0 bg-gradient-to-r from-orange-50/75 via-rose-50/35 to-amber-50/55 pointer-events-none"></div>
@@ -526,8 +588,7 @@
                 </div>
             </div>
         </section>
-
-        <!-- THIRD SECTION: PREMIUM BOOKS WITH SINGLE PAYMENT METHOD BUTTON -->
+                <!-- THIRD SECTION: PREMIUM BOOKS WITH SINGLE PAYMENT METHOD BUTTON -->
         <section id="store-section" class="py-12 bg-[#F8F9FA] px-4 sm:px-6 lg:px-8">
             <div class="max-w-6xl mx-auto">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
@@ -650,8 +711,7 @@
             </div>
         </div>
     </div>
-
-    <!-- ==================== FLOATING SUPPORT & TELEGRAM BUTTON ==================== -->
+        <!-- ==================== FLOATING SUPPORT & TELEGRAM BUTTON ==================== -->
     <div class="fixed bottom-5 right-5 z-40 flex items-center gap-2">
         <a id="floating-telegram-btn" href="https://t.me/" target="_blank" rel="noopener noreferrer" class="hidden w-12 h-12 rounded-full bg-[#229ED9] hover:bg-[#1c88bc] text-white shadow-lg shadow-sky-500/30 items-center justify-center text-xl transition hover:scale-105" title="Chat on Telegram">
             <i class="fab fa-telegram-plane"></i>
@@ -708,7 +768,7 @@
                     <span class="bg-slate-900 text-white text-xs font-extrabold px-2.5 py-1 rounded-md">GBTK STUDIO ADMIN</span>
                     <h1 class="text-2xl font-extrabold text-slate-900">Dashboard &amp; Content Manager</h1>
                 </div>
-                <p id="admin-user-email" class="text-sm text-slate-500 mt-1">Manage Books, Announcements, Promo Codes (?re=), Direct Crypto Wallets, Myanmar QR &amp; Free Gifts.</p>
+                <p id="admin-user-email" class="text-sm text-slate-500 mt-1">Manage Books, Custom Tool Banner Images, Announcements, Promo Codes (?re=), Wallets &amp; Free Gifts.</p>
             </div>
             <div class="flex items-center gap-3">
                 <button onclick="switchView('user')" class="px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition">
@@ -753,6 +813,9 @@
             <button onclick="switchAdminTab('freegifts')" id="tab-freegifts" class="admin-tab px-5 py-3 text-sm font-bold border-b-2 border-[#FF500A] text-[#FF500A] whitespace-nowrap">
                 <i class="fas fa-file-pdf mr-2"></i>Free Gifts &amp; Paid Link
             </button>
+            <button onclick="switchAdminTab('tools')" id="tab-tools" class="admin-tab px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+                <i class="fas fa-magic mr-2 text-pink-500"></i>Custom Tools &amp; Banners
+            </button>
             <button onclick="switchAdminTab('freebie')" id="tab-freebie" class="admin-tab px-5 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
                 <i class="fas fa-star mr-2"></i>Featured Hero Freebie
             </button>
@@ -783,8 +846,7 @@
             <option value="Kids Coloring">
             <option value="Printable Planners">
         </datalist>
-
-        <!-- TAB 1: DEDICATED FREE GIFTS MANAGER -->
+                <!-- TAB 1: DEDICATED FREE GIFTS MANAGER -->
         <div id="panel-freegifts" class="admin-panel grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-fit">
                 <div class="flex items-center justify-between mb-5">
@@ -878,8 +940,90 @@
                 <div id="admin-gifts-list" class="space-y-3"></div>
             </div>
         </div>
+                <!-- TAB 2 (NEW): CUSTOM DESIGN TOOLS & SAMPLE IMAGE URL EDITOR -->
+        <div id="panel-tools" class="admin-panel hidden bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm max-w-4xl">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
+                <div>
+                    <span class="bg-pink-100 text-pink-700 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Custom Design Studio</span>
+                    <h3 class="text-lg font-bold text-slate-900 mt-1">Edit Interactive Tool Sample Image URLs</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">ပင်မစာမျက်နှာရှိ Custom Design Tool ၅ ခုလုံး၏ နမူနာပုံ (Banner Image URL) များကို တိုက်ရိုက်ပြင်ဆင်နိုင်ပါသည်။</p>
+                </div>
+                <button type="button" onclick="resetCustomToolsToDefault()" class="text-xs font-semibold text-rose-600 hover:underline">
+                    <i class="fas fa-undo mr-1"></i> Reset Default Images
+                </button>
+            </div>
 
-        <!-- TAB 2: FEATURED HERO FREEBIE MANAGER -->
+            <form id="custom-tools-settings-form" class="space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    
+                    <!-- 1. Birthday Invitation Maker -->
+                    <div class="p-4 rounded-2xl border border-pink-200 bg-pink-50/40 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-pink-900">1. 🎈 3D Birthday Invitation Maker</span>
+                            <a href="pro-invitation-editor.html" target="_blank" class="text-[11px] font-bold text-pink-600 hover:underline">Open Page ↗</a>
+                        </div>
+                        <input type="url" id="tool-invite-img-input" required placeholder="https://raw.githubusercontent.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs outline-none focus:ring-2 focus:ring-pink-500">
+                        <div class="bg-white rounded-xl border border-slate-200 p-1.5">
+                            <img id="preview-tool-invite-img" src="https://raw.githubusercontent.com/Tharlin29/Col2/refs/heads/main/bads.jpg" class="w-full h-32 object-cover rounded-lg" onerror="this.src=window.DEFAULT_BRAND_IMAGE">
+                        </div>
+                    </div>
+
+                    <!-- 2. 2027 Custom Photo Calendar Maker -->
+                    <div class="p-4 rounded-2xl border border-amber-200 bg-amber-50/40 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-amber-900">2. 📅 2027 Custom Photo Calendar</span>
+                            <a href="pro-calendar-editor.html" target="_blank" class="text-[11px] font-bold text-amber-700 hover:underline">Open Page ↗</a>
+                        </div>
+                        <input type="url" id="tool-calendar-img-input" required placeholder="https://raw.githubusercontent.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs outline-none focus:ring-2 focus:ring-amber-500">
+                        <div class="bg-white rounded-xl border border-slate-200 p-1.5">
+                            <img id="preview-tool-calendar-img" src="https://raw.githubusercontent.com/Tharlin29/Col2/refs/heads/main/adscalan.jpg" class="w-full h-32 object-cover rounded-lg" onerror="this.src=window.DEFAULT_BRAND_IMAGE">
+                        </div>
+                    </div>
+
+                    <!-- 3. Pro Wedding Invitation Editor -->
+                    <div class="p-4 rounded-2xl border border-rose-200 bg-rose-50/40 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-rose-900">3. 💍 Pro Wedding Invitation Maker</span>
+                            <a href="Pro-wedding-editor.html" target="_blank" class="text-[11px] font-bold text-rose-600 hover:underline">Open Page ↗</a>
+                        </div>
+                        <input type="url" id="tool-wedding-img-input" required placeholder="https://raw.githubusercontent.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs outline-none focus:ring-2 focus:ring-rose-500">
+                        <div class="bg-white rounded-xl border border-slate-200 p-1.5">
+                            <img id="preview-tool-wedding-img" src="https://raw.githubusercontent.com/Tharlin29/image/refs/heads/main/1795542505894.jpg" class="w-full h-32 object-cover rounded-lg" onerror="this.src=window.DEFAULT_BRAND_IMAGE">
+                        </div>
+                    </div>
+
+                    <!-- 4. Kids Reward Chart Maker -->
+                    <div class="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/40 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-emerald-900">4. 🌟 Kids Reward Chart Maker</span>
+                            <a href="Kids-reward-chart.html" target="_blank" class="text-[11px] font-bold text-emerald-700 hover:underline">Open Page ↗</a>
+                        </div>
+                        <input type="url" id="tool-kids-img-input" required placeholder="https://raw.githubusercontent.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs outline-none focus:ring-2 focus:ring-emerald-500">
+                        <div class="bg-white rounded-xl border border-slate-200 p-1.5">
+                            <img id="preview-tool-kids-img" src="https://raw.githubusercontent.com/Tharlin29/image/refs/heads/main/1795542505894.jpg" class="w-full h-32 object-cover rounded-lg" onerror="this.src=window.DEFAULT_BRAND_IMAGE">
+                        </div>
+                    </div>
+
+                    <!-- 5. 3D Phone Sticker & Case Maker -->
+                    <div class="p-4 rounded-2xl border border-indigo-200 bg-indigo-50/40 space-y-2.5 md:col-span-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-indigo-900">5. 📱 3D Phone Sticker &amp; Case Maker (phone-sticker-editor.html)</span>
+                            <a href="phone-sticker-editor.html" target="_blank" class="text-[11px] font-bold text-indigo-600 hover:underline">Open Page ↗</a>
+                        </div>
+                        <input type="url" id="tool-sticker-img-input" required placeholder="https://raw.githubusercontent.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs outline-none focus:ring-2 focus:ring-indigo-500">
+                        <div class="bg-white rounded-xl border border-slate-200 p-1.5 max-w-md">
+                            <img id="preview-tool-sticker-img" src="https://raw.githubusercontent.com/Tharlin29/image/refs/heads/main/1795542505894.jpg" class="w-full h-32 object-cover rounded-lg" onerror="this.src=window.DEFAULT_BRAND_IMAGE">
+                        </div>
+                    </div>
+
+                </div>
+
+                <button type="submit" id="save-custom-tools-btn" class="bg-[#FF500A] hover:bg-[#e04304] text-white font-bold px-6 py-3 rounded-xl transition flex items-center gap-2 shadow-md shadow-orange-500/20">
+                    <i class="fas fa-save"></i> Save &amp; Update All Tool Banner Images
+                </button>
+            </form>
+        </div>
+                <!-- TAB 3: FEATURED HERO FREEBIE MANAGER -->
         <div id="panel-freebie" class="admin-panel hidden bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm max-w-3xl">
             <div class="flex items-center justify-between mb-6">
                 <div>
@@ -956,8 +1100,7 @@
                 </button>
             </form>
         </div>
-
-        <!-- TAB 3: PREMIUM BOOKS MANAGER -->
+                <!-- TAB 4: PREMIUM BOOKS MANAGER -->
         <div id="panel-products" class="admin-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-fit">
                 <div class="flex items-center justify-between mb-5">
@@ -1059,8 +1202,7 @@
                 <div id="admin-products-list" class="space-y-3"></div>
             </div>
         </div>
-
-        <!-- TAB 4: ANNOUNCEMENT BANNER (BELOW SHOWCASE), PROMO CODES & ?re= TRACKING -->
+                <!-- TAB 5: ANNOUNCEMENT BANNER (BELOW SHOWCASE), PROMO CODES & ?re= TRACKING -->
         <div id="panel-affiliate" class="admin-panel hidden max-w-4xl space-y-6">
             
             <!-- 1. SHOWCASE-BELOW ANNOUNCEMENT / NOTIFICATION MANAGER -->
@@ -1163,7 +1305,7 @@
             </div>
         </div>
 
-        <!-- TAB 5: CUSTOMER SUPPORT INBOX -->
+        <!-- TAB 6: CUSTOMER SUPPORT INBOX -->
         <div id="panel-support" class="admin-panel hidden space-y-6">
             <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 mb-5">
@@ -1179,8 +1321,7 @@
                 </div>
             </div>
         </div>
-
-        <!-- TAB 6: ENGAGEMENT CONTROL -->
+                <!-- TAB 7: ENGAGEMENT CONTROL -->
         <div id="panel-engagement" class="admin-panel hidden space-y-6">
             <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
@@ -1215,7 +1356,7 @@
             </div>
         </div>
 
-        <!-- TAB 7: DIRECT WALLETS, MYANMAR QR, TELEGRAM & ADMIN SECURITY -->
+        <!-- TAB 8: DIRECT WALLETS, MYANMAR QR, TELEGRAM & ADMIN SECURITY -->
         <div id="panel-security" class="admin-panel hidden max-w-3xl space-y-6">
             
             <!-- Direct Crypto Wallets (USDT BEP20 & BNB) + Telegram Support -->
@@ -1349,8 +1490,7 @@
         </div>
 
     </section>
-
-    <!-- ==================== VISITOR FEEDBACK MODAL ==================== -->
+        <!-- ==================== VISITOR FEEDBACK MODAL ==================== -->
     <div id="feedback-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] flex flex-col">
             <div class="flex justify-between items-center pb-3 border-b border-slate-100">
@@ -1426,7 +1566,9 @@
                 </button>
             </form>
         </div>
-    </div>    <!-- ==================== UI HELPER SCRIPT ==================== -->
+    </div>
+
+    <!-- ==================== UI HELPER SCRIPT ==================== -->
     <script>
         window.DEFAULT_BRAND_IMAGE = "https://raw.githubusercontent.com/Tharlin29/image/refs/heads/main/1795542505894.jpg";
         window.currentActiveView = 'user';
@@ -1434,6 +1576,31 @@
         window.freeGiftsCache = {};
         window.selectedGiftCategory = 'All';
         window.selectedBookCategory = 'All';
+
+        // Custom Design Tools Banner Images State (All 5 Tools)
+        window.DEFAULT_CUSTOM_TOOLS = {
+            inviteImg: "https://raw.githubusercontent.com/Tharlin29/Col2/refs/heads/main/bads.jpg",
+            calendarImg: "https://raw.githubusercontent.com/Tharlin29/Col2/refs/heads/main/adscalan.jpg",
+            weddingImg: "https://raw.githubusercontent.com/Tharlin29/image/refs/heads/main/1795542505894.jpg",
+            kidsImg: "https://raw.githubusercontent.com/Tharlin29/image/refs/heads/main/1795542505894.jpg",
+            stickerImg: "https://raw.githubusercontent.com/Tharlin29/image/refs/heads/main/1795542505894.jpg"
+        };
+        window.customToolsSettings = { ...window.DEFAULT_CUSTOM_TOOLS };
+
+        window.applyCustomToolsImagesToDOM = function() {
+            const t = window.customToolsSettings || window.DEFAULT_CUSTOM_TOOLS;
+            const inviteEl = document.getElementById('homeInviteBannerImg');
+            const calEl = document.getElementById('homeCalendarBannerImg');
+            const wedEl = document.getElementById('homeWeddingBannerImg');
+            const kidsEl = document.getElementById('homeKidsChartBannerImg');
+            const stickerEl = document.getElementById('homePhoneStickerBannerImg');
+
+            if (inviteEl && t.inviteImg) inviteEl.src = t.inviteImg;
+            if (calEl && t.calendarImg) calEl.src = t.calendarImg;
+            if (wedEl && t.weddingImg) wedEl.src = t.weddingImg;
+            if (kidsEl && t.kidsImg) kidsEl.src = t.kidsImg;
+            if (stickerEl && t.stickerImg) stickerEl.src = t.stickerImg;
+        };
 
         // Promo Code, ?re= Referral & Showcase Announcement State
         window.promoCodesCache = {};
@@ -1447,7 +1614,7 @@
             ctaUrl: ""
         };
 
-        // Direct Crypto Wallet & Telegram Settings (Preserved Intact)
+        // Direct Crypto Wallet & Telegram Settings
         window.directWalletSettings = {
             usdtBep20: "",
             usdtQr: "",
@@ -1455,8 +1622,7 @@
             bnbQr: "",
             telegramUrl: ""
         };
-
-        // KBZPay Badge SVG
+                // KBZPay Badge SVG
         window.KBZPAY_LOGO_SVG = `
             <span class="inline-flex items-center gap-1.5 bg-[#00529B] text-white px-2.5 py-1 rounded-lg shadow-sm select-none">
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1642,8 +1808,7 @@
             navigator.clipboard?.writeText(text);
             alert(`${label} copied:\n${text}`);
         };
-
-        // Handle Dropdown Selection inside Payment Method Modal (Preserves ALL Rocketr, NOWPayments, KPay, Wave, USDT, BNB Data)
+                // Handle Dropdown Selection inside Payment Method Modal
         window.handlePaymentSelectChange = function(bookId) {
             const selectEl = document.getElementById('payment-method-dropdown');
             const displayArea = document.getElementById('payment-selected-details');
@@ -1887,7 +2052,7 @@
                     <label for="payment-method-dropdown" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">
                         Choose Payment Method
                     </label>
-                    <div class="relative">
+                             <div class="relative">
                         <select id="payment-method-dropdown" onchange="handlePaymentSelectChange('${bookId}')" class="w-full appearance-none bg-white border-2 border-slate-300 hover:border-[#FF500A] focus:border-[#FF500A] focus:ring-4 focus:ring-orange-500/15 rounded-2xl px-4 py-3.5 pr-10 text-sm font-extrabold text-slate-900 outline-none cursor-pointer transition shadow-xs">
                             <option value="">-- Select Payment Method --</option>
                             <option value="USDT_BEP20">USDT BEP20</option>
@@ -1936,7 +2101,6 @@
         window.closeSupportModal = function() {
             document.getElementById('support-modal').classList.add('hidden');
         };
-
         // Slideshow State
         window.showcaseSlides = [];
         window.currentSlideIndex = 0;
@@ -2229,13 +2393,18 @@
             }
         };
 
+        window.quickAdminEditTools = function() {
+            window.closeDetailModal();
+            window.switchView('admin');
+            window.switchAdminTab('tools');
+        };
+
         window.quickAdminEditFeatured = function() {
             window.closeDetailModal();
             window.switchView('admin');
             window.switchAdminTab('freebie');
         };
-
-        window.quickAdminEditGift = function(giftId) {
+          window.quickAdminEditGift = function(giftId) {
             window.closeDetailModal();
             window.switchView('admin');
             window.switchAdminTab('freegifts');
@@ -2382,7 +2551,8 @@
                         <i class="fas fa-edit"></i> Edit Featured Hero Post
                     </button>` : ''}
                 `;
-            } else if (type === 'gift') {
+            }
+            else if (type === 'gift') {
                 const g = window.freeGiftsCache[id];
                 if (!g) return;
                 const isLiked = !!likedPosts[`gift_${id}`];
@@ -2505,8 +2675,7 @@
         window.closeDetailModal = function() {
             document.getElementById('item-detail-modal').classList.add('hidden');
         };
-
-        window.switchView = function(view) {
+          window.switchView = function(view) {
             if (view === 'admin' && !window.firebaseCurrentUser) {
                 window.openLoginModal();
                 return;
@@ -2566,6 +2735,7 @@
             document.getElementById('login-error').classList.add('hidden');
         };
 
+        // Live Image Previews for Admin Forms
         document.getElementById('prod-img').addEventListener('input', function() {
             const val = this.value.trim();
             if (val) {
@@ -2590,6 +2760,24 @@
             const val = this.value.trim();
             if (val) {
                 document.getElementById('freebie-img-preview').src = val;
+            }
+        });
+
+        // Live Previews for All 5 Custom Design Tools
+        [
+            ['tool-invite-img-input', 'preview-tool-invite-img'],
+            ['tool-calendar-img-input', 'preview-tool-calendar-img'],
+            ['tool-wedding-img-input', 'preview-tool-wedding-img'],
+            ['tool-kids-img-input', 'preview-tool-kids-img'],
+            ['tool-sticker-img-input', 'preview-tool-sticker-img']
+        ].forEach(([inputId, previewId]) => {
+            const inp = document.getElementById(inputId);
+            const prev = document.getElementById(previewId);
+            if (inp && prev) {
+                inp.addEventListener('input', function() {
+                    const val = this.value.trim();
+                    if (val) prev.src = val;
+                });
             }
         });
 
@@ -2641,8 +2829,7 @@
             btn.classList.replace('bg-emerald-600', 'bg-[#FF500A]');
             btn.classList.replace('hover:bg-emerald-700', 'hover:bg-[#e04304]');
         };
-
-        window.editFreeGift = function(giftId) {
+         window.editFreeGift = function(giftId) {
             const g = window.freeGiftsCache[giftId];
             if (!g) return;
 
@@ -2754,8 +2941,7 @@
             const total = heroHeartsCount + giftsHeartsCount + booksHeartsCount;
             document.getElementById('stat-total-hearts').innerText = total.toLocaleString();
         }
-
-        function normalizeUrl(url) {
+         function normalizeUrl(url) {
             if (!url) return "";
             let clean = url.trim();
             if (clean.toLowerCase().startsWith("https://")) return "https://" + clean.slice(8);
@@ -2810,7 +2996,77 @@
             if (currentHeroVal) heroSelect.value = currentHeroVal;
         }
 
-        // ==================== ANNOUNCEMENT BANNER & PROMO CODES SYNC ====================
+        // ==================== CUSTOM TOOLS BANNER IMAGE URLS REAL-TIME SYNC ====================
+        const customToolsDocRef = doc(db, "settings", "customTools");
+        onSnapshot(customToolsDocRef, (snap) => {
+            const d = snap.exists() ? snap.data() : {};
+            window.customToolsSettings = {
+                inviteImg: d.inviteImg || window.DEFAULT_CUSTOM_TOOLS.inviteImg,
+                calendarImg: d.calendarImg || window.DEFAULT_CUSTOM_TOOLS.calendarImg,
+                weddingImg: d.weddingImg || window.DEFAULT_CUSTOM_TOOLS.weddingImg,
+                kidsImg: d.kidsImg || window.DEFAULT_CUSTOM_TOOLS.kidsImg,
+                stickerImg: d.stickerImg || window.DEFAULT_CUSTOM_TOOLS.stickerImg
+            };
+
+            window.applyCustomToolsImagesToDOM();
+
+            const fields = [
+                ['tool-invite-img-input', 'preview-tool-invite-img', window.customToolsSettings.inviteImg],
+                ['tool-calendar-img-input', 'preview-tool-calendar-img', window.customToolsSettings.calendarImg],
+                ['tool-wedding-img-input', 'preview-tool-wedding-img', window.customToolsSettings.weddingImg],
+                ['tool-kids-img-input', 'preview-tool-kids-img', window.customToolsSettings.kidsImg],
+                ['tool-sticker-img-input', 'preview-tool-sticker-img', window.customToolsSettings.stickerImg]
+            ];
+            fields.forEach(([inId, prevId, val]) => {
+                const inEl = document.getElementById(inId);
+                const prevEl = document.getElementById(prevId);
+                if (inEl) inEl.value = val;
+                if (prevEl) prevEl.src = val;
+            });
+        });
+
+        document.getElementById('custom-tools-settings-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!window.firebaseCurrentUser) return alert("Unauthorized! Please login as Admin.");
+
+            const btn = document.getElementById('save-custom-tools-btn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Saving...`;
+
+            const payload = {
+                inviteImg: normalizeUrl(document.getElementById('tool-invite-img-input').value) || window.DEFAULT_CUSTOM_TOOLS.inviteImg,
+                calendarImg: normalizeUrl(document.getElementById('tool-calendar-img-input').value) || window.DEFAULT_CUSTOM_TOOLS.calendarImg,
+                weddingImg: normalizeUrl(document.getElementById('tool-wedding-img-input').value) || window.DEFAULT_CUSTOM_TOOLS.weddingImg,
+                kidsImg: normalizeUrl(document.getElementById('tool-kids-img-input').value) || window.DEFAULT_CUSTOM_TOOLS.kidsImg,
+                stickerImg: normalizeUrl(document.getElementById('tool-sticker-img-input').value) || window.DEFAULT_CUSTOM_TOOLS.stickerImg,
+                updatedAt: serverTimestamp()
+            };
+
+            try {
+                await setDoc(customToolsDocRef, payload, { merge: true });
+                alert("All 5 Custom Design Tool Banner Image URLs updated live!");
+            } catch (err) {
+                alert("Error saving Custom Tool images: " + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fas fa-save"></i> Save &amp; Update All Tool Banner Images`;
+            }
+        });
+
+        window.resetCustomToolsToDefault = async () => {
+            if (!window.firebaseCurrentUser) return alert("Unauthorized!");
+            if (!confirm("Reset all 5 Custom Design Tool banner images back to default URLs?")) return;
+            try {
+                await setDoc(customToolsDocRef, {
+                    ...window.DEFAULT_CUSTOM_TOOLS,
+                    updatedAt: serverTimestamp()
+                });
+                alert("Reset to default tool banner images!");
+            } catch (err) {
+                alert("Reset failed: " + err.message);
+            }
+        };
+              // ==================== ANNOUNCEMENT BANNER & PROMO CODES SYNC ====================
         const announcementDocRef = doc(db, "settings", "announcement");
         onSnapshot(announcementDocRef, (snap) => {
             const secEl = document.getElementById('studio-announcement-section');
@@ -2981,8 +3237,7 @@
                 await deleteDoc(doc(db, "promoCodes", docId));
             }
         };
-
-        // ==================== DIRECT CRYPTO WALLETS & TELEGRAM SYNC ====================
+               // ==================== DIRECT CRYPTO WALLETS & TELEGRAM SYNC ====================
         const directWalletsDocRef = doc(db, "settings", "directWallets");
         onSnapshot(directWalletsDocRef, (snap) => {
             if (snap.exists()) {
@@ -3221,8 +3476,7 @@
                 btn.innerHTML = `<i class="fas fa-qrcode mr-1.5"></i> Save KBZPay &amp; Wave Money QR Settings`;
             }
         });
-
-        // ==================== REAL VISITOR TRACKER ====================
+            // ==================== REAL VISITOR TRACKER ====================
         async function recordRealVisitor() {
             if (window.location.protocol === 'file:' || window.location.protocol === 'content:') return;
 
@@ -3418,8 +3672,7 @@
                 }
             }
         }
-
-        // ==================== 3. FEATURED HERO FREEBIE REAL-TIME SYNC ====================
+          // ==================== 3. FEATURED HERO FREEBIE REAL-TIME SYNC ====================
         const freebieDocRef = doc(db, "settings", "freebie");
 
         function syncHeroUI(data) {
@@ -3620,8 +3873,7 @@
 
             grid.innerHTML = userGiftsHtml;
         };
-
-        const freeGiftsCol = collection(db, "freeGifts");
+          const freeGiftsCol = collection(db, "freeGifts");
         onSnapshot(freeGiftsCol, (snapshot) => {
             const adminList = document.getElementById('admin-gifts-list');
             const adminEngagementGifts = document.getElementById('admin-engagement-gifts');
@@ -3804,8 +4056,7 @@
                 }
             }
         };
-
-        // ==================== 5. PREMIUM BOOKS & SLIDESHOW SYNC ====================
+          // ==================== 5. PREMIUM BOOKS & SLIDESHOW SYNC ====================
         window.renderProductsUI = function() {
             const grid = document.getElementById('products-grid');
             const tabsContainer = document.getElementById('book-category-tabs');
@@ -4020,8 +4271,7 @@
             booksLoaded = true;
             checkInitialLoadComplete();
         });
-
-        // ==================== 6. UNIVERSAL VISITOR HEART & FEEDBACK ACTIONS ====================
+         // ==================== 6. UNIVERSAL VISITOR HEART & FEEDBACK ACTIONS ====================
         window.toggleHeart = async (type, id) => {
             const storageKey = `${type}_${id}`;
             const likedPosts = JSON.parse(localStorage.getItem("gbtk_liked_posts") || "{}");
@@ -4326,5 +4576,3 @@
     </script>
 </body>
 </html>
-
-<!-- ==================== END OF PART 1 (PASTE PART 2 DIRECTLY BELOW THIS LINE) ==================== -->
