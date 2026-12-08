@@ -714,24 +714,29 @@
     }
 
     function addImageElement(src, withDieCut = true) {
-      const layer = document.getElementById("elements-layer");
-      const wrapper = document.createElement("div");
-      wrapper.className = "canvas-item";
-      wrapper.style.left = "115px";
-      wrapper.style.top = "170px";
-      wrapper.dataset.scale = "100";
-      wrapper.dataset.rot = "0";
+  const layer = document.getElementById("elements-layer");
+  const wrapper = document.createElement("div");
+  wrapper.className = "canvas-item";
+  wrapper.style.position = "absolute";
+  wrapper.style.display = "inline-block";
+  wrapper.style.width = "105px";
+  wrapper.style.left = "117px";
+  wrapper.style.top = "185px";
+  wrapper.style.zIndex = "25";
+  wrapper.dataset.scale = "100";
+  wrapper.dataset.rot = "0";
 
-      const img = document.createElement("img");
-      img.src = src;
-      img.crossOrigin = "anonymous";
-      img.className = "w-24 h-24 object-contain pointer-events-none " + (withDieCut ? "die-cut-sticker" : "");
-      wrapper.appendChild(img);
+  const img = document.createElement("img");
+  img.src = src;
+  img.crossOrigin = "anonymous";
+  img.className = "w-full h-auto object-contain pointer-events-none block " + (withDieCut ? "die-cut-sticker" : "");
+  wrapper.appendChild(img);
 
-      makeDraggable(wrapper);
-      layer.appendChild(wrapper);
-      selectElement(wrapper);
-    }
+  makeDraggable(wrapper);
+  layer.appendChild(wrapper);
+  selectElement(wrapper);
+}
+
 
     function addCustomText() {
       const val = document.getElementById("custom-text-input").value.trim();
@@ -821,46 +826,59 @@
       selectedEl.classList.add(document.getElementById("text-font-select").value);
     }
 
-    function toggleStickerBorder() {
-      if (!selectedEl) return;
-      const img = selectedEl.querySelector("img");
-      if (img) img.classList.toggle("die-cut-sticker");
-    }
-
-    async function removeAiBgFromSelected() {
-  if (!selectedEl) return alert("ကျေးဇူးပြု၍ ပုံကို အရင်နှိပ်ရွေးပေးပါ (Tap the photo on the sheet first)။");
+    function removeAiBgFromSelected() {
+  if (!selectedEl) return alert("ကျေးဇူးပြု၍ ပုံကို အရင်နှိပ်ရွေးပေးပါ။");
   const img = selectedEl.querySelector("img");
   if (!img) return;
 
-  const btn = document.getElementById("ai-bg-btn");
   const statusEl = document.getElementById("ai-bg-status");
-  
-  try {
-    btn.disabled = true;
-    btn.classList.add("opacity-60");
-    statusEl.classList.remove("hidden");
-    statusEl.textContent = "⏳ AI is removing background... Please wait...";
+  statusEl.classList.remove("hidden");
+  statusEl.textContent = "⏳ Removing background...";
 
-    // Load AI Background Removal Library dynamically (No API Key needed)
-    if (!window.imglyRemoveBackground) {
-      const module = await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm");
-      window.imglyRemoveBackground = module.removeBackground;
-    }
+  setTimeout(() => {
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    const tempImg = new Image();
+    tempImg.crossOrigin = "anonymous";
+    tempImg.onload = () => {
+      const w = tempImg.width;
+      const h = tempImg.height;
+      canvas.width = w;
+      canvas.height = h;
+      ctx.drawImage(tempImg, 0, 0);
 
-    const blob = await window.imglyRemoveBackground(img.src);
-    const cleanUrl = URL.createObjectURL(blob);
-    img.src = cleanUrl;
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
 
-    statusEl.textContent = "✅ Background removed!";
-    setTimeout(() => statusEl.classList.add("hidden"), 2500);
-  } catch (err) {
-    console.error("AI BG Removal Error:", err);
-    alert("AI BG Remove လုပ်ရာတွင် အခက်အခဲရှိနေပါသည်။ အင်တာနက်လိုင်း စစ်ဆေးပြီး ထပ်စမ်းကြည့်ပါ။");
-    statusEl.classList.add("hidden");
-  } finally {
-    btn.disabled = false;
-    btn.classList.remove("opacity-60");
-  }
+      // Sample corner background color (top-left pixel)
+      const bgR = data[0], bgG = data[1], bgB = data[2];
+      const tolerance = 50;
+
+      const visited = new Uint8Array(w * h);
+      const stack = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]];
+
+      while (stack.length > 0) {
+        const [x, y] = stack.pop();
+        if (x < 0 || x >= w || y < 0 || y >= h) continue;
+        const idx = y * w + x;
+        if (visited[idx]) continue;
+        visited[idx] = 1;
+
+        const p = idx * 4;
+        const diff = Math.abs(data[p] - bgR) + Math.abs(data[p + 1] - bgG) + Math.abs(data[p + 2] - bgB);
+        if (diff <= tolerance * 3) {
+          data[p + 3] = 0; // Make background transparent
+          stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      img.src = canvas.toDataURL("image/png");
+      statusEl.textContent = "✅ Background removed!";
+      setTimeout(() => statusEl.classList.add("hidden"), 2000);
+    };
+    tempImg.src = img.src;
+  }, 50);
 }
 
 
