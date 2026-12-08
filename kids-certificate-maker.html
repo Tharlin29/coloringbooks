@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kids Award & Graduation Certificate Maker | GBTK STUDIO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&family=Pacifico&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #fff5f7 0%, #f0f9ff 50%, #fefce8 100%);
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        .font-fredoka { font-family: 'Fredoka', sans-serif; }
+        .font-pacifico { font-family: 'Pacifico', cursive; }
+        .font-playfair { font-family: 'Playfair Display', serif; }
+
+        /* A4 Landscape & Portrait Aspect Ratios */
+        .cert-canvas-landscape {
+            width: 100%;
+            max-width: 760px;
+            aspect-ratio: 297 / 210;
+            position: relative;
+            background: #ffffff;
+            box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.18);
+            overflow: hidden;
+            user-select: none;
+        }
+        .cert-canvas-portrait {
+            width: 100%;
+            max-width: 540px;
+            aspect-ratio: 210 / 297;
+            position: relative;
+            background: #ffffff;
+            box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.18);
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Watermark Overlay for Free Mode */
+        .free-watermark-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 45;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            align-items: center;
+            overflow: hidden;
+        }
+        .watermark-row {
+            transform: rotate(-24deg);
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: clamp(14px, 2.5vw, 22px);
+            letter-spacing: 3px;
+            color: rgba(236, 72, 153, 0.24);
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+            white-space: nowrap;
+        }
+
+        /* Draggable Sticker & Photo Items */
+        .draggable-element {
+            position: absolute;
+            cursor: move;
+            touch-action: none;
+            transition: box-shadow 0.15s ease;
+        }
+        .draggable-element.selected {
+            outline: 2px dashed #ec4899;
+            outline-offset: 3px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-pink-100 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <!-- Brand & Back Link -->
+            <div class="flex items-center gap-2.5">
+                <a href="https://coloringbooks-ten.vercel.app/" class="flex items-center gap-1.5 text-xs font-extrabold text-slate-600 hover:text-pink-600 bg-slate-100 hover:bg-pink-50 px-2.5 py-1.5 rounded-xl transition">
+                    <i class="fas fa-arrow-left"></i>
+                    <span class="hidden sm:inline">GBTK STUDIO</span>
+                </a>
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-pink-500 via-amber-400 to-sky-400 flex items-center justify-center text-white shadow">
+                        <i class="fas fa-award text-sm"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-fredoka text-sm sm:text-base font-bold text-slate-800 leading-tight">Kids Certificate Maker</h1>
+                        <p class="text-[10px] font-bold text-pink-500 uppercase tracking-wider">A4 Printable • 300 DPI Studio</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Status & Action Buttons -->
+            <div class="flex items-center gap-2">
+                <!-- VIP / Free Mode Badge -->
+                <div id="vip-status-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-200">
+                    <i class="fas fa-tag text-amber-500"></i>
+                    <span id="vip-status-text">FREE MODE (WATERMARK)</span>
+                </div>
+
+                <!-- Unlock VIP Button -->
+                <button id="open-vip-modal-btn" onclick="openVipUnlockModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 shadow-sm transition">
+                    <i class="fas fa-crown"></i>
+                    <span>VIP Unlock</span>
+                </button>
+
+                <!-- Admin Button -->
+                <button id="admin-header-btn" onclick="handleAdminHeaderClick()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition">
+                    <i class="fas fa-user-shield text-emerald-400"></i>
+                    <span id="admin-btn-label">Admin</span>
+                </button>
+            </div>
+        </div>
+    </header>
+        <!-- Main Studio Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left Control Panel (5 Columns on Desktop) -->
+        <section class="lg:col-span-5 bg-white rounded-3xl border border-pink-100 shadow-lg p-4 sm:p-5 space-y-4">
+
+            <!-- Step 1: Orientation & Template Gallery -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-black uppercase tracking-wider text-pink-600 flex items-center gap-1.5">
+                        <i class="fas fa-palette"></i> 1. Choose Certificate Template
+                    </span>
+                    <div class="inline-flex rounded-xl bg-slate-100 p-0.5 text-[11px] font-extrabold">
+                        <button id="orient-landscape-btn" onclick="setOrientation('landscape')" class="px-2.5 py-1 rounded-lg bg-white text-pink-600 shadow-sm transition">
+                            Landscape A4
+                        </button>
+                        <button id="orient-portrait-btn" onclick="setOrientation('portrait')" class="px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition">
+                            Portrait A4
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Template Category Filter -->
+                <div id="template-category-tabs" class="flex gap-1.5 overflow-x-auto pb-2 mb-2 text-[11px] font-extrabold">
+                    <button onclick="filterTemplates('all')" class="tpl-cat-btn active px-2.5 py-1 rounded-full bg-pink-500 text-white whitespace-nowrap">All Designs</button>
+                    <button onclick="filterTemplates('award')" class="tpl-cat-btn px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 whitespace-nowrap">Star & Award</button>
+                    <button onclick="filterTemplates('graduation')" class="tpl-cat-btn px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 whitespace-nowrap">Graduation</button>
+                    <button onclick="filterTemplates('attendance')" class="tpl-cat-btn px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 whitespace-nowrap">Attendance & Effort</button>
+                </div>
+
+                <!-- Template Grid (Populated via JS & Firestore) -->
+                <div id="template-gallery-grid" class="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1">
+                    <!-- Dynamic Template Cards -->
+                </div>
+            </div>
+
+            <hr class="border-slate-100">
+                        <!-- Step 2: Certificate Text & Typography Details -->
+            <div class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-black uppercase tracking-wider text-sky-600 flex items-center gap-1.5">
+                        <i class="fas fa-pen-nib"></i> 2. Award Text & Child Details
+                    </span>
+                    <button onclick="applyQuickPresetText()" class="text-[11px] font-bold text-pink-600 hover:underline">
+                        <i class="fas fa-magic"></i> Sample Text
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Main Award Title</label>
+                        <input id="input-cert-title" type="text" value="YOU ARE AMAZING!" oninput="updateCertificateText()"
+                            class="w-full px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Subtitle / Ribbon</label>
+                        <input id="input-cert-subtitle" type="text" value="This Certificate is Proudly Awarded to" oninput="updateCertificateText()"
+                            class="w-full px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Child's Full Name</label>
+                    <input id="input-child-name" type="text" value="Emma Grace Johnson" oninput="updateCertificateText()"
+                        class="w-full px-3 py-2 text-sm font-extrabold text-pink-600 rounded-xl border-2 border-pink-200 focus:border-pink-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Achievement Message</label>
+                    <textarea id="input-cert-body" rows="2" oninput="updateCertificateText()"
+                        class="w-full px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none">For showing super effort, kindness, and wonderful progress in learning every day!</textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Date</label>
+                        <input id="input-cert-date" type="text" value="December 2026" oninput="updateCertificateText()"
+                            class="w-full px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Teacher / Parent Signature</label>
+                        <input id="input-cert-sign" type="text" value="Miss Sarah • Teacher" oninput="updateCertificateText()"
+                            class="w-full px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-200 focus:border-pink-400 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Font & Accent Color Controls -->
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Title & Name Font</label>
+                        <select id="select-cert-font" onchange="updateCertificateStyle()"
+                            class="w-full px-2.5 py-1.5 text-xs font-bold rounded-xl border border-slate-200 bg-white">
+                            <option value="font-fredoka">Fredoka (Playful 3D)</option>
+                            <option value="font-pacifico">Pacifico (Cute Script)</option>
+                            <option value="font-playfair">Playfair (Graduation Formal)</option>
+                            <option value="font-sans">Nunito (Clean Bold)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-0.5">Theme Accent Color</label>
+                        <div class="flex items-center gap-1.5 pt-1">
+                            <button onclick="setAccentColor('#ec4899')" class="w-6 h-6 rounded-full bg-pink-500 border-2 border-white shadow"></button>
+                            <button onclick="setAccentColor('#2563eb')" class="w-6 h-6 rounded-full bg-blue-600 border-2 border-white shadow"></button>
+                            <button onclick="setAccentColor('#d97706')" class="w-6 h-6 rounded-full bg-amber-600 border-2 border-white shadow"></button>
+                            <button onclick="setAccentColor('#059669')" class="w-6 h-6 rounded-full bg-emerald-600 border-2 border-white shadow"></button>
+                            <button onclick="setAccentColor('#7c3aed')" class="w-6 h-6 rounded-full bg-violet-600 border-2 border-white shadow"></button>
+                            <input id="custom-accent-picker" type="color" value="#ec4899" oninput="setAccentColor(this.value)" class="w-6 h-6 rounded cursor-pointer border-0 p-0">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-slate-100">
+                        <!-- Step 3: Child Photo & 3D Stickers -->
+            <div class="space-y-2.5">
+                <span class="text-xs font-black uppercase tracking-wider text-amber-600 flex items-center gap-1.5">
+                    <i class="fas fa-star"></i> 3. Child Photo (AI Cutout) & 3D Stickers
+                </span>
+
+                <!-- Child Photo Upload & AI Cutout -->
+                <div class="p-3 rounded-2xl bg-sky-50/70 border border-sky-100 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-sm transition">
+                            <i class="fas fa-camera"></i>
+                            <span>Upload Child Photo</span>
+                            <input id="child-photo-upload" type="file" accept="image/*" onchange="handleChildPhotoUpload(event)" class="hidden">
+                        </label>
+                        <button id="ai-remove-bg-btn" onclick="removeChildPhotoBackground()" disabled
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-40 text-white text-xs font-extrabold shadow-sm transition">
+                            <i class="fas fa-wand-magic-sparkles"></i>
+                            <span id="ai-bg-btn-text">AI Remove BG</span>
+                        </button>
+                    </div>
+
+                    <!-- Photo Frame Shape & Size -->
+                    <div id="photo-controls-bar" class="hidden pt-1 border-t border-sky-200/60 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
+                        <div class="flex items-center gap-1">
+                            <span>Frame:</span>
+                            <button onclick="setPhotoShape('circle')" class="px-2 py-0.5 rounded bg-white border border-sky-200">Circle</button>
+                            <button onclick="setPhotoShape('rounded')" class="px-2 py-0.5 rounded bg-white border border-sky-200">Rounded</button>
+                            <button onclick="setPhotoShape('cutout')" class="px-2 py-0.5 rounded bg-white border border-sky-200">No Border</button>
+                        </div>
+                        <button onclick="removeChildPhoto()" class="text-rose-600 hover:underline">
+                            <i class="fas fa-trash"></i> Remove
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3D Clay Stickers Picker -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-bold text-slate-600">Tap Sticker to Add to Certificate:</span>
+                        <button onclick="clearAllStickers()" class="text-[11px] font-bold text-rose-500 hover:underline">Clear Stickers</button>
+                    </div>
+                    <div id="stickers-picker-grid" class="grid grid-cols-6 gap-1.5 max-h-28 overflow-y-auto p-1.5 bg-slate-50 rounded-2xl border border-slate-100">
+                        <!-- Dynamic 3D Stickers -->
+                    </div>
+                </div>
+
+                <!-- Selected Element Size & Rotation Slider -->
+                <div id="selected-item-toolbar" class="hidden p-2.5 rounded-2xl bg-pink-50 border border-pink-200 flex items-center justify-between gap-3">
+                    <div class="flex-1">
+                        <label class="block text-[10px] font-extrabold text-pink-700 uppercase">Selected Size</label>
+                        <input id="selected-size-slider" type="range" min="40" max="260" value="110" oninput="resizeSelectedElement(this.value)" class="w-full accent-pink-500">
+                    </div>
+                    <button onclick="deleteSelectedElement()" class="px-2.5 py-1.5 rounded-xl bg-rose-500 text-white text-xs font-extrabold">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+                <!-- Right Live Preview & Export Stage (7 Columns on Desktop) -->
+        <section class="lg:col-span-7 flex flex-col items-center space-y-4">
+
+            <!-- Preview Header & Quick Actions -->
+            <div class="w-full flex flex-wrap items-center justify-between gap-2 bg-white/90 px-4 py-2.5 rounded-2xl border border-pink-100 shadow-sm">
+                <div class="flex items-center gap-2 text-xs font-extrabold text-slate-700">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Live A4 Print Preview</span>
+                    <span id="canvas-dimension-label" class="text-[11px] font-bold text-slate-400">(297 × 210 mm)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="resetCertificateLayout()" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                        <i class="fas fa-rotate-left"></i> Reset Layout
+                    </button>
+                    <button onclick="openDownloadChoiceModal()" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white text-xs font-extrabold shadow-md flex items-center gap-1.5 transition">
+                        <i class="fas fa-download"></i>
+                        <span>Download A4 PNG / PDF</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Certificate Export Canvas Wrapper -->
+            <div class="w-full flex justify-center items-center p-2 sm:p-4 bg-white/60 rounded-3xl border border-dashed border-pink-200">
+                <div id="certificate-canvas" class="cert-canvas-landscape rounded-xl border-4 border-white" onclick="deselectAllElements(event)">
+                    
+                    <!-- Background Template Image -->
+                    <img id="cert-bg-image" src="" alt="Certificate Template" crossorigin="anonymous"
+                        class="absolute inset-0 w-full h-full object-cover pointer-events-none">
+
+                    <!-- Inner Decorative Safe Card -->
+                    <div id="cert-inner-frame" class="absolute inset-5 sm:inset-7 rounded-2xl bg-white/88 backdrop-blur-[2px] border-2 border-pink-200/80 shadow-inner flex flex-col items-center justify-between px-5 py-4 sm:px-8 sm:py-6 text-center pointer-events-none">
+                        
+                        <!-- Top Ribbon & Title -->
+                        <div class="w-full space-y-1">
+                            <div id="cert-top-badge" class="inline-block px-3.5 py-0.5 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-widest text-white shadow-sm" style="background-color: #ec4899;">
+                                ★ GBTK STUDIO AWARD ★
+                            </div>
+                            <h2 id="preview-cert-title" class="font-fredoka text-2xl sm:text-4xl font-bold tracking-wide leading-tight drop-shadow-sm" style="color: #ec4899;">
+                                YOU ARE AMAZING!
+                            </h2>
+                            <p id="preview-cert-subtitle" class="text-[11px] sm:text-sm font-extrabold text-slate-600">
+                                This Certificate is Proudly Awarded to
+                            </p>
+                        </div>
+
+                        <!-- Child Name Highlight -->
+                        <div class="w-full my-1">
+                            <div id="preview-child-name" class="font-fredoka text-2xl sm:text-4xl font-bold text-slate-800 border-b-2 border-dashed border-pink-300 pb-1 px-4 inline-block min-w-[60%]">
+                                Emma Grace Johnson
+                            </div>
+                        </div>
+
+                        <!-- Body Message -->
+                        <p id="preview-cert-body" class="text-xs sm:text-sm font-bold text-slate-700 max-w-md leading-relaxed">
+                            For showing super effort, kindness, and wonderful progress in learning every day!
+                        </p>
+
+                        <!-- Bottom Date & Signature Row -->
+                        <div class="w-full grid grid-cols-3 items-end pt-2 text-[10px] sm:text-xs font-extrabold text-slate-600">
+                            <div class="text-center">
+                                <div id="preview-cert-date" class="border-b border-slate-400 pb-0.5 mb-0.5 text-slate-800">December 2026</div>
+                                <span class="text-[9px] uppercase tracking-wider text-slate-400">Date</span>
+                            </div>
+                            <div class="flex justify-center">
+                                <div id="cert-center-seal" class="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-300 border-2 border-white shadow-md flex flex-col items-center justify-center text-amber-900 font-fredoka leading-none">
+                                    <i class="fas fa-star text-xs sm:text-sm"></i>
+                                    <span class="text-[8px] sm:text-[9px] font-black mt-0.5">SUPER</span>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <div id="preview-cert-sign" class="border-b border-slate-400 pb-0.5 mb-0.5 text-slate-800">Miss Sarah • Teacher</div>
+                                <span class="text-[9px] uppercase tracking-wider text-slate-400">Signature</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Draggable Child Photo & Stickers Layer -->
+                    <div id="interactive-elements-layer" class="absolute inset-0 z-20">
+                        <!-- Dynamic Photo & Stickers inserted here -->
+                    </div>
+
+                    <!-- Free Mode Watermark Layer (Hidden when VIP or Admin) -->
+                    <div id="free-watermark-layer" class="free-watermark-layer">
+                        <div class="watermark-row">GBTK STUDIO • FREE PREVIEW • UNLOCK VIP FOR HD</div>
+                        <div class="watermark-row">COLORINGBOOKS-TEN.VERCEL.APP • NO WATERMARK IN VIP</div>
+                        <div class="watermark-row">GBTK STUDIO • FREE PREVIEW • UNLOCK VIP FOR HD</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Helper Tip Bar -->
+            <p class="text-[11px] font-bold text-slate-500 text-center">
+                <i class="fas fa-hand-pointer text-pink-500"></i> Tip: Drag the child's photo or 3D stickers anywhere on the certificate and use the slider to resize.
+            </p>
+        </section>
+    </main>
+        <!-- Pre-Export Download Choice Modal -->
+    <div id="download-choice-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-pink-100 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-fredoka text-lg font-bold text-slate-800">Export A4 Certificate</h3>
+                <button onclick="closeDownloadChoiceModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- VIP Active Export Box -->
+            <div id="vip-export-panel" class="hidden p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 space-y-3">
+                <div class="flex items-center gap-2 text-emerald-700 font-extrabold text-sm">
+                    <i class="fas fa-crown text-amber-500"></i>
+                    <span>VIP / Admin Unlocked — 300 DPI Clean Print</span>
+                </div>
+                <p class="text-xs text-slate-600 font-semibold">Watermark is completely removed. Download your print-ready A4 certificate below:</p>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="exportCertificate('png', false)" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow flex items-center justify-center gap-1.5">
+                        <i class="fas fa-image"></i> Download PNG
+                    </button>
+                    <button onclick="exportCertificate('pdf', false)" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold shadow flex items-center justify-center gap-1.5">
+                        <i class="fas fa-file-pdf"></i> Download A4 PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Free Mode Export vs Upgrade Box -->
+            <div id="free-export-panel" class="space-y-3">
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-slate-700">Free Sample Download</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Includes Watermark</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="exportCertificate('png', true)" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-extrabold">
+                            Free PNG
+                        </button>
+                        <button onclick="exportCertificate('pdf', true)" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-extrabold">
+                            Free PDF
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-pink-50 via-amber-50 to-sky-50 border-2 border-pink-200 space-y-2.5">
+                    <div class="flex items-center gap-2 text-pink-600 font-black text-xs uppercase tracking-wider">
+                        <i class="fas fa-crown text-amber-500"></i> Remove Watermark (VIP Pass)
+                    </div>
+                    <p class="text-xs text-slate-700 font-semibold">Unlock instant 300 DPI watermark-free PNG & A4 PDF downloads for unlimited certificates!</p>
+                    <button onclick="closeDownloadChoiceModal(); openVipUnlockModal();" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white text-xs font-extrabold shadow-md">
+                        Enter VIP Key or Get VIP Pass →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+        <!-- VIP Unlock & Purchase Modal -->
+    <div id="vip-unlock-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-amber-200 space-y-4 my-auto">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                        <i class="fas fa-crown"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-fredoka text-lg font-bold text-slate-800">VIP Watermark-Free Pass</h3>
+                        <p class="text-[11px] font-bold text-slate-500">Unlock 300 DPI Clean A4 PNG & PDF Export</p>
+                    </div>
+                </div>
+                <button onclick="closeVipUnlockModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Enter Existing VIP Key -->
+            <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2">
+                <label class="block text-xs font-extrabold text-amber-900">Already have a VIP Key?</label>
+                <div class="flex gap-2">
+                    <input id="vip-key-input" type="text" placeholder="GBTK-XXXX-XXXX"
+                        class="flex-1 px-3 py-2 text-xs font-extrabold uppercase tracking-wider rounded-xl border border-amber-300 bg-white focus:outline-none focus:border-pink-500">
+                    <button id="activate-vip-btn" onclick="activateVipKeyFromInput()"
+                        class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow transition">
+                        Unlock
+                    </button>
+                </div>
+                <p id="vip-key-feedback" class="text-[11px] font-bold hidden"></p>
+            </div>
+
+            <!-- VIP Pricing Tiers (Editable from Admin) -->
+            <div class="space-y-2">
+                <span class="text-xs font-black uppercase tracking-wider text-slate-600">Or Choose a VIP Pass Plan:</span>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                        <div class="font-extrabold text-slate-800">1-Day Pass</div>
+                        <div id="display-price-1d" class="text-sm font-black text-pink-600">$1.99 / 3,500 Ks</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                        <div class="font-extrabold text-slate-800">3-Day Pass</div>
+                        <div id="display-price-3d" class="text-sm font-black text-pink-600">$3.99 / 6,500 Ks</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl border-2 border-pink-400 bg-pink-50/60 relative">
+                        <span class="absolute -top-2 right-2 px-1.5 py-0.2 bg-pink-500 text-white text-[9px] font-black rounded">POPULAR</span>
+                        <div class="font-extrabold text-slate-800">30-Day Pass</div>
+                        <div id="display-price-30d" class="text-sm font-black text-pink-600">$6.99 / 12,000 Ks</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl border border-amber-300 bg-amber-50/60">
+                        <div class="font-extrabold text-slate-800">Lifetime VIP</div>
+                        <div id="display-price-life" class="text-sm font-black text-amber-600">$12.99 / 22,000 Ks</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Methods (Crypto / International & Myanmar Local Wallets) -->
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                <div class="font-extrabold text-slate-700">Instant Payment Options:</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div class="p-2 rounded-xl bg-white border border-slate-200">
+                        <div class="text-[10px] font-black text-sky-600 uppercase">KBZPay / Wave Money</div>
+                        <div id="display-mm-wallet" class="font-extrabold text-slate-800 mt-0.5">09-XXXXXXXXX (GBTK STUDIO)</div>
+                    </div>
+                    <div class="p-2 rounded-xl bg-white border border-slate-200">
+                        <div class="text-[10px] font-black text-emerald-600 uppercase">Crypto / Card Checkout</div>
+                        <a id="display-crypto-link" href="https://coloringbooks-ten.vercel.app/" target="_blank"
+                            class="inline-block mt-0.5 font-extrabold text-pink-600 hover:underline">
+                            Pay Online via GBTK Store →
+                        </a>
+                    </div>
+                </div>
+                <div class="pt-1 flex items-center justify-between">
+                    <span class="text-[11px] font-semibold text-slate-500">Send payment screenshot to receive your VIP Link:</span>
+                    <a id="display-telegram-support" href="https://t.me/" target="_blank"
+                        class="px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-[11px] font-extrabold">
+                        <i class="fab fa-telegram-plane"></i> Get VIP Key
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+        <!-- Admin Gmail Login Modal -->
+    <div id="admin-login-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-fredoka text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fas fa-user-shield text-pink-500"></i> Admin Gmail Login
+                </h3>
+                <button onclick="closeAdminLoginModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="admin-login-form" onsubmit="submitAdminLogin(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Admin Email</label>
+                    <input id="admin-email-input" type="email" required placeholder="admin@gmail.com"
+                        class="w-full px-3 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-pink-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Password</label>
+                    <input id="admin-pass-input" type="password" required placeholder="••••••••"
+                        class="w-full px-3 py-2 text-xs font-bold rounded-xl border border-slate-300 focus:border-pink-500 focus:outline-none">
+                </div>
+                <p id="admin-login-error" class="text-xs font-bold text-rose-600 hidden"></p>
+                <button id="admin-login-submit" type="submit"
+                    class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow transition">
+                    Sign In as Admin
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Control Dashboard Modal -->
+    <div id="admin-dashboard-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 my-auto max-h-[92vh] overflow-y-auto">
+            <!-- Admin Header -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="font-fredoka text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fas fa-sliders text-pink-500"></i> Certificate Studio Admin Panel
+                    </h3>
+                    <p id="admin-logged-email" class="text-[11px] font-bold text-emerald-600">Signed in</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="adminLogout()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold">
+                        Logout
+                    </button>
+                    <button onclick="closeAdminDashboard()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Tabs -->
+            <div class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-2xl text-xs font-extrabold">
+                <button onclick="switchAdminTab('vip')" id="tab-btn-vip" class="admin-tab-btn px-3 py-1.5 rounded-xl bg-white text-pink-600 shadow-sm">
+                    <i class="fas fa-key"></i> VIP Link Generator
+                </button>
+                <button onclick="switchAdminTab('templates')" id="tab-btn-templates" class="admin-tab-btn px-3 py-1.5 rounded-xl text-slate-600">
+                    <i class="fas fa-images"></i> Template Image URLs
+                </button>
+                <button onclick="switchAdminTab('stickers')" id="tab-btn-stickers" class="admin-tab-btn px-3 py-1.5 rounded-xl text-slate-600">
+                    <i class="fas fa-icons"></i> 3D Sticker URLs
+                </button>
+                <button onclick="switchAdminTab('pricing')" id="tab-btn-pricing" class="admin-tab-btn px-3 py-1.5 rounded-xl text-slate-600">
+                    <i class="fas fa-wallet"></i> Pricing & Wallets
+                </button>
+            </div>
+                        <!-- TAB 1: VIP Key & Auto-Unlock Link Generator -->
+            <div id="admin-tab-vip" class="admin-tab-panel space-y-4">
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-pink-50 border border-amber-200 space-y-3">
+                    <div class="text-xs font-black uppercase tracking-wider text-amber-800">
+                        Generate VIP Key & Auto-Unlock Link (`?vip=...`)
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Duration Tier</label>
+                            <select id="admin-vip-duration" class="w-full px-3 py-2 text-xs font-extrabold rounded-xl border border-amber-300 bg-white">
+                                <option value="1">1 Day Pass (24 Hours)</option>
+                                <option value="3">3 Days Pass (72 Hours)</option>
+                                <option value="30" selected>30 Days Pass (1 Month)</option>
+                                <option value="lifetime">Lifetime Unlimited</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Customer Note (Optional)</label>
+                            <input id="admin-vip-note" type="text" placeholder="e.g. Daw Mya (KPay)"
+                                class="w-full px-3 py-2 text-xs font-bold rounded-xl border border-amber-300 bg-white">
+                        </div>
+                        <div class="flex items-end">
+                            <button onclick="generateNewVipLink()" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white text-xs font-extrabold shadow">
+                                <i class="fas fa-wand-magic-sparkles"></i> Generate VIP Link
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Generated Result Box -->
+                    <div id="generated-vip-result" class="hidden p-3 rounded-xl bg-white border border-emerald-300 space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-extrabold text-emerald-700"><i class="fas fa-check-circle"></i> VIP Key & Link Created!</span>
+                            <span id="gen-vip-tier-badge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">30 DAYS</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <input id="gen-vip-link-output" type="text" readonly class="flex-1 px-2.5 py-1.5 text-[11px] font-bold bg-slate-50 border border-slate-200 rounded-lg text-slate-700">
+                            <button onclick="copyGeneratedVipLink()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold">
+                                <i class="fas fa-copy"></i> Copy Link
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Generated Keys List -->
+                <div>
+                    <div class="text-xs font-extrabold text-slate-700 mb-2">Recent VIP Keys (Firestore Live):</div>
+                    <div id="admin-vip-keys-list" class="space-y-1.5 max-h-48 overflow-y-auto text-xs">
+                        <p class="text-slate-400 italic">Loading VIP keys...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Edit Certificate Template Image URLs -->
+            <div id="admin-tab-templates" class="admin-tab-panel hidden space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-slate-700">Edit Certificate Template Image URLs (GitHub Raw / Direct Image URLs):</span>
+                    <button onclick="addNewTemplateRowAdmin()" class="px-3 py-1 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-extrabold">
+                        <i class="fas fa-plus"></i> Add Template
+                    </button>
+                </div>
+                <div id="admin-templates-editor-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                    <!-- Dynamic Template URL Inputs -->
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button onclick="resetTemplatesToDefault()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">
+                        Reset Defaults
+                    </button>
+                    <button onclick="saveAdminTemplatesToFirestore()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow">
+                        <i class="fas fa-save"></i> Save All Template URLs
+                    </button>
+                </div>
+            </div>
+                        <!-- TAB 3: Edit 3D Sticker Image URLs -->
+            <div id="admin-tab-stickers" class="admin-tab-panel hidden space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-slate-700">Edit 3D Clay Sticker Image URLs:</span>
+                    <button onclick="addNewStickerRowAdmin()" class="px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold">
+                        <i class="fas fa-plus"></i> Add Sticker
+                    </button>
+                </div>
+                <div id="admin-stickers-editor-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                    <!-- Dynamic Sticker URL Inputs -->
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button onclick="saveAdminStickersToFirestore()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow">
+                        <i class="fas fa-save"></i> Save Sticker URLs
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 4: Pricing & Payment Settings -->
+            <div id="admin-tab-pricing" class="admin-tab-panel hidden space-y-3 text-xs">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">1-Day Price Text</label>
+                        <input id="admin-price-1d" type="text" value="$1.99 / 3,500 Ks" class="w-full px-3 py-1.5 font-bold rounded-xl border border-slate-200">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">3-Day Price Text</label>
+                        <input id="admin-price-3d" type="text" value="$3.99 / 6,500 Ks" class="w-full px-3 py-1.5 font-bold rounded-xl border border-slate-200">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">30-Day Price Text</label>
+                        <input id="admin-price-30d" type="text" value="$6.99 / 12,000 Ks" class="w-full px-3 py-1.5 font-bold rounded-xl border border-slate-200">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">Lifetime Price Text</label>
+                        <input id="admin-price-life" type="text" value="$12.99 / 22,000 Ks" class="w-full px-3 py-1.5 font-bold rounded-xl border border-slate-200">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">KBZPay / Wave Money Info</label>
+                        <input id="admin-mm-wallet" type="text" value="09-XXXXXXXXX (GBTK STUDIO)" class="w-full px-3 py-1.5 font-bold rounded-xl border border-slate-200">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">Telegram Support Link</label>
+                        <input id="admin-telegram-url" type="text" value="https://t.me/" class="w-full px-3 py-1.5 font-bold rounded-xl border border-slate-200">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 mb-1">Online Crypto / Store Checkout URL</label>
+                    <input id="admin-checkout-url" type="text" value="https://coloringbooks-ten.vercel.app/" class="w-full px-3 py-1.5 font-bold rounded-xl border border-slate-200">
+                </div>
+                <div class="flex justify-end pt-2">
+                    <button onclick="saveAdminPricingToFirestore()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow">
+                        <i class="fas fa-save"></i> Save Pricing & Payment Info
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MediaPipe Selfie Segmentation for One-Click Child Photo Background Removal -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
+        <!-- Firebase SDK & Core Editor Script -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // GBTK STUDIO Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyD-REPLACE_WITH_YOUR_FIREBASE_API_KEY",
+            authDomain: "gbtk-studio.firebaseapp.com",
+            projectId: "gbtk-studio",
+            storageBucket: "gbtk-studio.appspot.com",
+            messagingSenderId: "1234567890",
+            appId: "1:1234567890:web:abcdef123456"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Global State
+        window.isAdminLoggedIn = false;
+        window.isVipUnlocked = false;
+        window.vipExpiryInfo = null;
+        window.currentOrientation = 'landscape';
+        window.currentAccentColor = '#ec4899';
+        window.selectedElementId = null;
+
+        // Default Certificate Templates (Pinterest Style Kids Award & Graduation)
+        window.DEFAULT_CERT_TEMPLATES = [
+            {
+                id: "tpl-rainbow-amazing",
+                name: "Rainbow Amazing",
+                category: "award",
+                badge: "★ YOU ARE AMAZING ★",
+                title: "YOU ARE AMAZING!",
+                accent: "#ec4899",
+                img: "https://images.unsplash.com/photo-1513151233558-d860c5398176?w=1000&q=80"
+            },
+            {
+                id: "tpl-star-week",
+                name: "Star of the Week",
+                category: "award",
+                badge: "★ STAR OF THE WEEK ★",
+                title: "STAR OF THE WEEK",
+                accent: "#2563eb",
+                img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=1000&q=80"
+            },
+            {
+                id: "tpl-preschool-grad",
+                name: "Preschool Graduation",
+                category: "graduation",
+                badge: "🎓 GRADUATION DIPLOMA 🎓",
+                title: "Pre-School Graduation",
+                accent: "#7c3aed",
+                img: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1000&q=80"
+            },
+            {
+                id: "tpl-perfect-attendance",
+                name: "Perfect Attendance",
+                category: "attendance",
+                badge: "🏅 ATTENDANCE AWARD 🏅",
+                title: "PERFECT ATTENDANCE",
+                accent: "#059669",
+                img: "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1000&q=80"
+            },
+            {
+                id: "tpl-super-effort",
+                name: "Super Effort Trophy",
+                category: "attendance",
+                badge: "🏆 SUPER EFFORT AWARD 🏆",
+                title: "SUPER EFFORT AWARD",
+                accent: "#d97706",
+                img: "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?w=1000&q=80"
+            },
+            {
+                id: "tpl-princess-congrats",
+                name: "Pastel Congratulations",
+                category: "graduation",
+                badge: "👑 CONGRATULATIONS 👑",
+                title: "Congratulations!",
+                accent: "#db2777",
+                img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1000&q=80"
+            }
+        ];
+
+        // Default 3D Clay Stickers
+        window.DEFAULT_CERT_STICKERS = [
+            "https://cdn-icons-png.flaticon.com/512/1828/1828884.png",
+            "https://cdn-icons-png.flaticon.com/512/3112/3112946.png",
+            "https://cdn-icons-png.flaticon.com/512/2583/2583344.png",
+            "https://cdn-icons-png.flaticon.com/512/3468/3468377.png",
+            "https://cdn-icons-png.flaticon.com/512/4392/4392520.png",
+            "https://cdn-icons-png.flaticon.com/512/2990/2990507.png",
+            "https://cdn-icons-png.flaticon.com/512/744/744922.png",
+            "https://cdn-icons-png.flaticon.com/512/616/616490.png",
+            "https://cdn-icons-png.flaticon.com/512/2490/2490396.png",
+            "https://cdn-icons-png.flaticon.com/512/4193/4193255.png",
+            "https://cdn-icons-png.flaticon.com/512/3750/3750011.png",
+            "https://cdn-icons-png.flaticon.com/512/1021/1021220.png"
+        ];
+
+        window.certTemplatesList = [...window.DEFAULT_CERT_TEMPLATES];
+        window.certStickersList = [...window.DEFAULT_CERT_STICKERS];
+                // Helper to normalize GitHub / Google Drive URLs
+        window.normalizeImgUrl = function(url) {
+            if (!url) return "";
+            let u = url.trim();
+            if (u.includes("github.com") && u.includes("/blob/")) {
+                u = u.replace("github.com", "raw.githubusercontent.com").replace("/blob/", "/");
+            }
+            const driveMatch = u.match(/\/d\/([a-zA-Z0-9_-]+)/);
+            if (u.includes("drive.google.com") && driveMatch) {
+                u = `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+            }
+            return u;
+        };
+
+        // Real-Time Firestore Settings Sync
+        const certSettingsRef = doc(db, "settings", "certificateEditor");
+        onSnapshot(certSettingsRef, (snap) => {
+            if (snap.exists()) {
+                const data = snap.data();
+                if (Array.isArray(data.templates) && data.templates.length > 0) {
+                    window.certTemplatesList = data.templates;
+                }
+                if (Array.isArray(data.stickers) && data.stickers.length > 0) {
+                    window.certStickersList = data.stickers;
+                }
+                if (data.pricing) {
+                    document.getElementById('display-price-1d').innerText = data.pricing.p1d || "$1.99 / 3,500 Ks";
+                    document.getElementById('display-price-3d').innerText = data.pricing.p3d || "$3.99 / 6,500 Ks";
+                    document.getElementById('display-price-30d').innerText = data.pricing.p30d || "$6.99 / 12,000 Ks";
+                    document.getElementById('display-price-life').innerText = data.pricing.pLife || "$12.99 / 22,000 Ks";
+                    document.getElementById('display-mm-wallet').innerText = data.pricing.mmWallet || "09-XXXXXXXXX (GBTK STUDIO)";
+                    document.getElementById('display-telegram-support').href = data.pricing.telegramUrl || "https://t.me/";
+                    document.getElementById('display-crypto-link').href = data.pricing.checkoutUrl || "https://coloringbooks-ten.vercel.app/";
+
+                    // Populate Admin Inputs
+                    document.getElementById('admin-price-1d').value = data.pricing.p1d || "$1.99 / 3,500 Ks";
+                    document.getElementById('admin-price-3d').value = data.pricing.p3d || "$3.99 / 6,500 Ks";
+                    document.getElementById('admin-price-30d').value = data.pricing.p30d || "$6.99 / 12,000 Ks";
+                    document.getElementById('admin-price-life').value = data.pricing.pLife || "$12.99 / 22,000 Ks";
+                    document.getElementById('admin-mm-wallet').value = data.pricing.mmWallet || "09-XXXXXXXXX (GBTK STUDIO)";
+                    document.getElementById('admin-telegram-url').value = data.pricing.telegramUrl || "https://t.me/";
+                    document.getElementById('admin-checkout-url').value = data.pricing.checkoutUrl || "https://coloringbooks-ten.vercel.app/";
+                }
+            }
+            renderTemplateGallery('all');
+            renderStickersPicker();
+            if (window.isAdminLoggedIn) {
+                renderAdminTemplateEditorRows();
+                renderAdminStickerEditorRows();
+            }
+        });
+
+        // Admin Auth State Listener
+        onAuthStateChanged(auth, (user) => {
+            window.isAdminLoggedIn = !!user;
+            const label = document.getElementById('admin-btn-label');
+            if (user) {
+                label.innerText = "Admin Panel";
+                document.getElementById('admin-logged-email').innerText = "Signed in: " + user.email;
+                loadRecentVipKeys();
+            } else {
+                label.innerText = "Admin";
+            }
+            updateAccessModeUI();
+        });
+
+        window.handleAdminHeaderClick = function() {
+            if (window.isAdminLoggedIn) {
+                renderAdminTemplateEditorRows();
+                renderAdminStickerEditorRows();
+                document.getElementById('admin-dashboard-modal').classList.remove('hidden');
+            } else {
+                document.getElementById('admin-login-modal').classList.remove('hidden');
+            }
+        };
+
+        window.closeAdminLoginModal = () => document.getElementById('admin-login-modal').classList.add('hidden');
+        window.closeAdminDashboard = () => document.getElementById('admin-dashboard-modal').classList.add('hidden');
+
+        window.submitAdminLogin = async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('admin-email-input').value.trim();
+            const pass = document.getElementById('admin-pass-input').value;
+            const errEl = document.getElementById('admin-login-error');
+            const btn = document.getElementById('admin-login-submit');
+            errEl.classList.add('hidden');
+            btn.disabled = true;
+            btn.innerText = "Signing in...";
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+                closeAdminLoginModal();
+                document.getElementById('admin-dashboard-modal').classList.remove('hidden');
+            } catch (err) {
+                errEl.innerText = "Login failed: " + err.message;
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Sign In as Admin";
+            }
+        };
+
+        window.adminLogout = async function() {
+            await signOut(auth);
+            closeAdminDashboard();
+        };
+                // VIP Key Validation & First-Use Activation System
+        window.validateAndApplyVipKey = async function(rawKey, silent = false) {
+            if (!rawKey) return false;
+            const cleanKey = rawKey.trim().toUpperCase();
+            const feedbackEl = document.getElementById('vip-key-feedback');
+
+            try {
+                const keyRef = doc(db, "vipKeys", cleanKey);
+                const keySnap = await getDoc(keyRef);
+
+                if (!keySnap.exists()) {
+                    if (!silent && feedbackEl) {
+                        feedbackEl.innerText = "Invalid VIP Key. Please check again.";
+                        feedbackEl.className = "text-[11px] font-bold text-rose-600 block";
+                    }
+                    return false;
+                }
+
+                const data = keySnap.data();
+                if (data.active === false) {
+                    if (!silent && feedbackEl) {
+                        feedbackEl.innerText = "This VIP Key has been disabled.";
+                        feedbackEl.className = "text-[11px] font-bold text-rose-600 block";
+                    }
+                    return false;
+                }
+
+                const now = Date.now();
+                let expiresAt = data.expiresAt || null;
+
+                // Start countdown on first activation
+                if (!data.activatedAt) {
+                    const dur = String(data.duration || "30");
+                    if (dur === "lifetime") {
+                        expiresAt = null;
+                    } else {
+                        const days = parseInt(dur, 10) || 1;
+                        expiresAt = now + (days * 24 * 60 * 60 * 1000);
+                    }
+                    await setDoc(keyRef, {
+                        activatedAt: now,
+                        expiresAt: expiresAt,
+                        lastUsedTool: "kids-certificate-maker"
+                    }, { merge: true });
+                } else if (expiresAt && now > expiresAt) {
+                    if (!silent && feedbackEl) {
+                        feedbackEl.innerText = "This VIP Pass has expired. Please renew.";
+                        feedbackEl.className = "text-[11px] font-bold text-rose-600 block";
+                    }
+                    localStorage.removeItem("gbtk_cert_vip_key");
+                    return false;
+                }
+
+                // Unlock VIP Mode
+                window.isVipUnlocked = true;
+                window.vipExpiryInfo = expiresAt;
+                localStorage.setItem("gbtk_cert_vip_key", cleanKey);
+                updateAccessModeUI();
+
+                if (!silent && feedbackEl) {
+                    feedbackEl.innerText = "VIP Unlocked! Watermark removed for 300 DPI export.";
+                    feedbackEl.className = "text-[11px] font-bold text-emerald-600 block";
+                    setTimeout(() => closeVipUnlockModal(), 900);
+                }
+                return true;
+            } catch (err) {
+                console.error("VIP check error:", err);
+                return false;
+            }
+        };
+
+        window.activateVipKeyFromInput = async function() {
+            const val = document.getElementById('vip-key-input').value;
+            const btn = document.getElementById('activate-vip-btn');
+            btn.disabled = true;
+            btn.innerText = "Checking...";
+            await window.validateAndApplyVipKey(val, false);
+            btn.disabled = false;
+            btn.innerText = "Unlock";
+        };
+
+        // Check URL (?vip=...) or Saved LocalStorage VIP Key on Load
+        (async function initVipFromUrlOrStorage() {
+            const params = new URLSearchParams(window.location.search);
+            const urlVip = params.get("vip");
+            const savedVip = localStorage.getItem("gbtk_cert_vip_key");
+            if (urlVip) {
+                await window.validateAndApplyVipKey(urlVip, true);
+            } else if (savedVip) {
+                await window.validateAndApplyVipKey(savedVip, true);
+            }
+        })();
+
+        // Update UI Badge & Watermark Visibility (VIP or Admin = Clean)
+        window.updateAccessModeUI = function() {
+            const hasCleanAccess = window.isVipUnlocked || window.isAdminLoggedIn;
+            const badge = document.getElementById('vip-status-badge');
+            const badgeText = document.getElementById('vip-status-text');
+            const watermark = document.getElementById('free-watermark-layer');
+            const vipPanel = document.getElementById('vip-export-panel');
+            const freePanel = document.getElementById('free-export-panel');
+
+            if (hasCleanAccess) {
+                badge.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300";
+                badgeText.innerText = window.isAdminLoggedIn ? "ADMIN UNLOCKED (NO WATERMARK)" : "VIP ACTIVE (NO WATERMARK)";
+                watermark.classList.add('hidden');
+                vipPanel.classList.remove('hidden');
+                freePanel.classList.add('hidden');
+            } else {
+                badge.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-200";
+                badgeText.innerText = "FREE MODE (WATERMARK)";
+                watermark.classList.remove('hidden');
+                vipPanel.classList.add('hidden');
+                freePanel.classList.remove('hidden');
+            }
+        };
+
+        // Admin: Generate New VIP Key & Direct Auto-Unlock Link
+        window.generateNewVipLink = async function() {
+            if (!window.isAdminLoggedIn) return alert("Admin login required!");
+            const duration = document.getElementById('admin-vip-duration').value;
+            const note = document.getElementById('admin-vip-note').value.trim();
+
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            const randPart = (len) => Array.from({ length: len }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+            const newKey = `GBTK-${randPart(4)}-${randPart(4)}`;
+
+            try {
+                await setDoc(doc(db, "vipKeys", newKey), {
+                    key: newKey,
+                    duration: duration,
+                    note: note || "Certificate VIP",
+                    active: true,
+                    createdAt: serverTimestamp(),
+                    activatedAt: null,
+                    expiresAt: null
+                });
+
+                const baseUrl = window.location.origin + window.location.pathname;
+                const fullLink = `${baseUrl}?vip=${newKey}`;
+
+                document.getElementById('gen-vip-link-output').value = fullLink;
+                document.getElementById('gen-vip-tier-badge').innerText = duration === "lifetime" ? "LIFETIME" : `${duration} DAY(S)`;
+                document.getElementById('generated-vip-result').classList.remove('hidden');
+                loadRecentVipKeys();
+            } catch (err) {
+                alert("Error generating VIP key: " + err.message);
+            }
+        };
+
+        window.copyGeneratedVipLink = function() {
+            const input = document.getElementById('gen-vip-link-output');
+            input.select();
+            navigator.clipboard.writeText(input.value);
+            alert("VIP Unlock Link copied to clipboard!");
+        };
+
+        async function loadRecentVipKeys() {
+            const listEl = document.getElementById('admin-vip-keys-list');
+            try {
+                const q = query(collection(db, "vipKeys"), orderBy("createdAt", "desc"), limit(15));
+                onSnapshot(q, (snap) => {
+                    if (snap.empty) {
+                        listEl.innerHTML = `<p class="text-slate-400">No VIP keys generated yet.</p>`;
+                        return;
+                    }
+                    const baseUrl = window.location.origin + window.location.pathname;
+                    listEl.innerHTML = snap.docs.map(d => {
+                        const k = d.data();
+                        const status = k.activatedAt ? "Activated" : "Unused";
+                        return `
+                            <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 border border-slate-200">
+                                <div>
+                                    <span class="font-black text-slate-800">${k.key}</span>
+                                    <span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">${k.duration === 'lifetime' ? 'Lifetime' : k.duration + 'd'}</span>
+                                    <div class="text-[10px] text-slate-500">${k.note || ''} • ${status}</div>
+                                </div>
+                                <button onclick="navigator.clipboard.writeText('${baseUrl}?vip=${k.key}'); alert('Copied link for ${k.key}');"
+                                    class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-[11px] font-bold">
+                                    Copy Link
+                                </button>
+                            </div>
+                        `;
+                    }).join('');
+                });
+            } catch (e) {
+                listEl.innerHTML = `<p class="text-rose-500">Error loading keys.</p>`;
+            }
+        }
+                // Admin Tab Switching
+        window.switchAdminTab = function(tabName) {
+            document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.admin-tab-btn').forEach(b => {
+                b.classList.remove('bg-white', 'text-pink-600', 'shadow-sm');
+                b.classList.add('text-slate-600');
+            });
+            document.getElementById(`admin-tab-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.classList.add('bg-white', 'text-pink-600', 'shadow-sm');
+            activeBtn.classList.remove('text-slate-600');
+        };
+
+        // Render Admin Template Image URL Editor Rows
+        window.renderAdminTemplateEditorRows = function() {
+            const container = document.getElementById('admin-templates-editor-list');
+            container.innerHTML = window.certTemplatesList.map((tpl, idx) => `
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 admin-tpl-row">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 flex-1">
+                            <img src="${tpl.img}" class="w-10 h-8 rounded object-cover border border-slate-300 bg-white">
+                            <input type="text" value="${tpl.name}" placeholder="Template Name"
+                                class="admin-tpl-name px-2.5 py-1 text-xs font-bold rounded-lg border border-slate-300 bg-white flex-1">
+                        </div>
+                        <select class="admin-tpl-cat px-2 py-1 text-xs font-bold rounded-lg border border-slate-300 bg-white">
+                            <option value="award" ${tpl.category === 'award' ? 'selected' : ''}>Award</option>
+                            <option value="graduation" ${tpl.category === 'graduation' ? 'selected' : ''}>Graduation</option>
+                            <option value="attendance" ${tpl.category === 'attendance' ? 'selected' : ''}>Attendance</option>
+                        </select>
+                        <button onclick="this.closest('.admin-tpl-row').remove()" class="text-rose-500 hover:text-rose-700 px-1.5">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" value="${tpl.title || ''}" placeholder="Default Title (e.g. YOU ARE AMAZING!)"
+                            class="admin-tpl-title px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-300 bg-white">
+                        <input type="text" value="${tpl.badge || ''}" placeholder="Ribbon Badge Text"
+                            class="admin-tpl-badge px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-300 bg-white">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="text" value="${tpl.img}" placeholder="Background Image URL (GitHub Raw / Direct Link)"
+                            class="admin-tpl-img flex-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white">
+                        <input type="color" value="${tpl.accent || '#ec4899'}" class="admin-tpl-accent w-8 h-7 rounded cursor-pointer border-0">
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        window.addNewTemplateRowAdmin = function() {
+            window.certTemplatesList.push({
+                id: "tpl-" + Date.now(),
+                name: "New Award Template",
+                category: "award",
+                badge: "★ CERTIFICATE OF AWARD ★",
+                title: "CONGRATULATIONS!",
+                accent: "#ec4899",
+                img: "https://images.unsplash.com/photo-1513151233558-d860c5398176?w=1000&q=80"
+            });
+            renderAdminTemplateEditorRows();
+        };
+
+        window.saveAdminTemplatesToFirestore = async function() {
+            if (!window.isAdminLoggedIn) return alert("Admin login required!");
+            const rows = document.querySelectorAll('.admin-tpl-row');
+            const updatedTemplates = [];
+            rows.forEach((row, i) => {
+                const name = row.querySelector('.admin-tpl-name').value.trim() || `Template ${i + 1}`;
+                const category = row.querySelector('.admin-tpl-cat').value;
+                const title = row.querySelector('.admin-tpl-title').value.trim() || "YOU ARE AMAZING!";
+                const badge = row.querySelector('.admin-tpl-badge').value.trim() || "★ GBTK AWARD ★";
+                const img = window.normalizeImgUrl(row.querySelector('.admin-tpl-img').value);
+                const accent = row.querySelector('.admin-tpl-accent').value || "#ec4899";
+                if (img) {
+                    updatedTemplates.push({ id: `tpl-custom-${i}`, name, category, title, badge, img, accent });
+                }
+            });
+            try {
+                await setDoc(certSettingsRef, { templates: updatedTemplates, updatedAt: serverTimestamp() }, { merge: true });
+                alert("All Certificate Template URLs saved live!");
+            } catch (err) {
+                alert("Save failed: " + err.message);
+            }
+        };
+
+        window.resetTemplatesToDefault = async function() {
+            if (!confirm("Reset all certificate templates back to default?")) return;
+            await setDoc(certSettingsRef, { templates: window.DEFAULT_CERT_TEMPLATES }, { merge: true });
+            alert("Templates reset to defaults!");
+        };
+
+        // Render & Save Admin 3D Stickers URLs
+        window.renderAdminStickerEditorRows = function() {
+            const container = document.getElementById('admin-stickers-editor-list');
+            container.innerHTML = window.certStickersList.map((url) => `
+                <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 admin-stk-row">
+                    <img src="${url}" class="w-8 h-8 object-contain bg-white rounded border border-slate-200 p-0.5">
+                    <input type="text" value="${url}" class="admin-stk-url flex-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-300 bg-white">
+                    <button onclick="this.closest('.admin-stk-row').remove()" class="text-rose-500 px-1.5"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('');
+        };
+
+        window.addNewStickerRowAdmin = function() {
+            window.certStickersList.push("https://cdn-icons-png.flaticon.com/512/1828/1828884.png");
+            renderAdminStickerEditorRows();
+        };
+
+        window.saveAdminStickersToFirestore = async function() {
+            if (!window.isAdminLoggedIn) return alert("Admin login required!");
+            const urls = [];
+            document.querySelectorAll('.admin-stk-url').forEach(inp => {
+                const clean = window.normalizeImgUrl(inp.value);
+                if (clean) urls.push(clean);
+            });
+            await setDoc(certSettingsRef, { stickers: urls, updatedAt: serverTimestamp() }, { merge: true });
+            alert("3D Sticker URLs updated live!");
+        };
+
+        // Save Pricing & Wallets
+        window.saveAdminPricingToFirestore = async function() {
+            if (!window.isAdminLoggedIn) return alert("Admin login required!");
+            const pricing = {
+                p1d: document.getElementById('admin-price-1d').value.trim(),
+                p3d: document.getElementById('admin-price-3d').value.trim(),
+                p30d: document.getElementById('admin-price-30d').value.trim(),
+                pLife: document.getElementById('admin-price-life').value.trim(),
+                mmWallet: document.getElementById('admin-mm-wallet').value.trim(),
+                telegramUrl: document.getElementById('admin-telegram-url').value.trim(),
+                checkoutUrl: document.getElementById('admin-checkout-url').value.trim()
+            };
+            await setDoc(certSettingsRef, { pricing, updatedAt: serverTimestamp() }, { merge: true });
+            alert("Pricing & Payment details saved live!");
+        };
+                // Render Template Gallery Grid
+        window.renderTemplateGallery = function(category = 'all') {
+            const grid = document.getElementById('template-gallery-grid');
+            const filtered = category === 'all'
+                ? window.certTemplatesList
+                : window.certTemplatesList.filter(t => t.category === category);
+
+            grid.innerHTML = filtered.map((tpl, idx) => `
+                <button onclick="selectCertificateTemplate('${tpl.id}')"
+                    class="group relative rounded-xl overflow-hidden border-2 border-slate-200 hover:border-pink-500 bg-slate-100 aspect-[4/3] transition shadow-sm">
+                    <img src="${tpl.img}" alt="${tpl.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-900/80 via-slate-900/40 to-transparent px-1.5 py-1 text-left">
+                        <span class="block text-[10px] font-extrabold text-white truncate">${tpl.name}</span>
+                    </div>
+                </button>
+            `).join('');
+
+            // Load first template if canvas has no background yet
+            const bgImg = document.getElementById('cert-bg-image');
+            if (!bgImg.getAttribute('src') && filtered.length > 0) {
+                selectCertificateTemplate(filtered[0].id);
+            }
+        };
+
+        window.filterTemplates = function(cat) {
+            document.querySelectorAll('.tpl-cat-btn').forEach(btn => {
+                btn.classList.remove('bg-pink-500', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-600');
+            });
+            event.target.classList.add('bg-pink-500', 'text-white');
+            event.target.classList.remove('bg-slate-100', 'text-slate-600');
+            renderTemplateGallery(cat);
+        };
+
+        window.selectCertificateTemplate = function(tplId) {
+            const tpl = window.certTemplatesList.find(t => t.id === tplId) || window.certTemplatesList[0];
+            if (!tpl) return;
+            document.getElementById('cert-bg-image').src = tpl.img;
+            if (tpl.title) {
+                document.getElementById('input-cert-title').value = tpl.title;
+                document.getElementById('preview-cert-title').innerText = tpl.title;
+            }
+            if (tpl.badge) {
+                document.getElementById('cert-top-badge').innerText = tpl.badge;
+            }
+            if (tpl.accent) {
+                setAccentColor(tpl.accent);
+            }
+        };
+
+        // Switch Between A4 Landscape & A4 Portrait
+        window.setOrientation = function(mode) {
+            window.currentOrientation = mode;
+            const canvas = document.getElementById('certificate-canvas');
+            const landBtn = document.getElementById('orient-landscape-btn');
+            const portBtn = document.getElementById('orient-portrait-btn');
+            const dimLabel = document.getElementById('canvas-dimension-label');
+
+            if (mode === 'portrait') {
+                canvas.classList.remove('cert-canvas-landscape');
+                canvas.classList.add('cert-canvas-portrait');
+                portBtn.classList.add('bg-white', 'text-pink-600', 'shadow-sm');
+                portBtn.classList.remove('text-slate-600');
+                landBtn.classList.remove('bg-white', 'text-pink-600', 'shadow-sm');
+                landBtn.classList.add('text-slate-600');
+                dimLabel.innerText = "(210 × 297 mm)";
+            } else {
+                canvas.classList.remove('cert-canvas-portrait');
+                canvas.classList.add('cert-canvas-landscape');
+                landBtn.classList.add('bg-white', 'text-pink-600', 'shadow-sm');
+                landBtn.classList.remove('text-slate-600');
+                portBtn.classList.remove('bg-white', 'text-pink-600', 'shadow-sm');
+                portBtn.classList.add('text-slate-600');
+                dimLabel.innerText = "(297 × 210 mm)";
+            }
+        };
+
+        // Live Certificate Text & Style Updates
+        window.updateCertificateText = function() {
+            document.getElementById('preview-cert-title').innerText = document.getElementById('input-cert-title').value;
+            document.getElementById('preview-cert-subtitle').innerText = document.getElementById('input-cert-subtitle').value;
+            document.getElementById('preview-child-name').innerText = document.getElementById('input-child-name').value;
+            document.getElementById('preview-cert-body').innerText = document.getElementById('input-cert-body').value;
+            document.getElementById('preview-cert-date').innerText = document.getElementById('input-cert-date').value;
+            document.getElementById('preview-cert-sign').innerText = document.getElementById('input-cert-sign').value;
+        };
+
+        window.updateCertificateStyle = function() {
+            const fontClass = document.getElementById('select-cert-font').value;
+            const titleEl = document.getElementById('preview-cert-title');
+            const nameEl = document.getElementById('preview-child-name');
+            ['font-fredoka', 'font-pacifico', 'font-playfair', 'font-sans'].forEach(c => {
+                titleEl.classList.remove(c);
+                nameEl.classList.remove(c);
+            });
+            titleEl.classList.add(fontClass);
+            nameEl.classList.add(fontClass);
+        };
+
+        window.setAccentColor = function(hex) {
+            window.currentAccentColor = hex;
+            document.getElementById('custom-accent-picker').value = hex;
+            document.getElementById('cert-top-badge').style.backgroundColor = hex;
+            document.getElementById('preview-cert-title').style.color = hex;
+            document.getElementById('preview-child-name').style.borderColor = hex;
+            document.getElementById('cert-inner-frame').style.borderColor = hex + "66";
+        };
+
+        const samplePresets = [
+            { title: "YOU ARE AMAZING!", sub: "This Certificate is Proudly Awarded to", body: "For showing super effort, kindness, and wonderful progress in learning every day!" },
+            { title: "STAR OF THE WEEK", sub: "Congratulations to our Shining Star", body: "For outstanding participation, creativity, and being a great helper in class!" },
+            { title: "PRE-SCHOOL GRADUATION", sub: "This Diploma Certifies That", body: "Has successfully completed Pre-School and is ready for Kindergarten adventures!" },
+            { title: "SUPER EFFORT AWARD", sub: "Presented with Pride to", body: "For never giving up, trying your very best, and achieving a fantastic milestone!" }
+        ];
+        let presetIdx = 0;
+        window.applyQuickPresetText = function() {
+            presetIdx = (presetIdx + 1) % samplePresets.length;
+            const p = samplePresets[presetIdx];
+            document.getElementById('input-cert-title').value = p.title;
+            document.getElementById('input-cert-subtitle').value = p.sub;
+            document.getElementById('input-cert-body').value = p.body;
+            updateCertificateText();
+        };
+                // Child Photo Upload & AI Background Removal State
+        let currentChildPhotoDataUrl = null;
+        let selfieSegmentation = null;
+
+        window.handleChildPhotoUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentChildPhotoDataUrl = e.target.result;
+                renderChildPhotoOnCanvas(currentChildPhotoDataUrl, 'circle');
+                document.getElementById('ai-remove-bg-btn').disabled = false;
+                document.getElementById('photo-controls-bar').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        };
+
+        function renderChildPhotoOnCanvas(imgSrc, shape = 'circle') {
+            const layer = document.getElementById('interactive-elements-layer');
+            let photoBox = document.getElementById('draggable-child-photo');
+            if (!photoBox) {
+                photoBox = document.createElement('div');
+                photoBox.id = 'draggable-child-photo';
+                photoBox.className = 'draggable-element';
+                photoBox.style.left = '24px';
+                photoBox.style.top = '24px';
+                photoBox.style.width = '115px';
+                photoBox.style.height = '115px';
+                layer.appendChild(photoBox);
+                makeElementDraggable(photoBox);
+            }
+            photoBox.innerHTML = `<img src="${imgSrc}" class="w-full h-full object-cover pointer-events-none">`;
+            setPhotoShape(shape);
+            selectDraggableElement(photoBox);
+        }
+
+        window.setPhotoShape = function(shape) {
+            const photoBox = document.getElementById('draggable-child-photo');
+            if (!photoBox) return;
+            const img = photoBox.querySelector('img');
+            photoBox.classList.remove('rounded-full', 'rounded-2xl', 'border-4', 'border-white', 'shadow-lg', 'bg-white');
+            img.classList.remove('rounded-full', 'rounded-2xl', 'object-cover', 'object-contain');
+
+            if (shape === 'circle') {
+                photoBox.classList.add('rounded-full', 'border-4', 'border-white', 'shadow-lg', 'bg-white');
+                img.classList.add('rounded-full', 'object-cover');
+            } else if (shape === 'rounded') {
+                photoBox.classList.add('rounded-2xl', 'border-4', 'border-white', 'shadow-lg', 'bg-white');
+                img.classList.add('rounded-2xl', 'object-cover');
+            } else {
+                img.classList.add('object-contain');
+            }
+        };
+
+        window.removeChildPhoto = function() {
+            const photoBox = document.getElementById('draggable-child-photo');
+            if (photoBox) photoBox.remove();
+            currentChildPhotoDataUrl = null;
+            document.getElementById('ai-remove-bg-btn').disabled = true;
+            document.getElementById('photo-controls-bar').classList.add('hidden');
+            document.getElementById('selected-item-toolbar').classList.add('hidden');
+        };
+
+        // One-Click AI Background Removal via MediaPipe Selfie Segmentation
+        window.removeChildPhotoBackground = async function() {
+            if (!currentChildPhotoDataUrl) return;
+            const btn = document.getElementById('ai-remove-bg-btn');
+            const btnText = document.getElementById('ai-bg-btn-text');
+            btn.disabled = true;
+            btnText.innerText = "Removing BG...";
+
+            try {
+                const img = new Image();
+                img.crossOrigin = "anonymous";
+                img.src = currentChildPhotoDataUrl;
+                await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+
+                if (!selfieSegmentation) {
+                    selfieSegmentation = new SelfieSegmentation({
+                        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
+                    });
+                    selfieSegmentation.setOptions({ modelSelection: 1 });
+                }
+
+                selfieSegmentation.onResults((results) => {
+                    const outCanvas = document.createElement('canvas');
+                    outCanvas.width = img.naturalWidth;
+                    outCanvas.height = img.naturalHeight;
+                    const ctx = outCanvas.getContext('2d');
+
+                    ctx.save();
+                    ctx.clearRect(0, 0, outCanvas.width, outCanvas.height);
+                    ctx.drawImage(results.segmentationMask, 0, 0, outCanvas.width, outCanvas.height);
+                    ctx.globalCompositeOperation = 'source-in';
+                    ctx.drawImage(results.image, 0, 0, outCanvas.width, outCanvas.height);
+                    ctx.restore();
+
+                    const cutoutUrl = outCanvas.toDataURL('image/png');
+                    renderChildPhotoOnCanvas(cutoutUrl, 'cutout');
+                    btn.disabled = false;
+                    btnText.innerText = "AI Remove BG";
+                });
+
+                await selfieSegmentation.send({ image: img });
+            } catch (err) {
+                console.error("AI BG removal failed:", err);
+                alert("AI Background removal could not process this photo. Please try a clear portrait photo.");
+                btn.disabled = false;
+                btnText.innerText = "AI Remove BG";
+            }
+        };
+                // Render 3D Clay Stickers Picker
+        window.renderStickersPicker = function() {
+            const grid = document.getElementById('stickers-picker-grid');
+            grid.innerHTML = window.certStickersList.map((url, idx) => `
+                <button onclick="addStickerToCanvas('${url}')"
+                    class="p-1.5 rounded-xl bg-white hover:bg-pink-50 border border-slate-200 hover:border-pink-400 flex items-center justify-center transition shadow-xs">
+                    <img src="${url}" alt="Sticker ${idx + 1}" crossorigin="anonymous" class="w-8 h-8 object-contain">
+                </button>
+            `).join('');
+        };
+
+        // Add Draggable 3D Sticker to Certificate Canvas
+        window.addStickerToCanvas = function(url) {
+            const layer = document.getElementById('interactive-elements-layer');
+            const id = 'stk-' + Date.now() + '-' + Math.floor(Math.random() * 100);
+            const el = document.createElement('div');
+            el.id = id;
+            el.className = 'draggable-element sticker-item';
+            el.style.width = '84px';
+            el.style.height = '84px';
+            el.style.left = (45 + Math.floor(Math.random() * 60)) + 'px';
+            el.style.top = (45 + Math.floor(Math.random() * 60)) + 'px';
+            el.innerHTML = `<img src="${url}" crossorigin="anonymous" class="w-full h-full object-contain pointer-events-none drop-shadow">`;
+
+            layer.appendChild(el);
+            makeElementDraggable(el);
+            selectDraggableElement(el);
+        };
+
+        // Touch & Mouse Dragging Logic for Mobile & Desktop
+        window.makeElementDraggable = function(el) {
+            let isDragging = false;
+            let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+            const onPointerDown = (e) => {
+                e.stopPropagation();
+                selectDraggableElement(el);
+                isDragging = true;
+                const pt = e.touches ? e.touches[0] : e;
+                startX = pt.clientX;
+                startY = pt.clientY;
+                origLeft = parseFloat(el.style.left) || 0;
+                origTop = parseFloat(el.style.top) || 0;
+            };
+
+            const onPointerMove = (e) => {
+                if (!isDragging) return;
+                const pt = e.touches ? e.touches[0] : e;
+                const dx = pt.clientX - startX;
+                const dy = pt.clientY - startY;
+                el.style.left = (origLeft + dx) + 'px';
+                el.style.top = (origTop + dy) + 'px';
+            };
+
+            const onPointerUp = () => {
+                isDragging = false;
+            };
+
+            el.addEventListener('mousedown', onPointerDown);
+            el.addEventListener('touchstart', onPointerDown, { passive: true });
+            window.addEventListener('mousemove', onPointerMove);
+            window.addEventListener('touchmove', onPointerMove, { passive: true });
+            window.addEventListener('mouseup', onPointerUp);
+            window.addEventListener('touchend', onPointerUp);
+        };
+
+        window.selectDraggableElement = function(el) {
+            document.querySelectorAll('.draggable-element').forEach(item => item.classList.remove('selected'));
+            el.classList.add('selected');
+            window.selectedElementId = el.id;
+
+            const toolbar = document.getElementById('selected-item-toolbar');
+            const slider = document.getElementById('selected-size-slider');
+            toolbar.classList.remove('hidden');
+            slider.value = parseInt(el.style.width, 10) || 90;
+        };
+
+        window.deselectAllElements = function(e) {
+            if (e.target.id === 'certificate-canvas' || e.target.id === 'interactive-elements-layer') {
+                document.querySelectorAll('.draggable-element').forEach(item => item.classList.remove('selected'));
+                window.selectedElementId = null;
+                document.getElementById('selected-item-toolbar').classList.add('hidden');
+            }
+        };
+
+        window.resizeSelectedElement = function(val) {
+            if (!window.selectedElementId) return;
+            const el = document.getElementById(window.selectedElementId);
+            if (el) {
+                el.style.width = val + 'px';
+                el.style.height = val + 'px';
+            }
+        };
+
+        window.deleteSelectedElement = function() {
+            if (!window.selectedElementId) return;
+            const el = document.getElementById(window.selectedElementId);
+            if (el) el.remove();
+            window.selectedElementId = null;
+            document.getElementById('selected-item-toolbar').classList.add('hidden');
+        };
+
+        window.clearAllStickers = function() {
+            document.querySelectorAll('.sticker-item').forEach(s => s.remove());
+            window.selectedElementId = null;
+            document.getElementById('selected-item-toolbar').classList.add('hidden');
+        };
+
+        window.resetCertificateLayout = function() {
+            clearAllStickers();
+            removeChildPhoto();
+            if (window.certTemplatesList.length > 0) {
+                selectCertificateTemplate(window.certTemplatesList[0].id);
+            }
+        };
+                // Modal Open / Close Helpers
+        window.openVipUnlockModal = () => document.getElementById('vip-unlock-modal').classList.remove('hidden');
+        window.closeVipUnlockModal = () => document.getElementById('vip-unlock-modal').classList.add('hidden');
+
+        window.openDownloadChoiceModal = function() {
+            updateAccessModeUI();
+            document.getElementById('download-choice-modal').classList.remove('hidden');
+        };
+        window.closeDownloadChoiceModal = () => document.getElementById('download-choice-modal').classList.add('hidden');
+
+        // High-Res 300 DPI PNG & A4 PDF Export (With or Without Watermark)
+        window.exportCertificate = async function(format = 'png', forceWatermark = false) {
+            const hasCleanAccess = (window.isVipUnlocked || window.isAdminLoggedIn) && !forceWatermark;
+            const canvasEl = document.getElementById('certificate-canvas');
+            const watermarkEl = document.getElementById('free-watermark-layer');
+
+            // Hide selection outlines before export
+            document.querySelectorAll('.draggable-element').forEach(item => item.classList.remove('selected'));
+
+            // Toggle watermark strictly based on Free vs VIP/Admin
+            if (hasCleanAccess) {
+                watermarkEl.classList.add('hidden');
+            } else {
+                watermarkEl.classList.remove('hidden');
+            }
+
+            try {
+                const capturedCanvas = await html2canvas(canvasEl, {
+                    scale: hasCleanAccess ? 3.5 : 2,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: '#ffffff'
+                });
+
+                const childSlug = (document.getElementById('input-child-name').value || 'kids-certificate')
+                    .trim()
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '-');
+                const suffix = hasCleanAccess ? 'VIP-300DPI' : 'FREE-SAMPLE';
+
+                if (format === 'png') {
+                    const link = document.createElement('a');
+                    link.download = `GBTK-${childSlug}-${suffix}.png`;
+                    link.href = capturedCanvas.toDataURL('image/png', 1.0);
+                    link.click();
+                } else {
+                    const { jsPDF } = window.jspdf;
+                    const isPortrait = window.currentOrientation === 'portrait';
+                    const pdf = new jsPDF({
+                        orientation: isPortrait ? 'portrait' : 'landscape',
+                        unit: 'mm',
+                        format: 'a4'
+                    });
+                    const pageW = isPortrait ? 210 : 297;
+                    const pageH = isPortrait ? 297 : 210;
+                    const imgData = capturedCanvas.toDataURL('image/jpeg', 0.98);
+                    pdf.addImage(imgData, 'JPEG', 0, 0, pageW, pageH);
+                    pdf.save(`GBTK-${childSlug}-${suffix}.pdf`);
+                }
+
+                closeDownloadChoiceModal();
+            } catch (err) {
+                console.error("Export error:", err);
+                alert("Export failed. Please check that template images allow CORS or use GitHub Raw URLs.");
+            } finally {
+                updateAccessModeUI();
+            }
+        };
+
+        // Initial Render on Page Load
+        renderTemplateGallery('all');
+        renderStickersPicker();
+        updateAccessModeUI();
+    </script>
+</body>
+</html>
