@@ -51,18 +51,21 @@
       overflow: hidden;
       transition: all 0.25s ease;
     }
-    .camera-cutout {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      background: #f1f5f9;
-      border: 2px dashed #64748b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 9px;
-      font-weight: 700;
-      color: #64748b;
+.camera-cutout {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 35;
+  background: #ffffff;
+  border: 2px dashed #475569;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: #475569;
+}
+
       z-index: 30;
       pointer-events: none;
     }
@@ -265,31 +268,29 @@
         </div>
       </div>
 
-      <!-- TAB 2: Photo Upload & AI BG Remover -->
-      <div id="panel-photo" class="tool-panel hidden bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-        <label class="block text-xs font-bold text-slate-700">Upload Your Photo / Pet / Idol</label>
-        <label class="flex flex-col items-center justify-center p-4 border-2 border-dashed border-pink-300 rounded-xl bg-pink-50/50 cursor-pointer hover:bg-pink-50">
-          <span class="text-2xl mb-1">📸</span>
-          <span class="text-xs font-bold text-pink-700">Tap to Choose Photo</span>
-          <span class="text-[10px] text-slate-500">Auto Die-cut White Sticker Border Supported</span>
-          <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden">
-        </label>
+<!-- TAB 2: Photo Upload & AI BG Remover -->
+<div id="panel-photo" class="tool-panel hidden bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+  <label class="block text-xs font-bold text-slate-700">1. Upload Your Photo / Family / Pet</label>
+  <label class="flex flex-col items-center justify-center p-4 border-2 border-dashed border-pink-300 rounded-xl bg-pink-50/40 cursor-pointer hover:bg-pink-50 transition">
+    <span class="text-2xl mb-1">📸</span>
+    <span class="text-xs font-bold text-pink-700">Tap to Choose Photo</span>
+    <span class="text-[10px] text-slate-500">Supports Portrait, Family & Pet Photos</span>
+    <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden">
+  </label>
 
-        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-700">🪄 Magic White BG Remover</span>
-            <button onclick="removeWhiteBgFromSelected()" class="px-3 py-1 bg-violet-600 text-white rounded-lg text-xs font-bold shadow-sm">
-              Remove White BG
-            </button>
-          </div>
-          <div class="flex items-center justify-between pt-1 border-t border-slate-200">
-            <span class="text-xs font-bold text-slate-700">🤍 Die-Cut Sticker Outline</span>
-            <button onclick="toggleStickerBorder()" class="px-3 py-1 bg-pink-600 text-white rounded-lg text-xs font-bold shadow-sm">
-              Toggle White Border
-            </button>
-          </div>
-        </div>
-      </div>
+  <div class="grid grid-cols-2 gap-2 pt-1">
+    <button id="ai-bg-btn" onclick="removeAiBgFromSelected()" class="py-2.5 px-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl text-[11px] font-bold shadow-sm hover:opacity-95 flex items-center justify-center gap-1">
+      ✨ AI Remove BG
+    </button>
+    <button onclick="deleteSelected()" class="py-2.5 px-2 bg-red-50 text-red-600 border border-red-200 rounded-xl text-[11px] font-bold hover:bg-red-100 flex items-center justify-center gap-1">
+      🗑️ Delete Photo
+    </button>
+  </div>
+  <p id="ai-bg-status" class="hidden text-[10px] text-center font-medium text-indigo-600 bg-indigo-50 py-1.5 px-2 rounded-lg">
+    ⏳ AI is removing background... (First time takes ~10-15 sec)
+  </p>
+</div>
+
 
       <!-- TAB 3: 3D Clay & Cute Stickers -->
       <div id="panel-sticker" class="tool-panel hidden bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
@@ -826,28 +827,42 @@
       if (img) img.classList.toggle("die-cut-sticker");
     }
 
-    function removeWhiteBgFromSelected() {
-      if (!selectedEl) return alert("Please tap a photo on the A4 sheet first.");
-      const img = selectedEl.querySelector("img");
-      if (!img) return;
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
-      const tempImg = new Image();
-      tempImg.crossOrigin = "anonymous";
-      tempImg.onload = () => {
-        canvas.width = tempImg.width;
-        canvas.height = tempImg.height;
-        ctx.drawImage(tempImg, 0, 0);
-        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const d = imgData.data;
-        for (let i = 0; i < d.length; i += 4) {
-          if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) d[i + 3] = 0;
-        }
-        ctx.putImageData(imgData, 0, 0);
-        img.src = canvas.toDataURL("image/png");
-      };
-      tempImg.src = img.src;
+    async function removeAiBgFromSelected() {
+  if (!selectedEl) return alert("ကျေးဇူးပြု၍ ပုံကို အရင်နှိပ်ရွေးပေးပါ (Tap the photo on the sheet first)။");
+  const img = selectedEl.querySelector("img");
+  if (!img) return;
+
+  const btn = document.getElementById("ai-bg-btn");
+  const statusEl = document.getElementById("ai-bg-status");
+  
+  try {
+    btn.disabled = true;
+    btn.classList.add("opacity-60");
+    statusEl.classList.remove("hidden");
+    statusEl.textContent = "⏳ AI is removing background... Please wait...";
+
+    // Load AI Background Removal Library dynamically (No API Key needed)
+    if (!window.imglyRemoveBackground) {
+      const module = await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm");
+      window.imglyRemoveBackground = module.removeBackground;
     }
+
+    const blob = await window.imglyRemoveBackground(img.src);
+    const cleanUrl = URL.createObjectURL(blob);
+    img.src = cleanUrl;
+
+    statusEl.textContent = "✅ Background removed!";
+    setTimeout(() => statusEl.classList.add("hidden"), 2500);
+  } catch (err) {
+    console.error("AI BG Removal Error:", err);
+    alert("AI BG Remove လုပ်ရာတွင် အခက်အခဲရှိနေပါသည်။ အင်တာနက်လိုင်း စစ်ဆေးပြီး ထပ်စမ်းကြည့်ပါ။");
+    statusEl.classList.add("hidden");
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove("opacity-60");
+  }
+}
+
 
     function bringForward() {
       if (selectedEl) document.getElementById("elements-layer").appendChild(selectedEl);
