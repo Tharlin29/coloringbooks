@@ -1532,14 +1532,20 @@ if (heroBg && fyBg) {
       }
     }
 
-    function logoutAdmin() {
+        async function logoutAdmin() {
       const panel = document.getElementById('admin-pass-panel');
       const loginModal = document.getElementById('admin-login-modal');
+      try {
+        await auth.signOut();
+      } catch (e) {}
       if (panel) panel.style.display = 'none';
-      if (loginModal) loginModal.style.display = 'block';
-      auth.signOut().catch(() => {});
+      if (loginModal) loginModal.style.display = 'none';
+      if (window.location.search.includes('admin=1')) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
       alert('✅ Admin အကောင့်မှ Logout ထွက်ပြီးပါပြီ။');
     }
+
           let customCalTemplates = [];
 
     function renderAdminCalTplList() {
