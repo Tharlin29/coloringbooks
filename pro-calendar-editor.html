@@ -842,8 +842,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
-      if (params.get('admin') === '1') document.getElementById('admin-pass-panel').style.display = 'block';
-      const passParam = params.get('pass');
+            const passParam = params.get('pass');
       if (passParam) {
         const exp = validatePassToken(passParam);
         if (exp && exp > Date.now()) {
@@ -1586,29 +1585,43 @@ if (heroBg && fyBg) {
         </button>
       `).join('');
     }
-
     function applyCustomCalTemplate(i) {
       const t = customCalTemplates[i];
       if (!t) return;
-      if (t.mode === 'fullyear' && typeof switchLayoutMode === 'function') switchLayoutMode('fullyear');
-      else if (typeof switchLayoutMode === 'function') switchLayoutMode('monthly');
+      if (t.mode === 'fullyear' && typeof switchCalendarLayoutMode === 'function') switchCalendarLayoutMode('fullyear');
+      else if (typeof switchCalendarLayoutMode === 'function') switchCalendarLayoutMode('monthly');
 
-      const sheet = document.getElementById('calendarSheet') || document.querySelector('.calendar-sheet, .poster-sheet');
+      const sheet = document.getElementById(t.mode === 'fullyear' ? 'full-year-sheet' : 'calendar-sheet');
+      const bodyEl = document.querySelector('#calendar-sheet .cal-body');
+      const heroEl = document.getElementById('calHero');
+      const bgImg = document.getElementById('hero-bg-img');
+
       if (sheet) {
         if (t.img) {
-          sheet.style.backgroundImage = `url('${t.img}')`;
-          sheet.style.backgroundSize = 'cover';
-          sheet.style.backgroundPosition = 'center';
+          if (t.mode === 'fullyear') {
+            sheet.style.backgroundImage = `url('${t.img}')`;
+            sheet.style.backgroundSize = 'cover';
+            sheet.style.backgroundPosition = 'center';
+          } else if (bgImg) {
+            bgImg.src = t.img;
+            bgImg.style.display = 'block';
+          }
         } else {
-          sheet.style.backgroundImage = `linear-gradient(180deg, ${t.bg1} 0%, ${t.bg2} 100%)`;
+          if (bgImg && t.mode !== 'fullyear') bgImg.style.display = 'none';
+          const grad = `linear-gradient(180deg, ${t.bg1} 0%, ${t.bg2} 100%)`;
+          sheet.style.backgroundImage = grad;
+          if (bodyEl && t.mode !== 'fullyear') bodyEl.style.background = grad;
+          if (heroEl && t.mode !== 'fullyear') heroEl.style.background = grad;
         }
         sheet.style.color = t.textColor || '#1e293b';
       }
-      document.querySelectorAll('.month-title, .cal-header, .fy-title, .fy-m-name').forEach(el => {
+      document.getElementById('accentColor').value = t.accent;
+      if (typeof updateCalStyles === 'function') updateCalStyles();
+      document.querySelectorAll('.cal-month-title, .fy-greeting, .fy-year-big').forEach(el => {
         el.style.color = t.accent;
-      }      });
+      });
     }
-    
+
                  function addOrUpdateCalTemplate() {
       const name = document.getElementById('calTplName').value.trim();
       const img = document.getElementById('calTplImg').value.trim();
