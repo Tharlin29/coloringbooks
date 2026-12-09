@@ -8,6 +8,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyBS6G-mexA_toDRo9RAAFDm1_ExtZj_PMc",
@@ -339,7 +341,41 @@
   </style>
 </head>
 <body>
-
+  <!-- Admin Gmail Login Modal (Opens via ?admin=1) -->
+  <div id="admin-login-modal" style="max-width:420px; margin:0 auto 16px auto; background:#1e293b; border:2px solid #f59e0b; border-radius:18px; padding:20px; display:none; box-shadow:0 15px 35px rgba(0,0,0,0.5);">
+    <div style="text-align:center; margin-bottom:12px;">
+      <strong style="color:#fbbf24; font-size:1.1rem;">🔐 GBTK Admin Gmail Login</strong>
+      <p style="font-size:0.78rem; color:#94a3b8; margin-top:4px;">Admin Panel ဖွင့်ရန် Admin Gmail နှင့် Password ထည့်ပါ</p>
+    </div>
+    <div style="margin-bottom:10px;">
+      <input type="email" id="admLoginEmail" placeholder="Admin Gmail" style="width:100%; padding:10px 12px; border-radius:10px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.85rem;">
+    </div>
+    <div style="margin-bottom:12px;">
+      <input type="password" id="admLoginPass" placeholder="Password" style="width:100%; padding:10px 12px; border-radius:10px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.85rem;">
+    </div>
+    <button type="button" id="btnAdmLogin" onclick="loginAdminWithGmail()" style="width:100%; background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:none; padding:11px; border-radius:10px; font-weight:800; font-size:0.9rem; cursor:pointer;">
+      🔓 Sign In to Admin Panel
+    </button>
+    <div id="admLoginErr" style="color:#f87171; font-size:0.78rem; margin-top:8px; text-align:center; display:none;"></div>
+    </div>
+          <!-- Admin Gmail Login Modal (Opens via ?admin=1) -->
+  <div id="admin-login-modal" style="max-width:420px; margin:0 auto 16px auto; background:#1e293b; border:2px solid #f59e0b; border-radius:18px; padding:20px; display:none; box-shadow:0 15px 35px rgba(0,0,0,0.5);">
+    <div style="text-align:center; margin-bottom:12px;">
+      <strong style="color:#fbbf24; font-size:1.1rem;">🔐 GBTK Admin Gmail Login</strong>
+      <p style="font-size:0.78rem; color:#94a3b8; margin-top:4px;">Admin Panel ဖွင့်ရန် Admin Gmail နှင့် Password ထည့်ပါ</p>
+    </div>
+    <div style="margin-bottom:10px;">
+      <input type="email" id="admLoginEmail" placeholder="Admin Gmail" style="width:100%; padding:10px 12px; border-radius:10px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.85rem;">
+    </div>
+    <div style="margin-bottom:12px;">
+      <input type="password" id="admLoginPass" placeholder="Password" style="width:100%; padding:10px 12px; border-radius:10px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.85rem;">
+    </div>
+    <button type="button" id="btnAdmLogin" onclick="loginAdminWithGmail()" style="width:100%; background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:none; padding:11px; border-radius:10px; font-weight:800; font-size:0.9rem; cursor:pointer;">
+      🔓 Sign In to Admin Panel
+    </button>
+    <div id="admLoginErr" style="color:#f87171; font-size:0.78rem; margin-top:8px; text-align:center; display:none;"></div>
+  </div>
+  
   <!-- Admin Control Center (?admin=1) -->
   <div id="admin-pass-panel">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; border-bottom:1px solid #334155; padding-bottom:10px;">
@@ -350,6 +386,10 @@
       <button onclick="generateSevenDayLink()" style="background:#10b981; color:#fff; border:none; padding:9px 14px; border-radius:10px; font-weight:700; cursor:pointer;">
         ⚡ Generate 7-Day Pass Link
       </button>
+            <button type="button" onclick="logoutAdmin()" style="background:#ef4444; color:#fff; border:none; padding:9px 14px; border-radius:10px; font-weight:700; cursor:pointer; margin-left:6px;">
+        🚪 Logout
+            </button>
+      
     </div>
 
     <div id="generated-link-box" style="margin-bottom:12px; display:none;">
@@ -399,7 +439,44 @@
       </div>
       <div id="adminDesignList" style="display:flex; flex-direction:column; gap:5px; max-height:150px; overflow-y:auto;"></div>
     </div>
-
+    <!-- NEW: Admin Calendar Style & Color Template Creator -->
+    <div style="background:#0f172a; border:1.5px solid #ec4899; border-radius:12px; padding:12px; margin-bottom:12px;">
+      <div style="font-weight:800; color:#f472b6; font-size:0.88rem; margin-bottom:8px;">
+        🗓️ Add / Edit Styled Calendar Templates (Monthly & Full-Year)
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-bottom:8px;">
+        <input type="text" id="calTplName" placeholder="Template Name (e.g. 🌸 Pastel Floral)" style="padding:8px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.8rem;">
+        <input type="text" id="calTplImg" placeholder="Optional BG Image URL (https://...)" style="padding:8px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.8rem;">
+        <select id="calTplMode" style="padding:8px; border-radius:8px; background:#1e293b; color:#fde047; border:1px solid #475569; font-size:0.8rem; font-weight:700;">
+          <option value="monthly">📅 Default: Monthly View</option>
+          <option value="fullyear">🗓️ Default: 12-Month Poster</option>
+        </select>
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap:8px; margin-bottom:8px; align-items:center;">
+        <div style="display:flex; align-items:center; gap:5px;">
+          <span style="font-size:0.72rem; color:#94a3b8;">BG Top:</span>
+          <input type="color" id="calTplBg1" value="#fff1f2" style="height:30px; width:40px;">
+        </div>
+        <div style="display:flex; align-items:center; gap:5px;">
+          <span style="font-size:0.72rem; color:#94a3b8;">BG Bottom:</span>
+          <input type="color" id="calTplBg2" value="#fce7f3" style="height:30px; width:40px;">
+        </div>
+        <div style="display:flex; align-items:center; gap:5px;">
+          <span style="font-size:0.72rem; color:#94a3b8;">Header/Accent:</span>
+          <input type="color" id="calTplAccent" value="#db2777" style="height:30px; width:40px;">
+        </div>
+        <div style="display:flex; align-items:center; gap:5px;">
+          <span style="font-size:0.72rem; color:#94a3b8;">Grid Text:</span>
+          <input type="color" id="calTplText" value="#1e293b" style="height:30px; width:40px;">
+        </div>
+        <button type="button" id="btnSaveCalTpl" onclick="addOrUpdateCalTemplate()" style="background:#ec4899; color:#fff; border:none; padding:8px 12px; border-radius:8px; font-weight:800; font-size:0.8rem; cursor:pointer;">
+          + Add Template
+        </button>
+      </div>
+      <input type="hidden" id="editCalTplIndex" value="-1">
+      <div id="adminCalTplList" style="display:flex; flex-direction:column; gap:6px; max-height:160px; overflow-y:auto;"></div>
+    </div>
+    
     <button onclick="saveAdminPromoSettings()" style="width:100%; background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:none; padding:11px; border-radius:10px; font-weight:800; cursor:pointer;">
       💾 Save & Publish Live Calendar Settings
     </button>
@@ -1406,7 +1483,192 @@ if (heroBg && fyBg) {
       }
       document.getElementById('fyMonthsGrid').innerHTML = allHtml;
                                                                  }
-        
+            const auth = firebase.auth();
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const isAdminQuery = params.get('admin') === '1';
+      const panel = document.getElementById('admin-pass-panel');
+      const loginModal = document.getElementById('admin-login-modal');
+
+      if (panel) panel.style.display = 'none';
+      if (loginModal) loginModal.style.display = 'none';
+      if (!isAdminQuery) return;
+
+      if (loginModal) loginModal.style.display = 'block';
+      auth.onAuthStateChanged((user) => {
+        if (user) {
+          if (loginModal) loginModal.style.display = 'none';
+          if (panel) panel.style.display = 'block';
+        } else {
+          if (panel) panel.style.display = 'none';
+          if (loginModal) loginModal.style.display = 'block';
+        }
+      });
+    });
+
+    async function loginAdminWithGmail() {
+      const email = document.getElementById('admLoginEmail').value.trim();
+      const pass = document.getElementById('admLoginPass').value;
+      const errBox = document.getElementById('admLoginErr');
+      const btn = document.getElementById('btnAdmLogin');
+      if (!email || !pass) {
+        errBox.style.display = 'block';
+        errBox.innerText = 'Gmail နှင့် Password နှစ်ခုလုံး ဖြည့်ပါခင်ဗျာ။';
+        return;
+      }
+      btn.disabled = true; btn.innerText = '⏳ Checking...'; errBox.style.display = 'none';
+      try {
+        await auth.signInWithEmailAndPassword(email, pass);
+        document.getElementById('admin-login-modal').style.display = 'none';
+        document.getElementById('admin-pass-panel').style.display = 'block';
+      } catch (err) {
+        errBox.style.display = 'block';
+        errBox.innerText = '❌ Login မအောင်မြင်ပါ: ' + (err.message || 'Gmail သို့မဟုတ် Password မှားယွင်းနေပါသည်');
+      } finally {
+        btn.disabled = false; btn.innerText = '🔓 Sign In to Admin Panel';
+      }
+    }
+
+    function logoutAdmin() {
+      const panel = document.getElementById('admin-pass-panel');
+      const loginModal = document.getElementById('admin-login-modal');
+      if (panel) panel.style.display = 'none';
+      if (loginModal) loginModal.style.display = 'block';
+      auth.signOut().catch(() => {});
+      alert('✅ Admin အကောင့်မှ Logout ထွက်ပြီးပါပြီ။');
+    }
+          let customCalTemplates = [];
+
+    function renderAdminCalTplList() {
+      const listEl = document.getElementById('adminCalTplList');
+      if (!listEl) return;
+      if (!customCalTemplates.length) {
+        listEl.innerHTML = '<div style="font-size:0.75rem; color:#94a3b8; padding:4px;">Custom Calendar Template မထည့်ရသေးပါ။ အပေါ်မှ ထည့်သွင်းနိုင်ပါသည်။</div>';
+        return;
+      }
+      listEl.innerHTML = customCalTemplates.map((t, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:6px 10px; border-radius:8px; border:1px solid #334155; font-size:0.78rem;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="display:inline-block; width:14px; height:14px; border-radius:4px; background:linear-gradient(135deg, ${t.bg1}, ${t.bg2}); border:1px solid ${t.accent};"></span>
+            <strong style="color:#f8fafc;">${t.name}</strong>
+            <span style="color:#94a3b8; font-size:0.7rem;">(${t.mode === 'fullyear' ? '12-Month' : 'Monthly'})</span>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" onclick="editCalTemplate(${i})" style="background:#3b82f6; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:0.72rem; cursor:pointer;">Edit</button>
+            <button type="button" onclick="deleteCalTemplate(${i})" style="background:#ef4444; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:0.72rem; cursor:pointer;">Del</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCustomCalButtons() {
+      let bar = document.getElementById('customCalTemplateBar');
+      if (!bar) {
+        const modeBar = document.querySelector('.layout-switch-bar');
+        if (!modeBar) return;
+        bar = document.createElement('div');
+        bar.id = 'customCalTemplateBar';
+        bar.style.cssText = 'display:flex; flex-wrap:wrap; gap:6px; margin:10px 0;';
+        modeBar.parentNode.insertBefore(bar, modeBar.nextSibling);
+      }
+      bar.innerHTML = customCalTemplates.map((t, i) => `
+        <button type="button" onclick="applyCustomCalTemplate(${i})" style="background:linear-gradient(135deg, ${t.bg1}, ${t.bg2}); color:${t.textColor || '#1e293b'}; border:1.5px solid ${t.accent}; padding:6px 10px; border-radius:999px; font-size:0.76rem; font-weight:800; cursor:pointer;">
+          ${t.name}
+        </button>
+      `).join('');
+    }
+
+    function applyCustomCalTemplate(i) {
+      const t = customCalTemplates[i];
+      if (!t) return;
+      if (t.mode === 'fullyear' && typeof switchLayoutMode === 'function') switchLayoutMode('fullyear');
+      else if (typeof switchLayoutMode === 'function') switchLayoutMode('monthly');
+
+      const sheet = document.getElementById('calendarSheet') || document.querySelector('.calendar-sheet, .poster-sheet');
+      if (sheet) {
+        if (t.img) {
+          sheet.style.backgroundImage = `url('${t.img}')`;
+          sheet.style.backgroundSize = 'cover';
+          sheet.style.backgroundPosition = 'center';
+        } else {
+          sheet.style.backgroundImage = `linear-gradient(180deg, ${t.bg1} 0%, ${t.bg2} 100%)`;
+        }
+        sheet.style.color = t.textColor || '#1e293b';
+      }
+      document.querySelectorAll('.month-title, .cal-header, .fy-title, .fy-m-name').forEach(el => {
+        el.style.color = t.accent;
+      }
+                 function addOrUpdateCalTemplate() {
+      const name = document.getElementById('calTplName').value.trim();
+      const img = document.getElementById('calTplImg').value.trim();
+      const mode = document.getElementById('calTplMode').value;
+      const bg1 = document.getElementById('calTplBg1').value;
+      const bg2 = document.getElementById('calTplBg2').value;
+      const accent = document.getElementById('calTplAccent').value;
+      const textColor = document.getElementById('calTplText').value;
+      const editIdx = parseInt(document.getElementById('editCalTplIndex').value, 10);
+
+      if (!name) return alert('Template နာမည် ထည့်ပေးပါခင်ဗျာ။');
+
+      const item = { name, img, mode, bg1, bg2, accent, textColor };
+      if (editIdx >= 0) {
+        customCalTemplates[editIdx] = item;
+        document.getElementById('editCalTplIndex').value = '-1';
+        document.getElementById('btnSaveCalTpl').innerText = '+ Add Template';
+      } else {
+        customCalTemplates.push(item);
+      }
+
+      document.getElementById('calTplName').value = '';
+      document.getElementById('calTplImg').value = '';
+      renderAdminCalTplList();
+      renderCustomCalButtons();
+    }
+
+    function editCalTemplate(i) {
+      const t = customCalTemplates[i];
+      document.getElementById('calTplName').value = t.name;
+      document.getElementById('calTplImg').value = t.img || '';
+      document.getElementById('calTplMode').value = t.mode || 'monthly';
+      document.getElementById('calTplBg1').value = t.bg1 || '#fff1f2';
+      document.getElementById('calTplBg2').value = t.bg2 || '#fce7f3';
+      document.getElementById('calTplAccent').value = t.accent || '#db2777';
+      document.getElementById('calTplText').value = t.textColor || '#1e293b';
+      document.getElementById('editCalTplIndex').value = i;
+      document.getElementById('btnSaveCalTpl').innerText = '✓ Update Template';
+    }
+
+    function deleteCalTemplate(i) {
+      customCalTemplates.splice(i, 1);
+      renderAdminCalTplList();
+      renderCustomCalButtons();
+    }
+
+    const _origCalLoad = window.loadLivePromoSettings;
+    window.loadLivePromoSettings = async function() {
+      if (typeof _origCalLoad === 'function') await _origCalLoad();
+      try {
+        const doc = await db.collection('settings').doc('calendar_pro').get();
+        if (doc.exists && Array.isArray(doc.data().customCalTemplates)) {
+          customCalTemplates = doc.data().customCalTemplates;
+        }
+      } catch (e) {}
+      renderAdminCalTplList();
+      renderCustomCalButtons();
+    };
+
+    const _origCalSave = window.saveAdminPromoSettings;
+    window.saveAdminPromoSettings = async function() {
+      try {
+        await db.collection('settings').doc('calendar_pro').set({
+          customCalTemplates: customCalTemplates
+        }, { merge: true });
+      } catch (e) {}
+      if (typeof _origCalSave === 'function') await _origCalSave();
+    };
+    }
+    
   </script>
 </body>
 </html>
