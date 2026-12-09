@@ -485,6 +485,9 @@
     <!-- Top Bar -->
   <div class="top-bar">
     <a href="index.html" class="back-btn">← Back to GBTK STUDIO</a>
+       <button type="button" onclick="document.getElementById('admin-login-modal').style.display='block'" style="background:#1e293b; color:#fbbf24; border:1px solid #f59e0b; padding:7px 12px; border-radius:999px; font-size:0.78rem; font-weight:700; cursor:pointer;">
+     🔐 Admin
+       </button>
     <div id="passStatusBadge" class="status-pill status-free" onclick="openUpgradeModal('single')">
       📅 Free Preview — Remove Watermark ($3.00 / 7-Day Pass)
     </div>
@@ -1598,7 +1601,9 @@ if (heroBg && fyBg) {
       }
       document.querySelectorAll('.month-title, .cal-header, .fy-title, .fy-m-name').forEach(el => {
         el.style.color = t.accent;
-      }
+      }      });
+    }
+    
                  function addOrUpdateCalTemplate() {
       const name = document.getElementById('calTplName').value.trim();
       const img = document.getElementById('calTplImg').value.trim();
