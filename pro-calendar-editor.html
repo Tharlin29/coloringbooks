@@ -1486,7 +1486,9 @@ if (heroBg && fyBg) {
       }
       document.getElementById('fyMonthsGrid').innerHTML = allHtml;
                                                                  }
-            const auth = firebase.auth();
+              </script>
+  <script>
+    const auth = firebase.auth();
 
     window.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
@@ -1495,17 +1497,14 @@ if (heroBg && fyBg) {
       const loginModal = document.getElementById('admin-login-modal');
 
       if (panel) panel.style.display = 'none';
-      if (loginModal) loginModal.style.display = 'none';
-      if (!isAdminQuery) return;
+      if (loginModal) loginModal.style.display = isAdminQuery ? 'block' : 'none';
 
-      if (loginModal) loginModal.style.display = 'block';
       auth.onAuthStateChanged((user) => {
         if (user) {
           if (loginModal) loginModal.style.display = 'none';
           if (panel) panel.style.display = 'block';
         } else {
           if (panel) panel.style.display = 'none';
-          if (loginModal) loginModal.style.display = 'block';
         }
       });
     });
