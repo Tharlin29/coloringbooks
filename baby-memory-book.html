@@ -79,7 +79,7 @@
       color: #065f46;
       border-color: #10b981;
     }
-        .preview-stage {
+    .preview-stage {
       padding: 14px;
       display: flex;
       flex-direction: column;
@@ -90,7 +90,7 @@
       width: 100%;
       max-width: 390px;
       aspect-ratio: 210 / 297;
-      background: var(--bg-page);
+      background-color: var(--bg-page);
       background-size: cover;
       background-position: center;
       border-radius: 14px;
@@ -146,10 +146,40 @@
       margin: 4px auto;
       cursor: pointer;
       z-index: 3;
+      transition: all 0.2s ease;
     }
-    .photo-frame.shape-circle { width: 215px; height: 215px; border-radius: 50%; }
-    .photo-frame.shape-arch { border-radius: 120px 120px 16px 16px; }
-    .photo-frame.has-overlay { border: none; background: transparent; }
+    /* 30 Built-in Frame Styles */
+    .f-rect-dashed { border: 3px dashed var(--accent); border-radius: 16px; }
+    .f-rect-solid { border: 5px solid var(--accent); border-radius: 16px; }
+    .f-rect-double { border: 6px double var(--accent-dark); border-radius: 14px; }
+    .f-rect-shadow { border: 6px solid #fff; border-radius: 14px; box-shadow: 0 6px 16px rgba(0,0,0,0.18); }
+    .f-polaroid { border: 8px solid #fff; border-bottom-width: 24px; border-radius: 6px; box-shadow: 0 6px 14px rgba(0,0,0,0.15); }
+    .f-polaroid-pink { border: 8px solid #ffe4ec; border-bottom-width: 24px; border-radius: 8px; }
+    .f-polaroid-blue { border: 8px solid #e0f2fe; border-bottom-width: 24px; border-radius: 8px; }
+    .f-polaroid-gold { border: 8px solid #fef3c7; border-bottom-width: 24px; border-radius: 8px; }
+    .f-circle-dashed { width: 215px; height: 215px; border-radius: 50%; border: 3px dashed var(--accent); }
+    .f-circle-solid { width: 215px; height: 215px; border-radius: 50%; border: 6px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .f-circle-double { width: 215px; height: 215px; border-radius: 50%; border: 6px double var(--accent-dark); }
+    .f-oval-soft { width: 195px; height: 225px; border-radius: 50%; border: 4px solid var(--accent); }
+    .f-arch-dashed { border-radius: 130px 130px 16px 16px; border: 3px dashed var(--accent); }
+    .f-arch-solid { border-radius: 130px 130px 16px 16px; border: 5px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.14); }
+    .f-arch-double { border-radius: 130px 130px 16px 16px; border: 6px double var(--accent-dark); }
+    .f-leaf-diag { border-radius: 60px 12px 60px 12px; border: 4px solid var(--accent); }
+    .f-leaf-rev { border-radius: 12px 60px 12px 60px; border: 4px solid var(--accent); }
+    .f-pill-wide { border-radius: 80px; border: 4px solid var(--accent); }
+    .f-scallop-dot { border: 6px dotted var(--accent-dark); border-radius: 22px; }
+    .f-ridge-gold { border: 7px ridge #f59e0b; border-radius: 14px; }
+    .f-groove-pastel { border: 7px groove var(--accent); border-radius: 16px; }
+    .f-heart { width: 220px; height: 210px; border: none; clip-path: path('M110,195 C110,195 10,130 10,65 C10,25 45,5 75,5 C95,5 110,20 110,35 C110,20 125,5 145,5 C175,5 210,25 210,65 C210,130 110,195 110,195 Z'); }
+    .f-star { width: 220px; height: 215px; border: none; clip-path: polygon(50% 0%, 63% 35%, 98% 35%, 70% 57%, 80% 92%, 50% 72%, 20% 92%, 30% 57%, 2% 35%, 37% 35%); }
+    .f-hexagon { width: 220px; height: 215px; border: none; clip-path: polygon(25% 5%, 75% 5%, 98% 50%, 75% 95%, 25% 95%, 2% 50%); }
+    .f-diamond { width: 215px; height: 215px; border: none; clip-path: polygon(50% 2%, 98% 50%, 50% 98%, 2% 50%); }
+    .f-octagon { width: 215px; height: 215px; border: none; clip-path: polygon(30% 2%, 70% 2%, 98% 30%, 98% 70%, 70% 98%, 30% 98%, 2% 70%, 2% 30%); }
+    .f-shield { width: 210px; height: 220px; border: none; clip-path: polygon(10% 5%, 90% 5%, 90% 60%, 50% 98%, 10% 60%); }
+    .f-flower { width: 220px; height: 215px; border: none; clip-path: polygon(50% 0%, 68% 12%, 88% 8%, 92% 28%, 100% 48%, 88% 66%, 92% 86%, 72% 90%, 50% 100%, 28% 90%, 8% 86%, 12% 66%, 0% 48%, 8% 28%, 12% 8%, 32% 12%); }
+    .f-ticket { border: none; clip-path: polygon(8% 0%, 92% 0%, 100% 12%, 100% 88%, 92% 100%, 8% 100%, 0% 88%, 0% 12%); }
+    .f-clean-borderless { border: none; border-radius: 12px; }
+        .photo-frame.has-overlay { border: none !important; background: transparent !important; clip-path: none !important; width: 100% !important; height: 45% !important; border-radius: 12px !important; }
     .photo-frame img.baby-pic {
       width: 100%;
       height: 100%;
@@ -168,13 +198,13 @@
     }
     .photo-placeholder {
       text-align: center;
-      color: var(--accent);
+      color: var(--accent-dark);
       font-size: 12px;
       font-weight: 700;
       padding: 10px;
       z-index: 2;
     }
-        .info-grid {
+    .info-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
@@ -182,7 +212,7 @@
       z-index: 3;
     }
     .info-box {
-      background: var(--card-bg);
+      background: rgba(255, 255, 255, 0.92);
       border: 1.5px solid var(--border-soft);
       border-radius: 10px;
       padding: 6px 8px;
@@ -205,10 +235,13 @@
     .sheet-footer {
       text-align: center;
       font-size: 9px;
-      opacity: 0.75;
+      opacity: 0.85;
       margin-top: 4px;
       font-weight: 700;
       z-index: 3;
+      background: rgba(255,255,255,0.65);
+      border-radius: 8px;
+      padding: 2px 6px;
     }
     .watermark-overlay {
       position: absolute;
@@ -297,6 +330,7 @@
       font-size: 12.5px;
       font-weight: 600;
       margin-bottom: 7px;
+      background: #fff;
     }
     .slider-row {
       display: flex;
@@ -454,22 +488,25 @@
       </div>
     </div>
 
-    <!-- Theme Selector + User Custom Theme Button -->
+    <!-- Theme Selector + User Custom Theme/Image URL Button -->
     <div class="control-card">
       <div class="control-title">
-        <span>🎨 Book Theme</span>
-        <button class="mini-btn" style="background:#e0e7ff; color:#3730a3;" onclick="openModal('userThemeModal')">+ Custom Theme</button>
+        <span>🎨 Book Theme & Background</span>
+        <button class="mini-btn" style="background:#e0e7ff; color:#3730a3;" onclick="openModal('userThemeModal')">+ Custom Theme / BG URL</button>
       </div>
       <div id="themeStrip" class="scroll-strip"></div>
     </div>
 
-    <!-- Photo Frame Selector + User Custom Frame Button -->
+    <!-- Photo Frame Select Box (30 Built-in + Admin + User Custom Frames) -->
     <div class="control-card">
       <div class="control-title">
-        <span>🖼️ Photo Frame</span>
-        <button class="mini-btn" style="background:#fce7f3; color:#9d174d;" onclick="openModal('userFrameModal')">+ Custom Frame</button>
+        <span>🖼️ Photo Frame Style (30+ Styles)</span>
+        <button class="mini-btn" style="background:#fce7f3; color:#9d174d;" onclick="openModal('userFrameModal')">+ Add Frame URL</button>
       </div>
-      <div id="frameStrip" class="scroll-strip"></div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <select id="frameSelectBox" style="margin-bottom:0; flex:1;" onchange="selectFrame(this.value)"></select>
+        <button id="delLocalFrameBtn" class="mini-btn" style="background:#fee2e2; color:#991b1b; padding:9px 10px; display:none;" onclick="deleteCurrentLocalFrame()">🗑️</button>
+      </div>
     </div>
         <!-- Photo Upload & Position -->
     <div class="control-card">
@@ -509,26 +546,26 @@
     <div class="modal-box">
       <h3 style="font-family:'Fredoka',sans-serif; color:var(--accent-dark); margin-bottom:10px;">📘 How to Create Your Baby Memory Book</h3>
       <div style="font-size:12.5px; line-height:1.55; color:#374151;">
-        <p style="margin-bottom:8px;"><strong>1. Pick or Create a Theme & Frame:</strong> Choose from built-in themes or tap <em>+ Custom Theme / + Custom Frame</em> to design your own style (saved locally on your phone).</p>
-        <p style="margin-bottom:8px;"><strong>2. Customize All 15 Pages:</strong> Switch between the Book Cover, Birth Stats, Parents Page, and Month 1 to Month 12 milestones.</p>
-        <p style="margin-bottom:8px;"><strong>3. Upload & Position Baby Photos:</strong> Tap directly on the photo box to select a photo, then use <strong>Zoom, Move X, and Move Y</strong> to center it perfectly.</p>
-        <p style="margin-bottom:8px;"><strong>4. Auto-Save Progress:</strong> Your text edits and custom themes stay saved in your browser so you can update them month by month.</p>
+        <p style="margin-bottom:8px;"><strong>1. Choose Theme & Background Image:</strong> Pick a preset theme or tap <em>+ Custom Theme / BG URL</em> to paste any background image URL or upload your own wallpaper (saved locally on your phone).</p>
+        <p style="margin-bottom:8px;"><strong>2. Select from 30+ Photo Frames:</strong> Open the <em>Photo Frame Style</em> dropdown to choose Hearts, Stars, Polaroids, Arches, Circles, or tap <em>+ Add Frame URL</em> to use your own PNG frame overlay.</p>
+        <p style="margin-bottom:8px;"><strong>3. Customize All 15 Pages:</strong> Switch between the Book Cover, Birth Stats, Parents Page, and Month 1 to Month 12 milestones.</p>
+        <p style="margin-bottom:8px;"><strong>4. Upload & Position Baby Photos:</strong> Tap directly on the photo box to select a photo, then use <strong>Zoom, Move X, and Move Y</strong> to center it perfectly.</p>
         <p style="margin-bottom:10px;"><strong>5. Export & Print:</strong> Use <strong>Save Page (PNG)</strong> for social sharing or <strong>Export 15-Page PDF</strong> (select <em>Save as PDF</em>, A4 Portrait) for printing.</p>
       </div>
       <button class="btn-primary" style="width:100%; margin-top:6px;" onclick="closeModal('guideModal')">Got It, Let's Start!</button>
     </div>
   </div>
 
-  <!-- User Custom Theme Modal (Saved in Phone LocalStorage) -->
+  <!-- User Custom Theme & Background Image URL Modal -->
   <div id="userThemeModal" class="modal-backdrop">
     <div class="modal-box">
-      <h3 style="font-family:'Fredoka',sans-serif; margin-bottom:8px;">🎨 Add My Custom Theme</h3>
-      <p style="font-size:11.5px; color:#6b7280; margin-bottom:8px;">Saved privately on your device's local storage.</p>
+      <h3 style="font-family:'Fredoka',sans-serif; margin-bottom:6px;">🎨 Add Custom Theme / Image URL</h3>
+      <p style="font-size:11.5px; color:#6b7280; margin-bottom:8px;">Saved privately in your phone's local storage.</p>
       <label style="font-size:11px; font-weight:700;">Theme Name</label>
-      <input type="text" id="uThemeName" placeholder="e.g. Lavender Dream" />
+      <input type="text" id="uThemeName" placeholder="e.g. Floral Wallpaper" />
       <div style="display:flex; gap:8px; margin-bottom:8px;">
         <div style="flex:1;">
-          <label style="font-size:11px; font-weight:700;">Page Background</label>
+          <label style="font-size:11px; font-weight:700;">Fallback Color</label>
           <input type="color" id="uThemeBg" value="#f5f3ff" style="width:100%; height:36px;" />
         </div>
         <div style="flex:1;">
@@ -536,8 +573,10 @@
           <input type="color" id="uThemeAccent" value="#8b5cf6" style="width:100%; height:36px;" />
         </div>
       </div>
-      <label style="font-size:11px; font-weight:700;">Optional Background Image URL</label>
-      <input type="text" id="uThemeBgImg" placeholder="https://... (leave blank for solid color)" />
+      <label style="font-size:11px; font-weight:700;">Page Background Image URL</label>
+      <input type="text" id="uThemeBgImg" placeholder="https://example.com/background.jpg" />
+      <label style="font-size:11px; font-weight:700;">Or Upload Background Image from Phone</label>
+      <input type="file" id="uThemeBgFile" accept="image/*" style="font-size:12px;" />
       <label style="font-size:11px; font-weight:700;">Corner Icons (4 emojis separated by comma)</label>
       <input type="text" id="uThemeIcons" value="🦋,💜,✨,🌸" />
       <div style="display:flex; gap:8px;">
@@ -547,39 +586,32 @@
     </div>
   </div>
 
-  <!-- User Custom Frame Modal (Saved in Phone LocalStorage) -->
+  <!-- User Custom Frame URL Modal -->
   <div id="userFrameModal" class="modal-backdrop">
     <div class="modal-box">
-      <h3 style="font-family:'Fredoka',sans-serif; margin-bottom:8px;">🖼️ Add My Custom Photo Frame</h3>
-      <p style="font-size:11.5px; color:#6b7280; margin-bottom:8px;">Upload a transparent PNG frame overlay or paste an image URL (saved on your phone).</p>
+      <h3 style="font-family:'Fredoka',sans-serif; margin-bottom:6px;">🖼️ Add Custom Photo Frame URL</h3>
+      <p style="font-size:11.5px; color:#6b7280; margin-bottom:8px;">Paste a transparent PNG frame URL or upload a PNG file (saved in your phone's local storage).</p>
       <label style="font-size:11px; font-weight:700;">Frame Name</label>
-      <input type="text" id="uFrameName" placeholder="e.g. Floral Wreath Frame" />
-      <label style="font-size:11px; font-weight:700;">Upload PNG Frame File</label>
+      <input type="text" id="uFrameName" placeholder="e.g. 3D Clay Teddy Frame" />
+      <label style="font-size:11px; font-weight:700;">Transparent PNG Frame Image URL</label>
+      <input type="text" id="uFrameUrl" placeholder="https://example.com/frame.png" />
+      <label style="font-size:11px; font-weight:700;">Or Upload PNG File from Phone</label>
       <input type="file" id="uFrameFile" accept="image/png,image/*" style="font-size:12px;" />
-      <label style="font-size:11px; font-weight:700;">Or Paste Frame Image URL</label>
-      <input type="text" id="uFrameUrl" placeholder="https://..." />
       <div style="display:flex; gap:8px;">
         <button class="btn-secondary" onclick="closeModal('userFrameModal')">Cancel</button>
         <button class="btn-primary" onclick="saveUserCustomFrame()">Save Frame</button>
       </div>
     </div>
   </div>
-    <!-- VIP Pricing & Purchase Modal (No Passcode Input — Link Unlock Only) -->
+    <!-- VIP Pricing & Purchase Modal (Link Unlock Only) -->
   <div id="vipModal" class="modal-backdrop">
     <div class="modal-box">
       <h3 style="font-family:'Fredoka',sans-serif; color:var(--accent-dark); margin-bottom:4px;">👑 Unlock VIP Watermark-Free Access</h3>
       <p style="font-size:12px; color:#4b5563; margin-bottom:10px;">Select a VIP duration below. Once confirmed, you will receive your personal 1-click VIP Unlock Link.</p>
 
-      <!-- VIP Pricing Tiers -->
       <label style="font-size:11px; font-weight:700;">1. Choose VIP Duration & Price</label>
-      <select id="vipTierSelect" onchange="updateSelectedTierUI()" style="margin-bottom:8px;">
-        <option value="1d">1-Day Pass — $2.99</option>
-        <option value="3d">3-Day Pass — $4.99</option>
-        <option value="30d" selected>30-Day Pass — $7.99</option>
-        <option value="life">Lifetime Unlimited — $12.99</option>
-      </select>
+      <select id="vipTierSelect" onchange="updateSelectedTierUI()" style="margin-bottom:8px;"></select>
 
-      <!-- Payment Method Selector -->
       <label style="font-size:11px; font-weight:700;">2. Choose Payment Method</label>
       <select id="payMethodSelect" onchange="switchPaymentMethod()" style="margin-bottom:6px;">
         <option value="rocketr">💳 Card / PayPal (Rocketr)</option>
@@ -589,7 +621,6 @@
 
       <div id="payDetailsBox" class="pay-box"></div>
 
-      <!-- Submit Payment Proof -->
       <div style="margin-top:10px; border-top:1px solid #e5e7eb; padding-top:10px;">
         <div style="font-size:11px; font-weight:700; color:#374151; margin-bottom:4px;">3. Send Payment Proof to Receive Your VIP Link:</div>
         <input type="text" id="buyerContact" placeholder="Your Telegram, Viber, or Email" />
@@ -668,33 +699,34 @@
           <button class="btn-primary" style="width:100%;" onclick="saveAdminStoreSettings()">💾 Save Prices & Payments</button>
         </div>
 
-        <!-- TAB 3: MANAGE THEMES (ADD / EDIT / DELETE) -->
+        <!-- TAB 3: MANAGE THEMES & BG IMAGE URLS (ADD / EDIT / DELETE) -->
         <div id="adminTabThemes" style="display:none;">
           <div style="background:#f3f4f6; padding:8px; border-radius:8px; margin-bottom:8px;">
             <input type="hidden" id="editThemeId" />
-            <input type="text" id="admThemeName" placeholder="Theme Name (e.g. Mint Bunny)" />
+            <input type="text" id="admThemeName" placeholder="Theme Name (e.g. Mint Bunny BG)" />
             <div style="display:flex; gap:6px; margin-bottom:6px;">
               <input type="color" id="admThemeBg" value="#ecfdf5" style="height:32px; flex:1;" />
               <input type="color" id="admThemeAccent" value="#10b981" style="height:32px; flex:1;" />
             </div>
-            <input type="text" id="admThemeBgImg" placeholder="Optional Background Image URL" />
+            <input type="text" id="admThemeBgImg" placeholder="Background Image URL (https://...)" />
             <input type="text" id="admThemeIcons" placeholder="4 Icons (e.g. 🐰,🌿,✨,🥕)" value="🐰,🌿,✨,🥕" />
             <button class="btn-primary" style="width:100%;" onclick="saveAdminTheme()">💾 Save / Update Theme</button>
           </div>
           <div id="adminThemesList" style="max-height:170px; overflow-y:auto;"></div>
         </div>
 
-        <!-- TAB 4: MANAGE PHOTO FRAMES (ADD / EDIT / DELETE) -->
+        <!-- TAB 4: MANAGE PHOTO FRAMES & OVERLAY URLS (ADD / EDIT / DELETE) -->
         <div id="adminTabFrames" style="display:none;">
           <div style="background:#f3f4f6; padding:8px; border-radius:8px; margin-bottom:8px;">
             <input type="hidden" id="editFrameId" />
             <input type="text" id="admFrameName" placeholder="Frame Name (e.g. 3D Clay Bear Frame)" />
             <select id="admFrameShape">
-              <option value="rect">Base Shape: Rounded Rectangle</option>
-              <option value="arch">Base Shape: Arch</option>
-              <option value="circle">Base Shape: Circle</option>
+              <option value="f-rect-dashed">Base Style: Rounded Dashed</option>
+              <option value="f-circle-solid">Base Style: Circle Solid</option>
+              <option value="f-arch-solid">Base Style: Arch Solid</option>
+              <option value="f-clean-borderless">Base Style: Clean (For PNG Overlay)</option>
             </select>
-            <input type="text" id="admFrameOverlayUrl" placeholder="Transparent PNG Overlay URL (Optional)" />
+            <input type="text" id="admFrameOverlayUrl" placeholder="Transparent PNG Overlay URL (https://...)" />
             <button class="btn-primary" style="width:100%;" onclick="saveAdminFrame()">💾 Save / Update Frame</button>
           </div>
           <div id="adminFramesList" style="max-height:170px; overflow-y:auto;"></div>
@@ -739,13 +771,43 @@
     const builtInThemes = [
       { id: "pink", name: "🌸 Pastel Pink", bg: "#fff5f7", accent: "#ff85a1", accentDark: "#f75c82", text: "#4a3b42", border: "#ffd6e0", bgImg: "", icons: ["🧸", "🌸", "🎀", "✨"] },
       { id: "blue", name: "🐳 Baby Blue", bg: "#f0f8ff", accent: "#5aa9e6", accentDark: "#3584c4", text: "#2d4356", border: "#cde6fa", bgImg: "", icons: ["🐳", "☁️", "⭐", "🍼"] },
-      { id: "safari", name: "🦁 Warm Safari", bg: "#fdf8f0", accent: "#e09f3e", accentDark: "#c48222", text: "#4a3f35", border: "#f3e1c3", bgImg: "", icons: ["🦁", "🦒", "🌿", "☀️"] }
+      { id: "safari", name: "🦁 Warm Safari", bg: "#fdf8f0", accent: "#e09f3e", accentDark: "#c48222", text: "#4a3f35", border: "#f3e1c3", bgImg: "", icons: ["🦁", "🦒", "🌿", "☀️"] },
+      { id: "mint", name: "🌿 Mint Sage", bg: "#f0fdf4", accent: "#34d399", accentDark: "#059669", text: "#1e3a2f", border: "#bbf7d0", bgImg: "", icons: ["🐰", "🍃", "🌼", "✨"] },
+      { id: "lavender", name: "💜 Sweet Lilac", bg: "#f5f3ff", accent: "#a78bfa", accentDark: "#7c3aed", text: "#3b2d56", border: "#ddd6fe", bgImg: "", icons: ["🦄", "💜", "🌙", "⭐"] }
     ];
 
+    // 30 Built-in Photo Frame Styles
     const builtInFrames = [
-      { id: "rect", name: "⬜ Rounded", shape: "rect", overlayUrl: "" },
-      { id: "arch", name: "🏛️ Arch", shape: "arch", overlayUrl: "" },
-      { id: "circle", name: "⭕ Circle", shape: "circle", overlayUrl: "" }
+      { id: "f1", name: "01. Rounded Dashed (Default)", cssClass: "f-rect-dashed", overlayUrl: "" },
+      { id: "f2", name: "02. Rounded Solid Border", cssClass: "f-rect-solid", overlayUrl: "" },
+      { id: "f3", name: "03. Rounded Double Line", cssClass: "f-rect-double", overlayUrl: "" },
+      { id: "f4", name: "04. Soft White Card Shadow", cssClass: "f-rect-shadow", overlayUrl: "" },
+      { id: "f5", name: "05. Classic White Polaroid", cssClass: "f-polaroid", overlayUrl: "" },
+      { id: "f6", name: "06. Pastel Pink Polaroid", cssClass: "f-polaroid-pink", overlayUrl: "" },
+      { id: "f7", name: "07. Baby Blue Polaroid", cssClass: "f-polaroid-blue", overlayUrl: "" },
+      { id: "f8", name: "08. Warm Cream Polaroid", cssClass: "f-polaroid-gold", overlayUrl: "" },
+      { id: "f9", name: "09. Circle Dashed", cssClass: "f-circle-dashed", overlayUrl: "" },
+      { id: "f10", name: "10. Circle White Shadow", cssClass: "f-circle-solid", overlayUrl: "" },
+      { id: "f11", name: "11. Circle Double Ring", cssClass: "f-circle-double", overlayUrl: "" },
+      { id: "f12", name: "12. Portrait Oval Cameo", cssClass: "f-oval-soft", overlayUrl: "" },
+      { id: "f13", name: "13. Cathedral Arch Dashed", cssClass: "f-arch-dashed", overlayUrl: "" },
+      { id: "f14", name: "14. Cathedral Arch White", cssClass: "f-arch-solid", overlayUrl: "" },
+      { id: "f15", name: "15. Cathedral Arch Double", cssClass: "f-arch-double", overlayUrl: "" },
+      { id: "f16", name: "16. Cute Heart Shape", cssClass: "f-heart", overlayUrl: "" },
+      { id: "f17", name: "17. Twinkle Star Shape", cssClass: "f-star", overlayUrl: "" },
+      { id: "f18", name: "18. Fluffy Flower Scallop", cssClass: "f-flower", overlayUrl: "" },
+      { id: "f19", name: "19. Honeycomb Hexagon", cssClass: "f-hexagon", overlayUrl: "" },
+      { id: "f20", name: "20. Sweet Diamond", cssClass: "f-diamond", overlayUrl: "" },
+      { id: "f21", name: "21. Classic Octagon", cssClass: "f-octagon", overlayUrl: "" },
+      { id: "f22", name: "22. Little Hero Shield", cssClass: "f-shield", overlayUrl: "" },
+      { id: "f23", name: "23. Vintage Ticket Stub", cssClass: "f-ticket", overlayUrl: "" },
+      { id: "f24", name: "24. Petal Leaf (Right)", cssClass: "f-leaf-diag", overlayUrl: "" },
+      { id: "f25", name: "25. Petal Leaf (Left)", cssClass: "f-leaf-rev", overlayUrl: "" },
+      { id: "f26", name: "26. Soft Capsule Pill", cssClass: "f-pill-wide", overlayUrl: "" },
+      { id: "f27", name: "27. Polka Dot Scallop", cssClass: "f-scallop-dot", overlayUrl: "" },
+      { id: "f28", name: "28. Royal Gold Ridge", cssClass: "f-ridge-gold", overlayUrl: "" },
+      { id: "f29", name: "29. 3D Pastel Groove", cssClass: "f-groove-pastel", overlayUrl: "" },
+      { id: "f30", name: "30. Clean Borderless", cssClass: "f-clean-borderless", overlayUrl: "" }
     ];
 
     let adminThemes = [];
@@ -754,7 +816,7 @@
     let userLocalFrames = JSON.parse(localStorage.getItem("gbtk_user_frames") || "[]");
 
     let activeThemeId = localStorage.getItem("gbtk_active_theme") || "pink";
-    let activeFrameId = localStorage.getItem("gbtk_active_frame") || "rect";
+    let activeFrameId = localStorage.getItem("gbtk_active_frame") || "f1";
     let currentPageIndex = 0;
     let isVip = false;
     let vipExpiryText = "";
@@ -821,7 +883,6 @@
     let bookData = JSON.parse(localStorage.getItem("gbtk_baby_book_data")) || defaultPages;
     let photoStore = {};
 
-    // Verify VIP Link Token against Firestore
     async function verifyVipAccess() {
       const urlParams = new URLSearchParams(window.location.search);
       const urlToken = urlParams.get("vip");
@@ -850,8 +911,7 @@
           return;
         }
         const data = snap.data();
-        const now = Date.now();
-        if (data.expiresAt && now > data.expiresAt) {
+        if (data.expiresAt && Date.now() > data.expiresAt) {
           localStorage.removeItem("gbtk_vip_token");
           if (urlToken) alert("⏰ This VIP link has expired.");
           isVip = false;
@@ -889,7 +949,8 @@
       return [...builtInFrames, ...adminFrames, ...userLocalFrames];
     }
 
-    function renderThemeAndFrameStrips() {
+    function renderThemeAndFrameControls() {
+      // 1. Render Theme Chips
       const themes = getAllThemes();
       const themeStrip = document.getElementById("themeStrip");
       themeStrip.innerHTML = themes.map(t => `
@@ -900,14 +961,29 @@
         </div>
       `).join("");
 
-      const frames = getAllFrames();
-      const frameStrip = document.getElementById("frameStrip");
-      frameStrip.innerHTML = frames.map(f => `
-        <div class="chip-item ${f.id === activeFrameId ? 'active' : ''}" onclick="selectFrame('${f.id}')">
-          <span>${f.name}</span>
-          ${f.isLocal ? `<span onclick="event.stopPropagation(); deleteUserFrame('${f.id}')" style="color:#ef4444; margin-left:3px;">✕</span>` : ''}
-        </div>
-      `).join("");
+      // 2. Render 30+ Photo Frames in Select Box Dropdown
+      const frameSelect = document.getElementById("frameSelectBox");
+      let html = `<optgroup label="✨ Built-in 30 Frame Styles">`;
+      html += builtInFrames.map(f => `<option value="${f.id}">${f.name}</option>`).join("");
+      html += `</optgroup>`;
+
+      if (adminFrames.length > 0) {
+        html += `<optgroup label="👑 GBTK Studio Special Frames">`;
+        html += adminFrames.map(f => `<option value="${f.id}">${f.name}</option>`).join("");
+        html += `</optgroup>`;
+      }
+
+      if (userLocalFrames.length > 0) {
+        html += `<optgroup label="👤 My Custom Frames (Phone)">`;
+        html += userLocalFrames.map(f => `<option value="${f.id}">${f.name}</option>`).join("");
+        html += `</optgroup>`;
+      }
+
+      frameSelect.innerHTML = html;
+      frameSelect.value = activeFrameId;
+
+      const currentF = getAllFrames().find(f => f.id === activeFrameId);
+      document.getElementById("delLocalFrameBtn").style.display = (currentF && currentF.isLocal) ? "inline-block" : "none";
     }
 
     function selectTheme(id) {
@@ -919,47 +995,65 @@
       document.documentElement.style.setProperty("--accent-dark", theme.accentDark || theme.accent);
       document.documentElement.style.setProperty("--text-main", theme.text || "#374151");
       document.documentElement.style.setProperty("--border-soft", theme.border || theme.accent);
-      renderThemeAndFrameStrips();
+      renderThemeAndFrameControls();
       renderEditor();
     }
 
     function selectFrame(id) {
       activeFrameId = id;
       localStorage.setItem("gbtk_active_frame", id);
-      renderThemeAndFrameStrips();
+      renderThemeAndFrameControls();
       renderEditor();
     }
 
-    // User Custom Theme & Frame (Saved only in Phone LocalStorage)
+    // User Custom Theme with Background Image URL or File (LocalStorage)
     function saveUserCustomTheme() {
       const name = document.getElementById("uThemeName").value.trim() || "My Theme";
       const bg = document.getElementById("uThemeBg").value;
       const accent = document.getElementById("uThemeAccent").value;
-      const bgImg = document.getElementById("uThemeBgImg").value.trim();
+      const urlVal = document.getElementById("uThemeBgImg").value.trim();
+      const fileInput = document.getElementById("uThemeBgFile");
       const rawIcons = document.getElementById("uThemeIcons").value.split(",").map(s => s.trim());
       const icons = [rawIcons[0] || "✨", rawIcons[1] || "🧸", rawIcons[2] || "🌸", rawIcons[3] || "⭐"];
 
-      const newTheme = {
-        id: "utheme_" + Date.now(),
-        name: "👤 " + name,
-        bg, accent, accentDark: accent, text: "#374151", border: accent,
-        bgImg, icons, isLocal: true
+      const finishSave = (bgImgData) => {
+        const newTheme = {
+          id: "utheme_" + Date.now(),
+          name: "👤 " + name,
+          bg, accent, accentDark: accent, text: "#374151", border: accent,
+          bgImg: bgImgData, icons, isLocal: true
+        };
+        userLocalThemes.push(newTheme);
+        try {
+          localStorage.setItem("gbtk_user_themes", JSON.stringify(userLocalThemes));
+        } catch (e) {
+          alert("Image file is too large for phone storage. Please use an Image URL instead.");
+          userLocalThemes.pop();
+          return;
+        }
+        closeModal("userThemeModal");
+        selectTheme(newTheme.id);
       };
-      userLocalThemes.push(newTheme);
-      localStorage.setItem("gbtk_user_themes", JSON.stringify(userLocalThemes));
-      closeModal("userThemeModal");
-      selectTheme(newTheme.id);
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => finishSave(e.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        finishSave(urlVal);
+      }
     }
 
     function deleteUserTheme(id) {
       userLocalThemes = userLocalThemes.filter(t => t.id !== id);
       localStorage.setItem("gbtk_user_themes", JSON.stringify(userLocalThemes));
       if (activeThemeId === id) selectTheme("pink");
-      else renderThemeAndFrameStrips();
+      else renderThemeAndFrameControls();
     }
 
+    // User Custom Photo Frame URL or File (LocalStorage)
     function saveUserCustomFrame() {
-      const name = document.getElementById("uFrameName").value.trim() || "My Frame";
+      const name = document.getElementById("uFrameName").value.trim() || "My Custom Frame";
       const urlVal = document.getElementById("uFrameUrl").value.trim();
       const fileInput = document.getElementById("uFrameFile");
 
@@ -967,12 +1061,18 @@
         const newFrame = {
           id: "uframe_" + Date.now(),
           name: "👤 " + name,
-          shape: "rect",
+          cssClass: "f-clean-borderless",
           overlayUrl,
           isLocal: true
         };
         userLocalFrames.push(newFrame);
-        localStorage.setItem("gbtk_user_frames", JSON.stringify(userLocalFrames));
+        try {
+          localStorage.setItem("gbtk_user_frames", JSON.stringify(userLocalFrames));
+        } catch (e) {
+          alert("Frame image too large for local storage. Please use an Image URL instead.");
+          userLocalFrames.pop();
+          return;
+        }
         closeModal("userFrameModal");
         selectFrame(newFrame.id);
       };
@@ -986,11 +1086,10 @@
       }
     }
 
-    function deleteUserFrame(id) {
-      userLocalFrames = userLocalFrames.filter(f => f.id !== id);
+    function deleteCurrentLocalFrame() {
+      userLocalFrames = userLocalFrames.filter(f => f.id !== activeFrameId);
       localStorage.setItem("gbtk_user_frames", JSON.stringify(userLocalFrames));
-      if (activeFrameId === id) selectFrame("rect");
-      else renderThemeAndFrameStrips();
+      selectFrame("f1");
     }
         function selectPage(idx) {
       currentPageIndex = parseInt(idx, 10);
@@ -1032,7 +1131,7 @@
       const theme = getAllThemes().find(t => t.id === activeThemeId) || builtInThemes[0];
       const frame = getAllFrames().find(f => f.id === activeFrameId) || builtInFrames[0];
       const decos = theme.icons || ["🧸", "🌸", "🎀", "✨"];
-      const shapeClass = frame.shape === "rect" ? "" : `shape-${frame.shape}`;
+      const frameClass = frame.cssClass || "f-rect-dashed";
       const overlayClass = frame.overlayUrl ? "has-overlay" : "";
 
       const displayTitle = page.id === "cover" ? (page.fields[0].value || page.title) : page.title;
@@ -1067,7 +1166,7 @@
           <div class="sheet-badge">${page.badge}</div>
           <div class="sheet-title">${displayTitle}</div>
         </div>
-        <div class="photo-frame ${shapeClass} ${overlayClass}">
+        <div class="photo-frame ${frameClass} ${overlayClass}">
           ${photoHTML}
           ${frameOverlayHTML}
         </div>
@@ -1250,7 +1349,6 @@
     }
     function adminLogout() { auth.signOut(); }
 
-    // Generate Time-Limited VIP Token Link
     async function generateVipTokenLink() {
       const label = document.getElementById("genBuyerLabel").value.trim() || "VIP Buyer";
       const days = parseInt(document.getElementById("genDurationDays").value, 10);
@@ -1350,7 +1448,7 @@
       populateVipTierDropdown();
       alert("✅ Prices & Payment settings saved!");
     }
-        // Admin Themes CRUD (Add / Edit / Delete in Firestore)
+        // Admin Themes & BG URLs CRUD (Add / Edit / Delete in Firestore)
     async function loadAdminThemesAndFrames() {
       try {
         const tSnap = await db.collection("baby_themes").get();
@@ -1362,7 +1460,7 @@
         adminFrames = fSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       } catch (e) { console.log("No custom admin frames"); }
 
-      renderThemeAndFrameStrips();
+      renderThemeAndFrameControls();
       selectTheme(activeThemeId);
       if (auth.currentUser) {
         renderAdminThemesList();
@@ -1376,7 +1474,7 @@
       box.innerHTML = adminThemes.map(t => `
         <div class="list-row">
           <span class="color-dot" style="background:${t.accent};"></span>
-          <span style="flex:1;">${t.name}</span>
+          <span style="flex:1;">${t.name} ${t.bgImg ? '🖼️' : ''}</span>
           <button class="mini-btn" style="background:#fef3c7; color:#92400e;" onclick="editAdminTheme('${t.id}')">Edit</button>
           <button class="mini-btn" style="background:#fee2e2; color:#991b1b;" onclick="deleteAdminTheme('${t.id}')">Del</button>
         </div>
@@ -1411,8 +1509,9 @@
       }
       document.getElementById("editThemeId").value = "";
       document.getElementById("admThemeName").value = "";
+      document.getElementById("admThemeBgImg").value = "";
       await loadAdminThemesAndFrames();
-      alert("✅ Theme saved!");
+      alert("✅ Theme & Background saved!");
     }
 
     async function deleteAdminTheme(id) {
@@ -1427,7 +1526,7 @@
       if (!adminFrames.length) { box.innerHTML = "<div style='font-size:11px;color:#6b7280;'>No custom admin frames added.</div>"; return; }
       box.innerHTML = adminFrames.map(f => `
         <div class="list-row">
-          <span style="flex:1;">${f.name} (${f.shape})</span>
+          <span style="flex:1;">${f.name}</span>
           <button class="mini-btn" style="background:#fef3c7; color:#92400e;" onclick="editAdminFrame('${f.id}')">Edit</button>
           <button class="mini-btn" style="background:#fee2e2; color:#991b1b;" onclick="deleteAdminFrame('${f.id}')">Del</button>
         </div>
@@ -1439,17 +1538,17 @@
       if (!f) return;
       document.getElementById("editFrameId").value = f.id;
       document.getElementById("admFrameName").value = f.name;
-      document.getElementById("admFrameShape").value = f.shape || "rect";
+      document.getElementById("admFrameShape").value = f.cssClass || "f-clean-borderless";
       document.getElementById("admFrameOverlayUrl").value = f.overlayUrl || "";
     }
 
     async function saveAdminFrame() {
       const editId = document.getElementById("editFrameId").value;
       const name = document.getElementById("admFrameName").value.trim() || "Custom Frame";
-      const shape = document.getElementById("admFrameShape").value;
+      const cssClass = document.getElementById("admFrameShape").value;
       const overlayUrl = document.getElementById("admFrameOverlayUrl").value.trim();
 
-      const payload = { name, shape, overlayUrl };
+      const payload = { name, cssClass, overlayUrl };
       if (editId) {
         await db.collection("baby_frames").doc(editId).set(payload, { merge: true });
       } else {
@@ -1472,7 +1571,7 @@
     async function initApp() {
       const selector = document.getElementById("pageSelector");
       selector.innerHTML = bookData.map((p, idx) => `<option value="${idx}">${p.name}</option>`).join("");
-      renderThemeAndFrameStrips();
+      renderThemeAndFrameControls();
       selectTheme(activeThemeId);
       selectFrame(activeFrameId);
 
