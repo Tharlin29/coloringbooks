@@ -9,7 +9,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <!-- html2canvas for Single Page PNG Download -->
+  <!-- html2canvas for PNG Export -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
@@ -20,21 +20,7 @@
       --text-main: #4a3b42;
       --border-soft: #ffd6e0;
     }
-    body.theme-blue {
-      --bg-page: #f0f8ff;
-      --accent: #5aa9e6;
-      --accent-dark: #3584c4;
-      --text-main: #2d4356;
-      --border-soft: #cde6fa;
-    }
-    body.theme-safari {
-      --bg-page: #fdf8f0;
-      --accent: #e09f3e;
-      --accent-dark: #c48222;
-      --text-main: #4a3f35;
-      --border-soft: #f3e1c3;
-    }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Quicksand', sans-serif;
       background: #f3f4f6;
@@ -48,11 +34,10 @@
       font-size: 11px;
       font-weight: 700;
       padding: 6px 10px;
-      letter-spacing: 0.3px;
     }
     .topbar {
       background: #ffffff;
-      padding: 10px 14px;
+      padding: 10px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -65,23 +50,16 @@
     .brand {
       font-family: 'Fredoka', sans-serif;
       font-weight: 700;
-      font-size: 15px;
+      font-size: 14px;
       color: var(--accent-dark);
-      display: flex;
-      align-items: center;
-      gap: 5px;
     }
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .top-actions { display: flex; align-items: center; gap: 5px; }
     .icon-btn {
       background: #f3f4f6;
       border: 1px solid #d1d5db;
       color: #374151;
-      padding: 5px 9px;
-      border-radius: 20px;
+      padding: 5px 8px;
+      border-radius: 18px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -90,8 +68,8 @@
       background: #fef3c7;
       color: #b45309;
       border: 1px solid #f59e0b;
-      padding: 5px 10px;
-      border-radius: 20px;
+      padding: 5px 9px;
+      border-radius: 18px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -113,6 +91,8 @@
       max-width: 390px;
       aspect-ratio: 210 / 297;
       background: var(--bg-page);
+      background-size: cover;
+      background-position: center;
       border-radius: 14px;
       box-shadow: 0 10px 25px rgba(0,0,0,0.12);
       padding: 18px;
@@ -126,7 +106,7 @@
     }
     .corner-deco {
       position: absolute;
-      font-size: 22px;
+      font-size: 20px;
       opacity: 0.85;
       pointer-events: none;
       z-index: 2;
@@ -135,11 +115,7 @@
     .deco-tr { top: 10px; right: 12px; }
     .deco-bl { bottom: 10px; left: 12px; }
     .deco-br { bottom: 10px; right: 12px; }
-    .sheet-header {
-      text-align: center;
-      margin-bottom: 6px;
-      z-index: 3;
-    }
+    .sheet-header { text-align: center; margin-bottom: 6px; z-index: 3; }
     .sheet-badge {
       display: inline-block;
       background: var(--accent);
@@ -148,7 +124,6 @@
       font-size: 10px;
       padding: 3px 12px;
       border-radius: 20px;
-      letter-spacing: 0.5px;
       margin-bottom: 4px;
     }
     .sheet-title {
@@ -172,19 +147,24 @@
       cursor: pointer;
       z-index: 3;
     }
-    .photo-frame.shape-circle {
-      width: 215px;
-      height: 215px;
-      border-radius: 50%;
-    }
-    .photo-frame.shape-arch {
-      border-radius: 120px 120px 16px 16px;
-    }
-    .photo-frame img {
+    .photo-frame.shape-circle { width: 215px; height: 215px; border-radius: 50%; }
+    .photo-frame.shape-arch { border-radius: 120px 120px 16px 16px; }
+    .photo-frame.has-overlay { border: none; background: transparent; }
+    .photo-frame img.baby-pic {
       width: 100%;
       height: 100%;
       object-fit: cover;
       transform-origin: center center;
+      z-index: 1;
+    }
+    .frame-overlay-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      pointer-events: none;
+      z-index: 4;
     }
     .photo-placeholder {
       text-align: center;
@@ -192,6 +172,7 @@
       font-size: 12px;
       font-weight: 700;
       padding: 10px;
+      z-index: 2;
     }
         .info-grid {
       display: grid;
@@ -236,24 +217,20 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      z-index: 20;
+      z-index: 25;
     }
     .watermark-text {
       transform: rotate(-30deg);
       font-family: 'Fredoka', sans-serif;
       font-size: 22px;
       font-weight: 700;
-      color: rgba(0, 0, 0, 0.14);
-      border: 2px dashed rgba(0, 0, 0, 0.16);
+      color: rgba(0, 0, 0, 0.15);
+      border: 2px dashed rgba(0, 0, 0, 0.18);
       padding: 6px 14px;
       border-radius: 10px;
       text-align: center;
     }
-    .controls-panel {
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 12px;
-    }
+    .controls-panel { max-width: 480px; margin: 0 auto; padding: 12px; }
     .control-card {
       background: #ffffff;
       border-radius: 14px;
@@ -263,14 +240,44 @@
     }
     .control-title {
       font-family: 'Fredoka', sans-serif;
-      font-size: 14px;
-      margin-bottom: 9px;
+      font-size: 13.5px;
+      margin-bottom: 8px;
       color: #374151;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .page-nav { display: flex; gap: 6px; align-items: center; }
+    .scroll-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .chip-item {
+      flex: 0 0 auto;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1.5px solid #e5e7eb;
+      background: #f9fafb;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .chip-item.active {
+      border-color: var(--accent-dark);
+      background: var(--bg-page);
+      color: var(--accent-dark);
+    }
+    .color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.15);
+    }
+        .page-nav { display: flex; gap: 6px; align-items: center; }
     .nav-btn {
       background: var(--accent);
       color: #fff;
@@ -279,33 +286,17 @@
       border-radius: 8px;
       font-weight: 700;
       cursor: pointer;
+      font-size: 12px;
     }
-    select, input[type="text"], input[type="password"], textarea {
+    select, input[type="text"], input[type="password"], input[type="number"], textarea {
       width: 100%;
-      padding: 9px 11px;
+      padding: 8px 10px;
       border: 1.5px solid #d1d5db;
       border-radius: 8px;
       font-family: 'Quicksand', sans-serif;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
-      margin-bottom: 8px;
-    }
-        .pill-row { display: flex; gap: 6px; }
-    .pill-btn {
-      flex: 1;
-      padding: 8px 6px;
-      border-radius: 8px;
-      border: 1.5px solid #e5e7eb;
-      background: #f9fafb;
-      font-weight: 700;
-      font-size: 11px;
-      cursor: pointer;
-      text-align: center;
-    }
-    .pill-btn.active {
-      border-color: var(--accent-dark);
-      background: var(--bg-page);
-      color: var(--accent-dark);
+      margin-bottom: 7px;
     }
     .slider-row {
       display: flex;
@@ -313,7 +304,7 @@
       gap: 8px;
       font-size: 12px;
       font-weight: 700;
-      margin-top: 6px;
+      margin-top: 5px;
     }
     .slider-row input { flex: 1; }
     .bottom-bar {
@@ -356,27 +347,56 @@
       z-index: 100;
       align-items: center;
       justify-content: center;
-      padding: 14px;
-      overflow-y: auto;
+      padding: 12px;
     }
     .modal-box {
       background: #ffffff;
       border-radius: 16px;
-      padding: 18px;
-      max-width: 400px;
+      padding: 16px;
+      max-width: 420px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
-      position: relative;
+    }
+    .admin-tabs { display: flex; gap: 5px; margin-bottom: 10px; }
+    .tab-btn {
+      flex: 1;
+      padding: 7px 4px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #1f2937; color: #fff; border-color: #1f2937; }
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      padding: 7px 9px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 11.5px;
+      gap: 6px;
+    }
+    .mini-btn {
+      padding: 4px 7px;
+      border-radius: 6px;
+      border: none;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
     .pay-box {
       background: #f9fafb;
       border: 1.5px solid #e5e7eb;
       border-radius: 10px;
       padding: 10px;
-      margin-top: 8px;
+      margin-top: 6px;
       font-size: 12px;
-      text-align: left;
     }
     .copy-chip {
       background: #e5e7eb;
@@ -395,26 +415,14 @@
       body { background: #fff; padding: 0; }
       .promo-bar, .topbar, .preview-stage, .controls-panel, .bottom-bar, .modal-backdrop { display: none !important; }
       #print-container { display: block !important; }
-      .print-page {
-        width: 210mm;
-        height: 297mm;
-        page-break-after: always;
-        padding: 10mm;
-        box-sizing: border-box;
-      }
-      .print-page .a4-sheet {
-        max-width: 100%;
-        width: 100%;
-        height: 100%;
-        box-shadow: none;
-        border-radius: 0;
-      }
+      .print-page { width: 210mm; height: 297mm; page-break-after: always; padding: 10mm; }
+      .print-page .a4-sheet { max-width: 100%; width: 100%; height: 100%; box-shadow: none; border-radius: 0; }
     }
   </style>
 </head>
 <body>
   <div id="promoBanner" class="promo-bar">
-    ✨ 2027 EDITION: Create Your Baby's First-Year Keepsake Book • Free Preview & Instant HD PDF Export!
+    ✨ 2027 EDITION: Baby First-Year Keepsake Book • Instant VIP Link & HD A4 PDF Export!
   </div>
 
   <div class="topbar">
@@ -422,7 +430,7 @@
     <div class="top-actions">
       <button class="icon-btn" onclick="openModal('guideModal')">📘 Guide</button>
       <button class="icon-btn" onclick="openModal('adminModal')">⚙️</button>
-      <div id="vipStatus" class="vip-badge" onclick="openModal('vipModal')">🔒 Unlock VIP</div>
+      <div id="vipStatus" class="vip-badge" onclick="openModal('vipModal')">🔒 Get VIP</div>
     </div>
   </div>
 
@@ -446,19 +454,22 @@
       </div>
     </div>
 
-    <!-- Theme & Frame Shape Switcher -->
+    <!-- Theme Selector + User Custom Theme Button -->
     <div class="control-card">
-      <div class="control-title">🎨 Theme & Photo Frame</div>
-      <div class="pill-row" style="margin-bottom:8px;">
-        <button class="pill-btn" style="background:#ffe4ec; color:#d6336c;" onclick="setTheme('pink')">🌸 Pink</button>
-        <button class="pill-btn" style="background:#e0f2fe; color:#0284c7;" onclick="setTheme('blue')">🐳 Blue</button>
-        <button class="pill-btn" style="background:#fef3c7; color:#b45309;" onclick="setTheme('safari')">🦁 Safari</button>
+      <div class="control-title">
+        <span>🎨 Book Theme</span>
+        <button class="mini-btn" style="background:#e0e7ff; color:#3730a3;" onclick="openModal('userThemeModal')">+ Custom Theme</button>
       </div>
-      <div class="pill-row">
-        <button id="shapeRect" class="pill-btn active" onclick="setFrameShape('rect')">⬜ Rounded</button>
-        <button id="shapeArch" class="pill-btn" onclick="setFrameShape('arch')">🏛️ Arch</button>
-        <button id="shapeCircle" class="pill-btn" onclick="setFrameShape('circle')">⭕ Circle</button>
+      <div id="themeStrip" class="scroll-strip"></div>
+    </div>
+
+    <!-- Photo Frame Selector + User Custom Frame Button -->
+    <div class="control-card">
+      <div class="control-title">
+        <span>🖼️ Photo Frame</span>
+        <button class="mini-btn" style="background:#fce7f3; color:#9d174d;" onclick="openModal('userFrameModal')">+ Custom Frame</button>
       </div>
+      <div id="frameStrip" class="scroll-strip"></div>
     </div>
         <!-- Photo Upload & Position -->
     <div class="control-card">
@@ -497,47 +508,93 @@
   <div id="guideModal" class="modal-backdrop">
     <div class="modal-box">
       <h3 style="font-family:'Fredoka',sans-serif; color:var(--accent-dark); margin-bottom:10px;">📘 How to Create Your Baby Memory Book</h3>
-      <div style="font-size:12.5px; line-height:1.55; color:#374151; space-y:8px;">
-        <p style="margin-bottom:8px;"><strong>Step 1: Choose Theme & Frame</strong><br/>Select <em>Pastel Pink</em>, <em>Baby Blue</em>, or <em>Warm Safari</em>, and pick a photo frame style (Rounded, Arch, or Circle).</p>
-        <p style="margin-bottom:8px;"><strong>Step 2: Navigate All 15 Pages</strong><br/>Use the ◀ / ▶ buttons or dropdown menu to customize the Cover, Birth Stats, Parents Page, and Month 1 to Month 12 milestones.</p>
-        <p style="margin-bottom:8px;"><strong>Step 3: Add & Adjust Photos</strong><br/>Tap directly on the photo frame or use the file picker to upload your baby's photo. Use the <strong>Zoom, Move X, and Move Y</strong> sliders to center the face neatly.</p>
-        <p style="margin-bottom:8px;"><strong>Step 4: Auto-Save Progress</strong><br/>All your typed memories are automatically saved in your browser so you can return anytime to finish all 12 months.</p>
-        <p style="margin-bottom:10px;"><strong>Step 5: Export & Print</strong><br/>Tap <strong>Save Page (PNG)</strong> to share a single milestone card on social media, or tap <strong>Export 15-Page PDF</strong> and choose <em>"Save as PDF"</em> (A4 Portrait) to print at home or a local print shop.</p>
+      <div style="font-size:12.5px; line-height:1.55; color:#374151;">
+        <p style="margin-bottom:8px;"><strong>1. Pick or Create a Theme & Frame:</strong> Choose from built-in themes or tap <em>+ Custom Theme / + Custom Frame</em> to design your own style (saved locally on your phone).</p>
+        <p style="margin-bottom:8px;"><strong>2. Customize All 15 Pages:</strong> Switch between the Book Cover, Birth Stats, Parents Page, and Month 1 to Month 12 milestones.</p>
+        <p style="margin-bottom:8px;"><strong>3. Upload & Position Baby Photos:</strong> Tap directly on the photo box to select a photo, then use <strong>Zoom, Move X, and Move Y</strong> to center it perfectly.</p>
+        <p style="margin-bottom:8px;"><strong>4. Auto-Save Progress:</strong> Your text edits and custom themes stay saved in your browser so you can update them month by month.</p>
+        <p style="margin-bottom:10px;"><strong>5. Export & Print:</strong> Use <strong>Save Page (PNG)</strong> for social sharing or <strong>Export 15-Page PDF</strong> (select <em>Save as PDF</em>, A4 Portrait) for printing.</p>
       </div>
       <button class="btn-primary" style="width:100%; margin-top:6px;" onclick="closeModal('guideModal')">Got It, Let's Start!</button>
     </div>
   </div>
-    <!-- VIP Unlock & Payment Modal -->
-  <div id="vipModal" class="modal-backdrop">
-    <div class="modal-box">
-      <h3 style="font-family:'Fredoka',sans-serif; color:var(--accent-dark); margin-bottom:4px;">👑 Unlock VIP Full Access</h3>
-      <p style="font-size:12px; color:#4b5563; margin-bottom:10px;">Remove all watermarks & export unlimited HD 15-page PDF books and PNG cards.</p>
 
-      <!-- Redeem Code Section -->
-      <div style="background:#fef3c7; padding:10px; border-radius:10px; margin-bottom:12px;">
-        <div style="font-size:11px; font-weight:700; color:#92400e; margin-bottom:4px;">Already have a VIP Passcode?</div>
-        <div style="display:flex; gap:6px;">
-          <input type="text" id="vipCodeInput" placeholder="Enter VIP Code" style="margin-bottom:0; text-transform:uppercase;" />
-          <button class="nav-btn" style="background:#d97706;" onclick="verifyVipCode()">Unlock</button>
+  <!-- User Custom Theme Modal (Saved in Phone LocalStorage) -->
+  <div id="userThemeModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="font-family:'Fredoka',sans-serif; margin-bottom:8px;">🎨 Add My Custom Theme</h3>
+      <p style="font-size:11.5px; color:#6b7280; margin-bottom:8px;">Saved privately on your device's local storage.</p>
+      <label style="font-size:11px; font-weight:700;">Theme Name</label>
+      <input type="text" id="uThemeName" placeholder="e.g. Lavender Dream" />
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <div style="flex:1;">
+          <label style="font-size:11px; font-weight:700;">Page Background</label>
+          <input type="color" id="uThemeBg" value="#f5f3ff" style="width:100%; height:36px;" />
+        </div>
+        <div style="flex:1;">
+          <label style="font-size:11px; font-weight:700;">Accent Color</label>
+          <input type="color" id="uThemeAccent" value="#8b5cf6" style="width:100%; height:36px;" />
         </div>
       </div>
+      <label style="font-size:11px; font-weight:700;">Optional Background Image URL</label>
+      <input type="text" id="uThemeBgImg" placeholder="https://... (leave blank for solid color)" />
+      <label style="font-size:11px; font-weight:700;">Corner Icons (4 emojis separated by comma)</label>
+      <input type="text" id="uThemeIcons" value="🦋,💜,✨,🌸" />
+      <div style="display:flex; gap:8px;">
+        <button class="btn-secondary" onclick="closeModal('userThemeModal')">Cancel</button>
+        <button class="btn-primary" onclick="saveUserCustomTheme()">Save Theme</button>
+      </div>
+    </div>
+  </div>
 
-      <!-- Purchase VIP Pass Section -->
-      <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Get Instant VIP Access (<span id="displayVipPrice">$9.99</span>)</div>
+  <!-- User Custom Frame Modal (Saved in Phone LocalStorage) -->
+  <div id="userFrameModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="font-family:'Fredoka',sans-serif; margin-bottom:8px;">🖼️ Add My Custom Photo Frame</h3>
+      <p style="font-size:11.5px; color:#6b7280; margin-bottom:8px;">Upload a transparent PNG frame overlay or paste an image URL (saved on your phone).</p>
+      <label style="font-size:11px; font-weight:700;">Frame Name</label>
+      <input type="text" id="uFrameName" placeholder="e.g. Floral Wreath Frame" />
+      <label style="font-size:11px; font-weight:700;">Upload PNG Frame File</label>
+      <input type="file" id="uFrameFile" accept="image/png,image/*" style="font-size:12px;" />
+      <label style="font-size:11px; font-weight:700;">Or Paste Frame Image URL</label>
+      <input type="text" id="uFrameUrl" placeholder="https://..." />
+      <div style="display:flex; gap:8px;">
+        <button class="btn-secondary" onclick="closeModal('userFrameModal')">Cancel</button>
+        <button class="btn-primary" onclick="saveUserCustomFrame()">Save Frame</button>
+      </div>
+    </div>
+  </div>
+    <!-- VIP Pricing & Purchase Modal (No Passcode Input — Link Unlock Only) -->
+  <div id="vipModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="font-family:'Fredoka',sans-serif; color:var(--accent-dark); margin-bottom:4px;">👑 Unlock VIP Watermark-Free Access</h3>
+      <p style="font-size:12px; color:#4b5563; margin-bottom:10px;">Select a VIP duration below. Once confirmed, you will receive your personal 1-click VIP Unlock Link.</p>
+
+      <!-- VIP Pricing Tiers -->
+      <label style="font-size:11px; font-weight:700;">1. Choose VIP Duration & Price</label>
+      <select id="vipTierSelect" onchange="updateSelectedTierUI()" style="margin-bottom:8px;">
+        <option value="1d">1-Day Pass — $2.99</option>
+        <option value="3d">3-Day Pass — $4.99</option>
+        <option value="30d" selected>30-Day Pass — $7.99</option>
+        <option value="life">Lifetime Unlimited — $12.99</option>
+      </select>
+
+      <!-- Payment Method Selector -->
+      <label style="font-size:11px; font-weight:700;">2. Choose Payment Method</label>
       <select id="payMethodSelect" onchange="switchPaymentMethod()" style="margin-bottom:6px;">
-        <option value="rocketr">💳 Card / PayPal (Rocketr Instant)</option>
+        <option value="rocketr">💳 Card / PayPal (Rocketr)</option>
         <option value="crypto">🪙 Crypto (USDT BEP20 / BNB)</option>
         <option value="mm">🇲🇲 Myanmar Mobile Pay (KBZPay / Wave)</option>
       </select>
 
       <div id="payDetailsBox" class="pay-box"></div>
 
-      <!-- Order Proof / Support Message to Firebase -->
+      <!-- Submit Payment Proof -->
       <div style="margin-top:10px; border-top:1px solid #e5e7eb; padding-top:10px;">
-        <div style="font-size:11px; font-weight:700; color:#374151; margin-bottom:4px;">Paid via Crypto / KBZPay / Wave? Send Transaction ID:</div>
-        <input type="text" id="buyerContact" placeholder="Your Email or Telegram / Viber" />
+        <div style="font-size:11px; font-weight:700; color:#374151; margin-bottom:4px;">3. Send Payment Proof to Receive Your VIP Link:</div>
+        <input type="text" id="buyerContact" placeholder="Your Telegram, Viber, or Email" />
         <input type="text" id="buyerTxId" placeholder="Transaction ID / Last 4 digits" />
-        <button class="btn-primary" style="width:100%;" onclick="submitPaymentProof()">📩 Submit Payment & Request Code</button>
+        <button class="btn-primary" style="width:100%;" onclick="submitPaymentProof()">📩 Request My VIP Unlock Link</button>
       </div>
 
       <button class="btn-secondary" style="width:100%; margin-top:8px;" onclick="closeModal('vipModal')">Close</button>
@@ -546,7 +603,7 @@
     <!-- Admin Panel Modal -->
   <div id="adminModal" class="modal-backdrop">
     <div class="modal-box">
-      <h3 style="font-family:'Fredoka',sans-serif; margin-bottom:8px;">⚙️ GBTK STUDIO Admin</h3>
+      <h3 style="font-family:'Fredoka',sans-serif; margin-bottom:8px;">⚙️ GBTK STUDIO Admin Panel</h3>
       
       <!-- Login Form -->
       <div id="adminLoginView">
@@ -557,35 +614,93 @@
 
       <!-- Logged-in Dashboard -->
       <div id="adminDashView" style="display:none;">
-        <div style="font-size:11px; font-weight:700; color:#059669; margin-bottom:8px;">✅ Connected to coloring-book-b154e</div>
-        
-        <label style="font-size:11px; font-weight:700;">VIP Passcode (Active)</label>
-        <input type="text" id="cfgVipCode" />
+        <div class="admin-tabs">
+          <button id="tabBtnLinks" class="tab-btn active" onclick="switchAdminTab('Links')">🔗 VIP Links</button>
+          <button id="tabBtnStore" class="tab-btn" onclick="switchAdminTab('Store')">💰 Prices/Pay</button>
+          <button id="tabBtnThemes" class="tab-btn" onclick="switchAdminTab('Themes')">🎨 Themes</button>
+          <button id="tabBtnFrames" class="tab-btn" onclick="switchAdminTab('Frames')">🖼️ Frames</button>
+        </div>
 
-        <label style="font-size:11px; font-weight:700;">VIP Price Label</label>
-        <input type="text" id="cfgVipPrice" />
+        <!-- TAB 1: VIP LINK GENERATOR & ORDERS -->
+        <div id="adminTabLinks">
+          <div style="background:#f0fdf4; border:1px solid #bbf7d0; padding:10px; border-radius:10px; margin-bottom:10px;">
+            <div style="font-size:12px; font-weight:700; color:#166534; margin-bottom:6px;">⚡ Generate Time-Limited VIP Link</div>
+            <input type="text" id="genBuyerLabel" placeholder="Buyer Name / Note (e.g. Ma Su - 30d)" />
+            <div style="display:flex; gap:6px;">
+              <select id="genDurationDays" style="flex:1; margin-bottom:6px;">
+                <option value="1">1 Day</option>
+                <option value="3">3 Days</option>
+                <option value="7">7 Days</option>
+                <option value="30" selected>30 Days</option>
+                <option value="3650">Lifetime (10 Yrs)</option>
+              </select>
+              <input type="number" id="genMaxUses" value="2" min="1" max="10" title="Max Devices" style="width:75px; margin-bottom:6px;" />
+            </div>
+            <button class="btn-primary" style="width:100%;" onclick="generateVipTokenLink()">✨ Generate & Copy Link</button>
+            <div id="generatedLinkResult" style="margin-top:6px; font-size:11px; word-break:break-all; color:#065f46; font-weight:700;"></div>
+          </div>
 
-        <label style="font-size:11px; font-weight:700;">Rocketr Checkout URL</label>
-        <input type="text" id="cfgRocketrUrl" />
+          <div style="font-size:11.5px; font-weight:700; margin-bottom:4px;">Active Generated VIP Links</div>
+          <div id="adminLinksList" style="max-height:130px; overflow-y:auto; margin-bottom:10px;"></div>
 
-        <label style="font-size:11px; font-weight:700;">USDT (BEP20) Wallet Address</label>
-        <input type="text" id="cfgUsdtAddr" />
+          <div style="font-size:11.5px; font-weight:700; margin-bottom:4px;">📩 Buyer Payment Requests</div>
+          <div id="adminOrdersList" style="max-height:120px; overflow-y:auto;"></div>
+        </div>
 
-        <label style="font-size:11px; font-weight:700;">BNB (BEP20) Wallet Address</label>
-        <input type="text" id="cfgBnbAddr" />
+        <!-- TAB 2: VIP PRICES & PAYMENT SETTINGS -->
+        <div id="adminTabStore" style="display:none;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <div><label style="font-size:10px; font-weight:700;">1-Day Price</label><input type="text" id="cfgPrice1d" /></div>
+            <div><label style="font-size:10px; font-weight:700;">3-Day Price</label><input type="text" id="cfgPrice3d" /></div>
+            <div><label style="font-size:10px; font-weight:700;">30-Day Price</label><input type="text" id="cfgPrice30d" /></div>
+            <div><label style="font-size:10px; font-weight:700;">Lifetime Price</label><input type="text" id="cfgPriceLife" /></div>
+          </div>
+          <label style="font-size:10px; font-weight:700;">Rocketr Checkout URL</label>
+          <input type="text" id="cfgRocketrUrl" />
+          <label style="font-size:10px; font-weight:700;">USDT (BEP20) Address</label>
+          <input type="text" id="cfgUsdtAddr" />
+          <label style="font-size:10px; font-weight:700;">BNB (BEP20) Address</label>
+          <input type="text" id="cfgBnbAddr" />
+          <label style="font-size:10px; font-weight:700;">KBZPay / Wave Money Details</label>
+          <textarea id="cfgMmPay" rows="2"></textarea>
+          <label style="font-size:10px; font-weight:700;">Top Promo Banner</label>
+          <input type="text" id="cfgPromoText" />
+          <button class="btn-primary" style="width:100%;" onclick="saveAdminStoreSettings()">💾 Save Prices & Payments</button>
+        </div>
 
-        <label style="font-size:11px; font-weight:700;">KBZPay / Wave Money Details</label>
-        <textarea id="cfgMmPay" rows="2"></textarea>
+        <!-- TAB 3: MANAGE THEMES (ADD / EDIT / DELETE) -->
+        <div id="adminTabThemes" style="display:none;">
+          <div style="background:#f3f4f6; padding:8px; border-radius:8px; margin-bottom:8px;">
+            <input type="hidden" id="editThemeId" />
+            <input type="text" id="admThemeName" placeholder="Theme Name (e.g. Mint Bunny)" />
+            <div style="display:flex; gap:6px; margin-bottom:6px;">
+              <input type="color" id="admThemeBg" value="#ecfdf5" style="height:32px; flex:1;" />
+              <input type="color" id="admThemeAccent" value="#10b981" style="height:32px; flex:1;" />
+            </div>
+            <input type="text" id="admThemeBgImg" placeholder="Optional Background Image URL" />
+            <input type="text" id="admThemeIcons" placeholder="4 Icons (e.g. 🐰,🌿,✨,🥕)" value="🐰,🌿,✨,🥕" />
+            <button class="btn-primary" style="width:100%;" onclick="saveAdminTheme()">💾 Save / Update Theme</button>
+          </div>
+          <div id="adminThemesList" style="max-height:170px; overflow-y:auto;"></div>
+        </div>
 
-        <label style="font-size:11px; font-weight:700;">Top Promo Banner Text</label>
-        <input type="text" id="cfgPromoText" />
+        <!-- TAB 4: MANAGE PHOTO FRAMES (ADD / EDIT / DELETE) -->
+        <div id="adminTabFrames" style="display:none;">
+          <div style="background:#f3f4f6; padding:8px; border-radius:8px; margin-bottom:8px;">
+            <input type="hidden" id="editFrameId" />
+            <input type="text" id="admFrameName" placeholder="Frame Name (e.g. 3D Clay Bear Frame)" />
+            <select id="admFrameShape">
+              <option value="rect">Base Shape: Rounded Rectangle</option>
+              <option value="arch">Base Shape: Arch</option>
+              <option value="circle">Base Shape: Circle</option>
+            </select>
+            <input type="text" id="admFrameOverlayUrl" placeholder="Transparent PNG Overlay URL (Optional)" />
+            <button class="btn-primary" style="width:100%;" onclick="saveAdminFrame()">💾 Save / Update Frame</button>
+          </div>
+          <div id="adminFramesList" style="max-height:170px; overflow-y:auto;"></div>
+        </div>
 
-        <button class="btn-primary" style="width:100%; margin-bottom:8px;" onclick="saveAdminSettings()">💾 Save Store Settings</button>
-        
-        <div style="font-size:12px; font-weight:700; margin:8px 0 4px;">📩 Recent Payment Submissions</div>
-        <div id="adminOrdersList" style="max-height:130px; overflow-y:auto; background:#f3f4f6; padding:8px; border-radius:8px; font-size:11px;">Loading...</div>
-
-        <button class="btn-secondary" style="width:100%; margin-top:8px;" onclick="adminLogout()">🚪 Logout</button>
+        <button class="btn-secondary" style="width:100%; margin-top:10px;" onclick="adminLogout()">🚪 Logout Admin</button>
       </div>
 
       <button class="btn-secondary" style="width:100%; margin-top:8px;" onclick="closeModal('adminModal')">Close</button>
@@ -610,25 +725,39 @@
     const db = firebase.firestore();
 
     let storeConfig = {
-      vipCode: "GBTK2027",
-      vipPrice: "$9.99",
+      price1d: "$2.99",
+      price3d: "$4.99",
+      price30d: "$7.99",
+      priceLife: "$12.99",
       rocketrUrl: "https://rocketr.net/",
-      usdtAddr: "0xYourUSDT_BEP20_AddressHere",
-      bnbAddr: "0xYourBNB_BEP20_AddressHere",
-      mmPay: "KBZPay / Wave Money: 09-XXXXXXXXX (Name: GBTK STUDIO)",
-      promoText: "✨ 2027 EDITION: Create Your Baby's First-Year Keepsake Book • Free Preview & Instant HD PDF Export!"
+      usdtAddr: "0xYourUSDT_BEP20_Address",
+      bnbAddr: "0xYourBNB_BEP20_Address",
+      mmPay: "KBZPay / Wave Money: 09-XXXXXXXXX (GBTK STUDIO)",
+      promoText: "✨ 2027 EDITION: Baby First-Year Keepsake Book • Instant VIP Link & HD A4 PDF Export!"
     };
 
-    let isVip = localStorage.getItem("gbtk_baby_vip") === "true";
-    let currentTheme = localStorage.getItem("gbtk_baby_theme") || "pink";
-    let currentShape = localStorage.getItem("gbtk_baby_shape") || "rect";
-    let currentPageIndex = 0;
+    const builtInThemes = [
+      { id: "pink", name: "🌸 Pastel Pink", bg: "#fff5f7", accent: "#ff85a1", accentDark: "#f75c82", text: "#4a3b42", border: "#ffd6e0", bgImg: "", icons: ["🧸", "🌸", "🎀", "✨"] },
+      { id: "blue", name: "🐳 Baby Blue", bg: "#f0f8ff", accent: "#5aa9e6", accentDark: "#3584c4", text: "#2d4356", border: "#cde6fa", bgImg: "", icons: ["🐳", "☁️", "⭐", "🍼"] },
+      { id: "safari", name: "🦁 Warm Safari", bg: "#fdf8f0", accent: "#e09f3e", accentDark: "#c48222", text: "#4a3f35", border: "#f3e1c3", bgImg: "", icons: ["🦁", "🦒", "🌿", "☀️"] }
+    ];
 
-    // Check URL parameter ?vip=CODE for instant auto-unlock link
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get("vip")) {
-      localStorage.setItem("gbtk_baby_vip_param", urlParams.get("vip").toUpperCase());
-    }
+    const builtInFrames = [
+      { id: "rect", name: "⬜ Rounded", shape: "rect", overlayUrl: "" },
+      { id: "arch", name: "🏛️ Arch", shape: "arch", overlayUrl: "" },
+      { id: "circle", name: "⭕ Circle", shape: "circle", overlayUrl: "" }
+    ];
+
+    let adminThemes = [];
+    let adminFrames = [];
+    let userLocalThemes = JSON.parse(localStorage.getItem("gbtk_user_themes") || "[]");
+    let userLocalFrames = JSON.parse(localStorage.getItem("gbtk_user_frames") || "[]");
+
+    let activeThemeId = localStorage.getItem("gbtk_active_theme") || "pink";
+    let activeFrameId = localStorage.getItem("gbtk_active_frame") || "rect";
+    let currentPageIndex = 0;
+    let isVip = false;
+    let vipExpiryText = "";
         const defaultPages = [
       {
         id: "cover",
@@ -691,58 +820,177 @@
 
     let bookData = JSON.parse(localStorage.getItem("gbtk_baby_book_data")) || defaultPages;
     let photoStore = {};
-        async function loadStoreConfig() {
+
+    // Verify VIP Link Token against Firestore
+    async function verifyVipAccess() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlToken = urlParams.get("vip");
+      let savedToken = localStorage.getItem("gbtk_vip_token");
+      let deviceId = localStorage.getItem("gbtk_device_id");
+      if (!deviceId) {
+        deviceId = "dev_" + Math.random().toString(36).substring(2, 12);
+        localStorage.setItem("gbtk_device_id", deviceId);
+      }
+
+      const tokenToCheck = urlToken || savedToken;
+      if (!tokenToCheck) {
+        isVip = false;
+        updateVipUI();
+        return;
+      }
+
       try {
-        const doc = await db.collection("settings").doc("baby_memory_book").get();
-        if (doc.exists) {
-          storeConfig = { ...storeConfig, ...doc.data() };
+        const docRef = db.collection("vip_links").doc(tokenToCheck);
+        const snap = await docRef.get();
+        if (!snap.exists) {
+          localStorage.removeItem("gbtk_vip_token");
+          if (urlToken) alert("❌ Invalid or revoked VIP link.");
+          isVip = false;
+          updateVipUI();
+          return;
         }
-      } catch (e) {
-        console.log("Using default store settings");
-      }
-      document.getElementById("promoBanner").innerText = storeConfig.promoText;
-      document.getElementById("displayVipPrice").innerText = storeConfig.vipPrice;
+        const data = snap.data();
+        const now = Date.now();
+        if (data.expiresAt && now > data.expiresAt) {
+          localStorage.removeItem("gbtk_vip_token");
+          if (urlToken) alert("⏰ This VIP link has expired.");
+          isVip = false;
+          updateVipUI();
+          return;
+        }
 
-      // Auto-unlock if ?vip= matches Firestore vipCode
-      const paramCode = localStorage.getItem("gbtk_baby_vip_param");
-      if (paramCode && paramCode === storeConfig.vipCode.toUpperCase()) {
+        let devices = data.devices || [];
+        if (!devices.includes(deviceId)) {
+          if (devices.length >= (data.maxUses || 2)) {
+            if (urlToken) alert("🚫 Device limit reached for this VIP link.");
+            isVip = false;
+            updateVipUI();
+            return;
+          }
+          devices.push(deviceId);
+          await docRef.update({ devices: devices });
+        }
+
         isVip = true;
-        localStorage.setItem("gbtk_baby_vip", "true");
+        localStorage.setItem("gbtk_vip_token", tokenToCheck);
+        const expDate = new Date(data.expiresAt);
+        vipExpiryText = data.durationDays >= 3650 ? "Lifetime" : expDate.toLocaleDateString();
+        updateVipUI();
+        renderEditor();
+      } catch (e) {
+        console.error("VIP check error", e);
       }
-      updateVipUI();
-      switchPaymentMethod();
+    }
+        function getAllThemes() {
+      return [...builtInThemes, ...adminThemes, ...userLocalThemes];
+    }
+
+    function getAllFrames() {
+      return [...builtInFrames, ...adminFrames, ...userLocalFrames];
+    }
+
+    function renderThemeAndFrameStrips() {
+      const themes = getAllThemes();
+      const themeStrip = document.getElementById("themeStrip");
+      themeStrip.innerHTML = themes.map(t => `
+        <div class="chip-item ${t.id === activeThemeId ? 'active' : ''}" onclick="selectTheme('${t.id}')">
+          <span class="color-dot" style="background:${t.accent};"></span>
+          <span>${t.name}</span>
+          ${t.isLocal ? `<span onclick="event.stopPropagation(); deleteUserTheme('${t.id}')" style="color:#ef4444; margin-left:3px;">✕</span>` : ''}
+        </div>
+      `).join("");
+
+      const frames = getAllFrames();
+      const frameStrip = document.getElementById("frameStrip");
+      frameStrip.innerHTML = frames.map(f => `
+        <div class="chip-item ${f.id === activeFrameId ? 'active' : ''}" onclick="selectFrame('${f.id}')">
+          <span>${f.name}</span>
+          ${f.isLocal ? `<span onclick="event.stopPropagation(); deleteUserFrame('${f.id}')" style="color:#ef4444; margin-left:3px;">✕</span>` : ''}
+        </div>
+      `).join("");
+    }
+
+    function selectTheme(id) {
+      activeThemeId = id;
+      localStorage.setItem("gbtk_active_theme", id);
+      const theme = getAllThemes().find(t => t.id === id) || builtInThemes[0];
+      document.documentElement.style.setProperty("--bg-page", theme.bg);
+      document.documentElement.style.setProperty("--accent", theme.accent);
+      document.documentElement.style.setProperty("--accent-dark", theme.accentDark || theme.accent);
+      document.documentElement.style.setProperty("--text-main", theme.text || "#374151");
+      document.documentElement.style.setProperty("--border-soft", theme.border || theme.accent);
+      renderThemeAndFrameStrips();
       renderEditor();
     }
 
-    function initApp() {
-      setTheme(currentTheme);
-      setFrameShape(currentShape);
-      const selector = document.getElementById("pageSelector");
-      selector.innerHTML = bookData.map((p, idx) => `<option value="${idx}">${p.name}</option>`).join("");
-      renderEditor();
-      loadStoreConfig();
-    }
-
-    function setTheme(theme) {
-      currentTheme = theme;
-      localStorage.setItem("gbtk_baby_theme", theme);
-      document.body.className = theme === "pink" ? "" : `theme-${theme}`;
+    function selectFrame(id) {
+      activeFrameId = id;
+      localStorage.setItem("gbtk_active_frame", id);
+      renderThemeAndFrameStrips();
       renderEditor();
     }
 
-    function setFrameShape(shape) {
-      currentShape = shape;
-      localStorage.setItem("gbtk_baby_shape", shape);
-      document.getElementById("shapeRect").classList.toggle("active", shape === "rect");
-      document.getElementById("shapeArch").classList.toggle("active", shape === "arch");
-      document.getElementById("shapeCircle").classList.toggle("active", shape === "circle");
-      renderEditor();
+    // User Custom Theme & Frame (Saved only in Phone LocalStorage)
+    function saveUserCustomTheme() {
+      const name = document.getElementById("uThemeName").value.trim() || "My Theme";
+      const bg = document.getElementById("uThemeBg").value;
+      const accent = document.getElementById("uThemeAccent").value;
+      const bgImg = document.getElementById("uThemeBgImg").value.trim();
+      const rawIcons = document.getElementById("uThemeIcons").value.split(",").map(s => s.trim());
+      const icons = [rawIcons[0] || "✨", rawIcons[1] || "🧸", rawIcons[2] || "🌸", rawIcons[3] || "⭐"];
+
+      const newTheme = {
+        id: "utheme_" + Date.now(),
+        name: "👤 " + name,
+        bg, accent, accentDark: accent, text: "#374151", border: accent,
+        bgImg, icons, isLocal: true
+      };
+      userLocalThemes.push(newTheme);
+      localStorage.setItem("gbtk_user_themes", JSON.stringify(userLocalThemes));
+      closeModal("userThemeModal");
+      selectTheme(newTheme.id);
     }
 
-    function getThemeDecorations() {
-      if (currentTheme === "blue") return ["🐳", "☁️", "⭐", "🍼"];
-      if (currentTheme === "safari") return ["🦁", "🦒", "🌿", "☀️"];
-      return ["🧸", "🌸", "🎀", "✨"];
+    function deleteUserTheme(id) {
+      userLocalThemes = userLocalThemes.filter(t => t.id !== id);
+      localStorage.setItem("gbtk_user_themes", JSON.stringify(userLocalThemes));
+      if (activeThemeId === id) selectTheme("pink");
+      else renderThemeAndFrameStrips();
+    }
+
+    function saveUserCustomFrame() {
+      const name = document.getElementById("uFrameName").value.trim() || "My Frame";
+      const urlVal = document.getElementById("uFrameUrl").value.trim();
+      const fileInput = document.getElementById("uFrameFile");
+
+      const finalize = (overlayUrl) => {
+        const newFrame = {
+          id: "uframe_" + Date.now(),
+          name: "👤 " + name,
+          shape: "rect",
+          overlayUrl,
+          isLocal: true
+        };
+        userLocalFrames.push(newFrame);
+        localStorage.setItem("gbtk_user_frames", JSON.stringify(userLocalFrames));
+        closeModal("userFrameModal");
+        selectFrame(newFrame.id);
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => finalize(e.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        finalize(urlVal);
+      }
+    }
+
+    function deleteUserFrame(id) {
+      userLocalFrames = userLocalFrames.filter(f => f.id !== id);
+      localStorage.setItem("gbtk_user_frames", JSON.stringify(userLocalFrames));
+      if (activeFrameId === id) selectFrame("rect");
+      else renderThemeAndFrameStrips();
     }
         function selectPage(idx) {
       currentPageIndex = parseInt(idx, 10);
@@ -773,19 +1021,30 @@
       document.getElementById("ySlider").value = pPhoto.y;
       document.getElementById("photoInput").value = "";
 
-      document.getElementById("liveSheet").innerHTML = buildSheetHTML(page);
+      const theme = getAllThemes().find(t => t.id === activeThemeId) || builtInThemes[0];
+      const liveSheet = document.getElementById("liveSheet");
+      liveSheet.style.backgroundImage = theme.bgImg ? `url('${theme.bgImg}')` : "none";
+      liveSheet.innerHTML = buildSheetHTML(page);
     }
 
     function buildSheetHTML(page) {
       const pPhoto = photoStore[page.id];
-      const decos = getThemeDecorations();
-      const shapeClass = currentShape === "rect" ? "" : `shape-${currentShape}`;
+      const theme = getAllThemes().find(t => t.id === activeThemeId) || builtInThemes[0];
+      const frame = getAllFrames().find(f => f.id === activeFrameId) || builtInFrames[0];
+      const decos = theme.icons || ["🧸", "🌸", "🎀", "✨"];
+      const shapeClass = frame.shape === "rect" ? "" : `shape-${frame.shape}`;
+      const overlayClass = frame.overlayUrl ? "has-overlay" : "";
+
       const displayTitle = page.id === "cover" ? (page.fields[0].value || page.title) : page.title;
       const displayFields = page.id === "cover" ? page.fields.slice(1) : page.fields;
 
       const photoHTML = pPhoto && pPhoto.src
-        ? `<img src="${pPhoto.src}" style="transform: scale(${pPhoto.zoom}) translate(${pPhoto.x}px, ${pPhoto.y}px);" />`
+        ? `<img class="baby-pic" src="${pPhoto.src}" style="transform: scale(${pPhoto.zoom}) translate(${pPhoto.x}px, ${pPhoto.y}px);" />`
         : `<div class="photo-placeholder">📷 Tap Here to Add<br/>Baby's Photo</div>`;
+
+      const frameOverlayHTML = frame.overlayUrl
+        ? `<img class="frame-overlay-img" src="${frame.overlayUrl}" crossorigin="anonymous" />`
+        : "";
 
       const fieldsHTML = displayFields.map((f, idx) => `
         <div class="info-box ${idx === displayFields.length - 1 ? 'full' : ''}">
@@ -808,15 +1067,16 @@
           <div class="sheet-badge">${page.badge}</div>
           <div class="sheet-title">${displayTitle}</div>
         </div>
-        <div class="photo-frame ${shapeClass}">${photoHTML}</div>
+        <div class="photo-frame ${shapeClass} ${overlayClass}">
+          ${photoHTML}
+          ${frameOverlayHTML}
+        </div>
         <div class="info-grid">${fieldsHTML}</div>
         <div class="sheet-footer">GBTK STUDIO • First Year Keepsake Collection</div>
       `;
     }
 
-    function triggerPhotoClick() {
-      document.getElementById("photoInput").click();
-    }
+    function triggerPhotoClick() { document.getElementById("photoInput").click(); }
 
     function updateField(fieldIdx, val) {
       bookData[currentPageIndex].fields[fieldIdx].value = val;
@@ -829,8 +1089,7 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function(evt) {
-        const pageId = bookData[currentPageIndex].id;
-        photoStore[pageId] = { src: evt.target.result, zoom: 1, x: 0, y: 0 };
+        photoStore[bookData[currentPageIndex].id] = { src: evt.target.result, zoom: 1, x: 0, y: 0 };
         renderEditor();
       };
       reader.readAsDataURL(file);
@@ -844,86 +1103,8 @@
       photoStore[pageId].y = document.getElementById("ySlider").value;
       document.getElementById("liveSheet").innerHTML = buildSheetHTML(bookData[currentPageIndex]);
     }
-        function openModal(id) {
-      document.getElementById(id).style.display = "flex";
-    }
-    function closeModal(id) {
-      document.getElementById(id).style.display = "none";
-    }
 
-    function switchPaymentMethod() {
-      const method = document.getElementById("payMethodSelect").value;
-      const box = document.getElementById("payDetailsBox");
-      if (method === "rocketr") {
-        box.innerHTML = `
-          <p style="margin-bottom:8px;">Pay securely via Credit/Debit Card or PayPal on Rocketr. Your VIP Passcode is delivered immediately after checkout.</p>
-          <a href="${storeConfig.rocketrUrl}" target="_blank" style="display:block; text-align:center; background:#10b981; color:#fff; padding:9px; border-radius:8px; text-decoration:none; font-weight:700;">🛒 Buy VIP Pass (${storeConfig.vipPrice})</a>
-        `;
-      } else if (method === "crypto") {
-        box.innerHTML = `
-          <div><strong>USDT (BEP20 Network):</strong></div>
-          <div class="copy-chip"><span>${storeConfig.usdtAddr}</span><button onclick="copyText('${storeConfig.usdtAddr}')">Copy</button></div>
-          <div style="margin-top:6px;"><strong>BNB (BEP20 Network):</strong></div>
-          <div class="copy-chip"><span>${storeConfig.bnbAddr}</span><button onclick="copyText('${storeConfig.bnbAddr}')">Copy</button></div>
-        `;
-      } else {
-        box.innerHTML = `
-          <div><strong>Myanmar Mobile Payment:</strong></div>
-          <p style="margin-top:4px; white-space:pre-wrap;">${storeConfig.mmPay}</p>
-        `;
-      }
-    }
-
-    function copyText(txt) {
-      navigator.clipboard.writeText(txt);
-      alert("Copied to clipboard!");
-    }
-
-    async function submitPaymentProof() {
-      const contact = document.getElementById("buyerContact").value.trim();
-      const txId = document.getElementById("buyerTxId").value.trim();
-      const method = document.getElementById("payMethodSelect").value;
-      if (!contact || !txId) {
-        alert("Please enter your contact info and transaction ID.");
-        return;
-      }
-      try {
-        await db.collection("orders").add({
-          product: "Baby First-Year Memory Book VIP",
-          method: method,
-          contact: contact,
-          txId: txId,
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-        alert("✅ Payment details sent! GBTK STUDIO will send your VIP Code shortly.");
-        document.getElementById("buyerTxId").value = "";
-      } catch (err) {
-        alert("Error sending details: " + err.message);
-      }
-    }
-
-    function verifyVipCode() {
-      const code = document.getElementById("vipCodeInput").value.trim().toUpperCase();
-      if (code === storeConfig.vipCode.toUpperCase()) {
-        isVip = true;
-        localStorage.setItem("gbtk_baby_vip", "true");
-        updateVipUI();
-        closeModal("vipModal");
-        renderEditor();
-        alert("🎉 VIP Unlocked! Watermarks removed.");
-      } else {
-        alert("Invalid VIP Code. Please check your receipt or submit your payment details below.");
-      }
-    }
-
-    function updateVipUI() {
-      const badge = document.getElementById("vipStatus");
-      if (isVip) {
-        badge.innerText = "👑 VIP Unlocked";
-        badge.classList.add("unlocked");
-      }
-    }
-        function resetCurrentPage() {
+    function resetCurrentPage() {
       if (!confirm("Reset text and photo on this page?")) return;
       const pageId = bookData[currentPageIndex].id;
       delete photoStore[pageId];
@@ -942,22 +1123,120 @@
     }
 
     function exportFullBook() {
+      const theme = getAllThemes().find(t => t.id === activeThemeId) || builtInThemes[0];
+      const bgStyle = theme.bgImg ? `background-image:url('${theme.bgImg}');` : "";
       const printContainer = document.getElementById("print-container");
       printContainer.innerHTML = bookData.map(page => `
         <div class="print-page">
-          <div class="a4-sheet">${buildSheetHTML(page)}</div>
+          <div class="a4-sheet" style="${bgStyle}">${buildSheetHTML(page)}</div>
         </div>
       `).join("");
       setTimeout(() => { window.print(); }, 350);
     }
+        function openModal(id) { document.getElementById(id).style.display = "flex"; }
+    function closeModal(id) { document.getElementById(id).style.display = "none"; }
 
-    // Firebase Admin Auth & Dashboard
+    function updateVipUI() {
+      const badge = document.getElementById("vipStatus");
+      if (isVip) {
+        badge.innerText = `👑 VIP (${vipExpiryText})`;
+        badge.classList.add("unlocked");
+      } else {
+        badge.innerText = "🔒 Get VIP";
+        badge.classList.remove("unlocked");
+      }
+    }
+
+    function populateVipTierDropdown() {
+      const sel = document.getElementById("vipTierSelect");
+      sel.innerHTML = `
+        <option value="1d">1-Day Pass — ${storeConfig.price1d}</option>
+        <option value="3d">3-Day Pass — ${storeConfig.price3d}</option>
+        <option value="30d" selected>30-Day Pass — ${storeConfig.price30d}</option>
+        <option value="life">Lifetime Unlimited — ${storeConfig.priceLife}</option>
+      `;
+      switchPaymentMethod();
+    }
+
+    function updateSelectedTierUI() { switchPaymentMethod(); }
+
+    function getSelectedTierLabel() {
+      const sel = document.getElementById("vipTierSelect");
+      return sel.options[sel.selectedIndex].text;
+    }
+
+    function switchPaymentMethod() {
+      const method = document.getElementById("payMethodSelect").value;
+      const box = document.getElementById("payDetailsBox");
+      const tierLabel = getSelectedTierLabel();
+
+      if (method === "rocketr") {
+        box.innerHTML = `
+          <p style="margin-bottom:8px;">Selected Plan: <strong>${tierLabel}</strong><br/>Pay via Card/PayPal on Rocketr, then enter your receipt info below to receive your personal VIP Unlock Link.</p>
+          <a href="${storeConfig.rocketrUrl}" target="_blank" style="display:block; text-align:center; background:#10b981; color:#fff; padding:9px; border-radius:8px; text-decoration:none; font-weight:700;">🛒 Checkout on Rocketr</a>
+        `;
+      } else if (method === "crypto") {
+        box.innerHTML = `
+          <div style="margin-bottom:4px;">Selected Plan: <strong>${tierLabel}</strong></div>
+          <div><strong>USDT (BEP20):</strong></div>
+          <div class="copy-chip"><span>${storeConfig.usdtAddr}</span><button onclick="copyText('${storeConfig.usdtAddr}')">Copy</button></div>
+          <div style="margin-top:6px;"><strong>BNB (BEP20):</strong></div>
+          <div class="copy-chip"><span>${storeConfig.bnbAddr}</span><button onclick="copyText('${storeConfig.bnbAddr}')">Copy</button></div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div style="margin-bottom:4px;">Selected Plan: <strong>${tierLabel}</strong></div>
+          <p style="white-space:pre-wrap;">${storeConfig.mmPay}</p>
+        `;
+      }
+    }
+
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt);
+      alert("Copied!");
+    }
+
+    async function submitPaymentProof() {
+      const contact = document.getElementById("buyerContact").value.trim();
+      const txId = document.getElementById("buyerTxId").value.trim();
+      const method = document.getElementById("payMethodSelect").value;
+      const tier = getSelectedTierLabel();
+
+      if (!contact || !txId) {
+        alert("Please enter your contact info and transaction ID.");
+        return;
+      }
+      try {
+        await db.collection("orders").add({
+          product: "Baby Memory Book VIP",
+          tier: tier,
+          method: method,
+          contact: contact,
+          txId: txId,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        alert("✅ Request submitted! Admin will send your personal VIP Unlock Link shortly.");
+        document.getElementById("buyerTxId").value = "";
+      } catch (err) {
+        alert("Error: " + err.message);
+      }
+    }
+        function switchAdminTab(tabName) {
+      ["Links", "Store", "Themes", "Frames"].forEach(t => {
+        document.getElementById(`adminTab${t}`).style.display = t === tabName ? "block" : "none";
+        document.getElementById(`tabBtn${t}`).classList.toggle("active", t === tabName);
+      });
+    }
+
     auth.onAuthStateChanged(user => {
       if (user) {
         document.getElementById("adminLoginView").style.display = "none";
         document.getElementById("adminDashView").style.display = "block";
-        populateAdminFields();
+        populateAdminStoreFields();
+        loadAdminVipLinks();
         loadRecentOrders();
+        renderAdminThemesList();
+        renderAdminFramesList();
       } else {
         document.getElementById("adminLoginView").style.display = "block";
         document.getElementById("adminDashView").style.display = "none";
@@ -969,14 +1248,83 @@
       const pass = document.getElementById("adminPass").value;
       auth.signInWithEmailAndPassword(email, pass).catch(err => alert("Login failed: " + err.message));
     }
+    function adminLogout() { auth.signOut(); }
 
-    function adminLogout() {
-      auth.signOut();
+    // Generate Time-Limited VIP Token Link
+    async function generateVipTokenLink() {
+      const label = document.getElementById("genBuyerLabel").value.trim() || "VIP Buyer";
+      const days = parseInt(document.getElementById("genDurationDays").value, 10);
+      const maxUses = parseInt(document.getElementById("genMaxUses").value, 10) || 2;
+      const token = "VIP_" + Math.random().toString(36).substring(2, 8).toUpperCase() + Date.now().toString(36).slice(-4).toUpperCase();
+      const expiresAt = Date.now() + (days * 24 * 60 * 60 * 1000);
+
+      try {
+        await db.collection("vip_links").doc(token).set({
+          label,
+          durationDays: days,
+          maxUses,
+          devices: [],
+          expiresAt,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        const baseUrl = window.location.origin + window.location.pathname;
+        const fullLink = `${baseUrl}?vip=${token}`;
+        document.getElementById("generatedLinkResult").innerText = fullLink;
+        navigator.clipboard.writeText(fullLink);
+        alert("✅ VIP Link Generated & Copied!\n" + fullLink);
+        loadAdminVipLinks();
+      } catch (e) {
+        alert("Error generating link: " + e.message);
+      }
     }
 
-    function populateAdminFields() {
-      document.getElementById("cfgVipCode").value = storeConfig.vipCode;
-      document.getElementById("cfgVipPrice").value = storeConfig.vipPrice;
+    async function loadAdminVipLinks() {
+      const box = document.getElementById("adminLinksList");
+      try {
+        const snap = await db.collection("vip_links").orderBy("createdAt", "desc").limit(15).get();
+        if (snap.empty) { box.innerHTML = "<div style='font-size:11px;color:#6b7280;'>No VIP links generated yet.</div>"; return; }
+        box.innerHTML = snap.docs.map(d => {
+          const data = d.data();
+          const baseUrl = window.location.origin + window.location.pathname;
+          const link = `${baseUrl}?vip=${d.id}`;
+          const used = (data.devices || []).length;
+          return `
+            <div class="list-row">
+              <div style="flex:1; overflow:hidden;">
+                <strong>${data.label}</strong> (${data.durationDays}d • ${used}/${data.maxUses} dev)<br/>
+                <span style="font-size:10px; color:#6b7280;">${d.id}</span>
+              </div>
+              <button class="mini-btn" style="background:#dbeafe; color:#1e40af;" onclick="copyText('${link}')">Copy</button>
+              <button class="mini-btn" style="background:#fee2e2; color:#991b1b;" onclick="deleteVipLink('${d.id}')">Del</button>
+            </div>
+          `;
+        }).join("");
+      } catch (e) { box.innerText = "Error loading links."; }
+    }
+
+    async function deleteVipLink(tokenId) {
+      if (!confirm("Revoke and delete this VIP link?")) return;
+      await db.collection("vip_links").doc(tokenId).delete();
+      loadAdminVipLinks();
+    }
+
+    async function loadRecentOrders() {
+      const listDiv = document.getElementById("adminOrdersList");
+      try {
+        const snap = await db.collection("orders").orderBy("createdAt", "desc").limit(10).get();
+        if (snap.empty) { listDiv.innerHTML = "<div style='font-size:11px;color:#6b7280;'>No submissions yet.</div>"; return; }
+        listDiv.innerHTML = snap.docs.map(d => {
+          const o = d.data();
+          return `<div class="list-row"><div><strong>[${o.tier || ''}]</strong> ${o.contact} (${o.method}: ${o.txId})</div></div>`;
+        }).join("");
+      } catch (e) { listDiv.innerText = "Unable to load orders."; }
+    }
+
+    function populateAdminStoreFields() {
+      document.getElementById("cfgPrice1d").value = storeConfig.price1d;
+      document.getElementById("cfgPrice3d").value = storeConfig.price3d;
+      document.getElementById("cfgPrice30d").value = storeConfig.price30d;
+      document.getElementById("cfgPriceLife").value = storeConfig.priceLife;
       document.getElementById("cfgRocketrUrl").value = storeConfig.rocketrUrl;
       document.getElementById("cfgUsdtAddr").value = storeConfig.usdtAddr;
       document.getElementById("cfgBnbAddr").value = storeConfig.bnbAddr;
@@ -984,40 +1332,159 @@
       document.getElementById("cfgPromoText").value = storeConfig.promoText;
     }
 
-    async function saveAdminSettings() {
+    async function saveAdminStoreSettings() {
       const updated = {
-        vipCode: document.getElementById("cfgVipCode").value.trim().toUpperCase(),
-        vipPrice: document.getElementById("cfgVipPrice").value.trim(),
+        price1d: document.getElementById("cfgPrice1d").value.trim(),
+        price3d: document.getElementById("cfgPrice3d").value.trim(),
+        price30d: document.getElementById("cfgPrice30d").value.trim(),
+        priceLife: document.getElementById("cfgPriceLife").value.trim(),
         rocketrUrl: document.getElementById("cfgRocketrUrl").value.trim(),
         usdtAddr: document.getElementById("cfgUsdtAddr").value.trim(),
         bnbAddr: document.getElementById("cfgBnbAddr").value.trim(),
         mmPay: document.getElementById("cfgMmPay").value.trim(),
         promoText: document.getElementById("cfgPromoText").value.trim()
       };
+      await db.collection("settings").doc("baby_memory_book").set(updated, { merge: true });
+      storeConfig = updated;
+      document.getElementById("promoBanner").innerText = storeConfig.promoText;
+      populateVipTierDropdown();
+      alert("✅ Prices & Payment settings saved!");
+    }
+        // Admin Themes CRUD (Add / Edit / Delete in Firestore)
+    async function loadAdminThemesAndFrames() {
       try {
-        await db.collection("settings").doc("baby_memory_book").set(updated, { merge: true });
-        storeConfig = updated;
-        document.getElementById("promoBanner").innerText = storeConfig.promoText;
-        document.getElementById("displayVipPrice").innerText = storeConfig.vipPrice;
-        switchPaymentMethod();
-        alert("✅ Settings saved to Firebase!");
-      } catch (err) {
-        alert("Save error: " + err.message);
+        const tSnap = await db.collection("baby_themes").get();
+        adminThemes = tSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (e) { console.log("No custom admin themes"); }
+
+      try {
+        const fSnap = await db.collection("baby_frames").get();
+        adminFrames = fSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (e) { console.log("No custom admin frames"); }
+
+      renderThemeAndFrameStrips();
+      selectTheme(activeThemeId);
+      if (auth.currentUser) {
+        renderAdminThemesList();
+        renderAdminFramesList();
       }
     }
 
-    async function loadRecentOrders() {
-      const listDiv = document.getElementById("adminOrdersList");
-      try {
-        const snap = await db.collection("orders").orderBy("createdAt", "desc").limit(10).get();
-        if (snap.empty) { listDiv.innerText = "No submissions yet."; return; }
-        listDiv.innerHTML = snap.docs.map(d => {
-          const o = d.data();
-          return `<div style="border-bottom:1px solid #d1d5db; padding:4px 0;"><strong>[${o.method}]</strong> ${o.contact} — Tx: ${o.txId}</div>`;
-        }).join("");
-      } catch (e) {
-        listDiv.innerText = "Unable to load orders.";
+    function renderAdminThemesList() {
+      const box = document.getElementById("adminThemesList");
+      if (!adminThemes.length) { box.innerHTML = "<div style='font-size:11px;color:#6b7280;'>No custom admin themes added.</div>"; return; }
+      box.innerHTML = adminThemes.map(t => `
+        <div class="list-row">
+          <span class="color-dot" style="background:${t.accent};"></span>
+          <span style="flex:1;">${t.name}</span>
+          <button class="mini-btn" style="background:#fef3c7; color:#92400e;" onclick="editAdminTheme('${t.id}')">Edit</button>
+          <button class="mini-btn" style="background:#fee2e2; color:#991b1b;" onclick="deleteAdminTheme('${t.id}')">Del</button>
+        </div>
+      `).join("");
+    }
+
+    function editAdminTheme(id) {
+      const t = adminThemes.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById("editThemeId").value = t.id;
+      document.getElementById("admThemeName").value = t.name;
+      document.getElementById("admThemeBg").value = t.bg;
+      document.getElementById("admThemeAccent").value = t.accent;
+      document.getElementById("admThemeBgImg").value = t.bgImg || "";
+      document.getElementById("admThemeIcons").value = (t.icons || []).join(",");
+    }
+
+    async function saveAdminTheme() {
+      const editId = document.getElementById("editThemeId").value;
+      const name = document.getElementById("admThemeName").value.trim() || "Custom Theme";
+      const bg = document.getElementById("admThemeBg").value;
+      const accent = document.getElementById("admThemeAccent").value;
+      const bgImg = document.getElementById("admThemeBgImg").value.trim();
+      const rawIcons = document.getElementById("admThemeIcons").value.split(",").map(s => s.trim());
+      const icons = [rawIcons[0] || "✨", rawIcons[1] || "🧸", rawIcons[2] || "🌸", rawIcons[3] || "⭐"];
+
+      const payload = { name, bg, accent, accentDark: accent, text: "#374151", border: accent, bgImg, icons };
+      if (editId) {
+        await db.collection("baby_themes").doc(editId).set(payload, { merge: true });
+      } else {
+        await db.collection("baby_themes").add(payload);
       }
+      document.getElementById("editThemeId").value = "";
+      document.getElementById("admThemeName").value = "";
+      await loadAdminThemesAndFrames();
+      alert("✅ Theme saved!");
+    }
+
+    async function deleteAdminTheme(id) {
+      if (!confirm("Delete this theme?")) return;
+      await db.collection("baby_themes").doc(id).delete();
+      await loadAdminThemesAndFrames();
+    }
+
+    // Admin Photo Frames CRUD (Add / Edit / Delete in Firestore)
+    function renderAdminFramesList() {
+      const box = document.getElementById("adminFramesList");
+      if (!adminFrames.length) { box.innerHTML = "<div style='font-size:11px;color:#6b7280;'>No custom admin frames added.</div>"; return; }
+      box.innerHTML = adminFrames.map(f => `
+        <div class="list-row">
+          <span style="flex:1;">${f.name} (${f.shape})</span>
+          <button class="mini-btn" style="background:#fef3c7; color:#92400e;" onclick="editAdminFrame('${f.id}')">Edit</button>
+          <button class="mini-btn" style="background:#fee2e2; color:#991b1b;" onclick="deleteAdminFrame('${f.id}')">Del</button>
+        </div>
+      `).join("");
+    }
+
+    function editAdminFrame(id) {
+      const f = adminFrames.find(x => x.id === id);
+      if (!f) return;
+      document.getElementById("editFrameId").value = f.id;
+      document.getElementById("admFrameName").value = f.name;
+      document.getElementById("admFrameShape").value = f.shape || "rect";
+      document.getElementById("admFrameOverlayUrl").value = f.overlayUrl || "";
+    }
+
+    async function saveAdminFrame() {
+      const editId = document.getElementById("editFrameId").value;
+      const name = document.getElementById("admFrameName").value.trim() || "Custom Frame";
+      const shape = document.getElementById("admFrameShape").value;
+      const overlayUrl = document.getElementById("admFrameOverlayUrl").value.trim();
+
+      const payload = { name, shape, overlayUrl };
+      if (editId) {
+        await db.collection("baby_frames").doc(editId).set(payload, { merge: true });
+      } else {
+        await db.collection("baby_frames").add(payload);
+      }
+      document.getElementById("editFrameId").value = "";
+      document.getElementById("admFrameName").value = "";
+      document.getElementById("admFrameOverlayUrl").value = "";
+      await loadAdminThemesAndFrames();
+      alert("✅ Photo Frame saved!");
+    }
+
+    async function deleteAdminFrame(id) {
+      if (!confirm("Delete this photo frame?")) return;
+      await db.collection("baby_frames").doc(id).delete();
+      await loadAdminThemesAndFrames();
+    }
+
+    // Boot Application
+    async function initApp() {
+      const selector = document.getElementById("pageSelector");
+      selector.innerHTML = bookData.map((p, idx) => `<option value="${idx}">${p.name}</option>`).join("");
+      renderThemeAndFrameStrips();
+      selectTheme(activeThemeId);
+      selectFrame(activeFrameId);
+
+      try {
+        const doc = await db.collection("settings").doc("baby_memory_book").get();
+        if (doc.exists) storeConfig = { ...storeConfig, ...doc.data() };
+      } catch (e) {}
+
+      document.getElementById("promoBanner").innerText = storeConfig.promoText;
+      populateVipTierDropdown();
+      await loadAdminThemesAndFrames();
+      await verifyVipAccess();
     }
 
     initApp();
