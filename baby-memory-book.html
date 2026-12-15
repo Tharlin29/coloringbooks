@@ -1267,11 +1267,9 @@
       if (imgEl && pPhoto && pPhoto.src && frameBox) {
         origSrc = imgEl.src;
         origStyle = imgEl.getAttribute("style") || "";
-
-        const rect = frameBox.getBoundingClientRect();
         const scaleFactor = 3;
-        const cw = Math.round(rect.width * scaleFactor);
-        const ch = Math.round(rect.height * scaleFactor);
+        const cw = Math.round((frameBox.clientWidth || 300) * scaleFactor);
+        const ch = Math.round((frameBox.clientHeight || 220) * scaleFactor);
 
         const croppedDataUrl = await new Promise((resolve) => {
           const tempImg = new Image();
