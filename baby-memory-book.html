@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Baby First-Year Memory Book Maker | GBTK STUDIO</title>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- html2canvas for Single Page PNG Download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
       --bg-page: #fff5f7;
@@ -28,16 +34,25 @@
       --text-main: #4a3f35;
       --border-soft: #f3e1c3;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Quicksand', sans-serif;
       background: #f3f4f6;
       color: #1f2937;
-      padding-bottom: 90px;
+      padding-bottom: 95px;
+    }
+    .promo-bar {
+      background: linear-gradient(90deg, var(--accent-dark), var(--accent));
+      color: #fff;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      letter-spacing: 0.3px;
     }
     .topbar {
       background: #ffffff;
-      padding: 12px 16px;
+      padding: 10px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -45,12 +60,31 @@
       position: sticky;
       top: 0;
       z-index: 50;
+      gap: 6px;
     }
     .brand {
       font-family: 'Fredoka', sans-serif;
       font-weight: 700;
-      font-size: 16px;
+      font-size: 15px;
       color: var(--accent-dark);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btn {
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      color: #374151;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
     }
     .vip-badge {
       background: #fef3c7;
@@ -58,7 +92,7 @@
       border: 1px solid #f59e0b;
       padding: 5px 10px;
       border-radius: 20px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -67,7 +101,7 @@
       color: #065f46;
       border-color: #10b981;
     }
-    .preview-stage {
+        .preview-stage {
       padding: 14px;
       display: flex;
       flex-direction: column;
@@ -76,10 +110,10 @@
     }
     .a4-sheet {
       width: 100%;
-      max-width: 380px;
+      max-width: 390px;
       aspect-ratio: 210 / 297;
       background: var(--bg-page);
-      border-radius: 12px;
+      border-radius: 14px;
       box-shadow: 0 10px 25px rgba(0,0,0,0.12);
       padding: 18px;
       position: relative;
@@ -90,16 +124,28 @@
       border: 6px solid #ffffff;
       color: var(--text-main);
     }
+    .corner-deco {
+      position: absolute;
+      font-size: 22px;
+      opacity: 0.85;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .deco-tl { top: 10px; left: 12px; }
+    .deco-tr { top: 10px; right: 12px; }
+    .deco-bl { bottom: 10px; left: 12px; }
+    .deco-br { bottom: 10px; right: 12px; }
     .sheet-header {
       text-align: center;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+      z-index: 3;
     }
     .sheet-badge {
       display: inline-block;
       background: var(--accent);
       color: #fff;
       font-family: 'Fredoka', sans-serif;
-      font-size: 11px;
+      font-size: 10px;
       padding: 3px 12px;
       border-radius: 20px;
       letter-spacing: 0.5px;
@@ -113,7 +159,7 @@
     }
     .photo-frame {
       width: 100%;
-      height: 46%;
+      height: 45%;
       background: #ffffff;
       border: 3px dashed var(--accent);
       border-radius: 16px;
@@ -122,7 +168,17 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 6px 0;
+      margin: 4px auto;
+      cursor: pointer;
+      z-index: 3;
+    }
+    .photo-frame.shape-circle {
+      width: 215px;
+      height: 215px;
+      border-radius: 50%;
+    }
+    .photo-frame.shape-arch {
+      border-radius: 120px 120px 16px 16px;
     }
     .photo-frame img {
       width: 100%;
@@ -133,7 +189,7 @@
     .photo-placeholder {
       text-align: center;
       color: var(--accent);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       padding: 10px;
     }
@@ -141,7 +197,8 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      margin-top: 6px;
+      margin-top: 4px;
+      z-index: 3;
     }
     .info-box {
       background: var(--card-bg);
@@ -149,9 +206,7 @@
       border-radius: 10px;
       padding: 6px 8px;
     }
-    .info-box.full {
-      grid-column: span 2;
-    }
+    .info-box.full { grid-column: span 2; }
     .info-label {
       font-size: 9px;
       font-weight: 700;
@@ -170,8 +225,9 @@
       text-align: center;
       font-size: 9px;
       opacity: 0.75;
-      margin-top: 6px;
+      margin-top: 4px;
       font-weight: 700;
+      z-index: 3;
     }
     .watermark-overlay {
       position: absolute;
@@ -183,9 +239,9 @@
       z-index: 20;
     }
     .watermark-text {
-      transform: rotate(-32deg);
+      transform: rotate(-30deg);
       font-family: 'Fredoka', sans-serif;
-      font-size: 24px;
+      font-size: 22px;
       font-weight: 700;
       color: rgba(0, 0, 0, 0.14);
       border: 2px dashed rgba(0, 0, 0, 0.16);
@@ -196,29 +252,25 @@
     .controls-panel {
       max-width: 480px;
       margin: 0 auto;
-      padding: 14px;
+      padding: 12px;
     }
     .control-card {
       background: #ffffff;
       border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
+      padding: 13px;
+      margin-bottom: 11px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.04);
     }
     .control-title {
       font-family: 'Fredoka', sans-serif;
       font-size: 14px;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
       color: #374151;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .page-nav {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .page-nav { display: flex; gap: 6px; align-items: center; }
     .nav-btn {
       background: var(--accent);
       color: #fff;
@@ -228,7 +280,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    select, input[type="text"], textarea {
+    select, input[type="text"], input[type="password"], textarea {
       width: 100%;
       padding: 9px 11px;
       border: 1.5px solid #d1d5db;
@@ -238,18 +290,22 @@
       font-weight: 600;
       margin-bottom: 8px;
     }
-    .theme-row {
-      display: flex;
-      gap: 8px;
-    }
-    .theme-btn {
+        .pill-row { display: flex; gap: 6px; }
+    .pill-btn {
       flex: 1;
-      padding: 8px;
+      padding: 8px 6px;
       border-radius: 8px;
-      border: 2px solid transparent;
+      border: 1.5px solid #e5e7eb;
+      background: #f9fafb;
       font-weight: 700;
-      font-size: 12px;
+      font-size: 11px;
       cursor: pointer;
+      text-align: center;
+    }
+    .pill-btn.active {
+      border-color: var(--accent-dark);
+      background: var(--bg-page);
+      color: var(--accent-dark);
     }
     .slider-row {
       display: flex;
@@ -262,47 +318,88 @@
     .slider-row input { flex: 1; }
     .bottom-bar {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
+      bottom: 0; left: 0; right: 0;
       background: #ffffff;
-      padding: 10px 14px;
+      padding: 10px 12px;
       box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
       display: flex;
-      gap: 10px;
+      gap: 8px;
       z-index: 60;
     }
     .btn-primary {
-      flex: 1;
+      flex: 1.3;
       background: var(--accent-dark);
       color: #fff;
       border: none;
-      padding: 12px;
+      padding: 11px 8px;
       border-radius: 10px;
       font-family: 'Fredoka', sans-serif;
-      font-size: 14px;
+      font-size: 13px;
       cursor: pointer;
     }
     .btn-secondary {
+      flex: 1;
       background: #f3f4f6;
       color: #374151;
       border: 1px solid #d1d5db;
-      padding: 12px 14px;
+      padding: 11px 8px;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px;
+      max-width: 400px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+    }
+    .pay-box {
+      background: #f9fafb;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+      font-size: 12px;
+      text-align: left;
+    }
+    .copy-chip {
+      background: #e5e7eb;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      word-break: break-all;
     }
     #print-container { display: none; }
     @media print {
       body { background: #fff; padding: 0; }
-      .topbar, .preview-stage, .controls-panel, .bottom-bar, .modal { display: none !important; }
+      .promo-bar, .topbar, .preview-stage, .controls-panel, .bottom-bar, .modal-backdrop { display: none !important; }
       #print-container { display: block !important; }
       .print-page {
         width: 210mm;
         height: 297mm;
         page-break-after: always;
-        padding: 12mm;
+        padding: 10mm;
         box-sizing: border-box;
       }
       .print-page .a4-sheet {
@@ -316,14 +413,22 @@
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="brand">🧸 Baby First-Year Book</div>
-    <div id="vipStatus" class="vip-badge" onclick="openVipModal()">🔒 Free Preview (Unlock VIP)</div>
+  <div id="promoBanner" class="promo-bar">
+    ✨ 2027 EDITION: Create Your Baby's First-Year Keepsake Book • Free Preview & Instant HD PDF Export!
   </div>
 
-  <!-- Live Mobile Preview -->
+  <div class="topbar">
+    <div class="brand">🧸 Baby Memory Book</div>
+    <div class="top-actions">
+      <button class="icon-btn" onclick="openModal('guideModal')">📘 Guide</button>
+      <button class="icon-btn" onclick="openModal('adminModal')">⚙️</button>
+      <div id="vipStatus" class="vip-badge" onclick="openModal('vipModal')">🔒 Unlock VIP</div>
+    </div>
+  </div>
+
+  <!-- Live A4 Preview -->
   <div class="preview-stage">
-    <div id="liveSheet" class="a4-sheet"></div>
+    <div id="liveSheet" class="a4-sheet" onclick="triggerPhotoClick()"></div>
   </div>
 
   <!-- Editor Controls -->
@@ -331,7 +436,7 @@
     <!-- Page Navigation -->
     <div class="control-card">
       <div class="control-title">
-        <span>📖 Select Book Page (15 Pages)</span>
+        <span>📖 Book Pages (15 Pages)</span>
         <span id="pageCounter" style="font-size:12px; color:#6b7280;">1 / 15</span>
       </div>
       <div class="page-nav">
@@ -341,19 +446,26 @@
       </div>
     </div>
 
-    <!-- Theme Switcher -->
+    <!-- Theme & Frame Shape Switcher -->
     <div class="control-card">
-      <div class="control-title">🎨 Choose Color Theme</div>
-      <div class="theme-row">
-        <button class="theme-btn" style="background:#ffe4ec; color:#d6336c;" onclick="setTheme('pink')">🌸 Pastel Pink</button>
-        <button class="theme-btn" style="background:#e0f2fe; color:#0284c7;" onclick="setTheme('blue')">🐳 Baby Blue</button>
-        <button class="theme-btn" style="background:#fef3c7; color:#b45309;" onclick="setTheme('safari')">🦁 Warm Safari</button>
+      <div class="control-title">🎨 Theme & Photo Frame</div>
+      <div class="pill-row" style="margin-bottom:8px;">
+        <button class="pill-btn" style="background:#ffe4ec; color:#d6336c;" onclick="setTheme('pink')">🌸 Pink</button>
+        <button class="pill-btn" style="background:#e0f2fe; color:#0284c7;" onclick="setTheme('blue')">🐳 Blue</button>
+        <button class="pill-btn" style="background:#fef3c7; color:#b45309;" onclick="setTheme('safari')">🦁 Safari</button>
+      </div>
+      <div class="pill-row">
+        <button id="shapeRect" class="pill-btn active" onclick="setFrameShape('rect')">⬜ Rounded</button>
+        <button id="shapeArch" class="pill-btn" onclick="setFrameShape('arch')">🏛️ Arch</button>
+        <button id="shapeCircle" class="pill-btn" onclick="setFrameShape('circle')">⭕ Circle</button>
       </div>
     </div>
-
-    <!-- Photo Upload & Position -->
+        <!-- Photo Upload & Position -->
     <div class="control-card">
-      <div class="control-title">📷 Photo for This Page</div>
+      <div class="control-title">
+        <span>📷 Baby Photo (Tap Preview or Upload)</span>
+        <button onclick="resetCurrentPage()" style="background:none; border:none; color:#ef4444; font-size:11px; font-weight:700; cursor:pointer;">↺ Reset Page</button>
+      </div>
       <input type="file" id="photoInput" accept="image/*" onchange="handlePhotoUpload(event)" style="font-size:12px; margin-bottom:6px;" />
       <div class="slider-row">
         <span>Zoom</span>
@@ -371,39 +483,153 @@
 
     <!-- Dynamic Text Fields -->
     <div class="control-card">
-      <div class="control-title">✏️ Edit Page Details</div>
+      <div class="control-title">✏️ Edit Page Text & Milestones</div>
       <div id="dynamicFields"></div>
     </div>
   </div>
 
-  <!-- Bottom Action Bar -->
+  <!-- Fixed Bottom Export Bar -->
   <div class="bottom-bar">
-    <button class="btn-secondary" onclick="resetCurrentPage()">↺ Reset</button>
-    <button class="btn-primary" onclick="exportFullBook()">🖨️ Export Full Book (PDF)</button>
+    <button class="btn-secondary" onclick="downloadSinglePng()">🖼️ Save Page (PNG)</button>
+    <button class="btn-primary" onclick="exportFullBook()">🖨️ Export 15-Page PDF</button>
   </div>
-
-  <!-- VIP Modal -->
-  <div id="vipModal" class="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:100; align-items:center; justify-content:center; padding:16px;">
-    <div style="background:#fff; border-radius:16px; padding:20px; max-width:340px; width:100%; text-align:center;">
-      <h3 style="font-family:'Fredoka',sans-serif; margin-bottom:8px;">✨ Unlock VIP Full Book</h3>
-      <p style="font-size:13px; color:#4b5563; margin-bottom:12px;">Enter your GBTK STUDIO VIP code to remove watermarks & export all 15 A4 pages in HD.</p>
-      <input type="text" id="vipCodeInput" placeholder="Enter VIP Code (e.g. GBTK2027)" style="text-align:center; text-transform:uppercase;" />
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <button class="btn-secondary" style="flex:1;" onclick="closeVipModal()">Cancel</button>
-        <button class="btn-primary" style="flex:1;" onclick="verifyVipCode()">Unlock Now</button>
+    <!-- English User Guide Modal -->
+  <div id="guideModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="font-family:'Fredoka',sans-serif; color:var(--accent-dark); margin-bottom:10px;">📘 How to Create Your Baby Memory Book</h3>
+      <div style="font-size:12.5px; line-height:1.55; color:#374151; space-y:8px;">
+        <p style="margin-bottom:8px;"><strong>Step 1: Choose Theme & Frame</strong><br/>Select <em>Pastel Pink</em>, <em>Baby Blue</em>, or <em>Warm Safari</em>, and pick a photo frame style (Rounded, Arch, or Circle).</p>
+        <p style="margin-bottom:8px;"><strong>Step 2: Navigate All 15 Pages</strong><br/>Use the ◀ / ▶ buttons or dropdown menu to customize the Cover, Birth Stats, Parents Page, and Month 1 to Month 12 milestones.</p>
+        <p style="margin-bottom:8px;"><strong>Step 3: Add & Adjust Photos</strong><br/>Tap directly on the photo frame or use the file picker to upload your baby's photo. Use the <strong>Zoom, Move X, and Move Y</strong> sliders to center the face neatly.</p>
+        <p style="margin-bottom:8px;"><strong>Step 4: Auto-Save Progress</strong><br/>All your typed memories are automatically saved in your browser so you can return anytime to finish all 12 months.</p>
+        <p style="margin-bottom:10px;"><strong>Step 5: Export & Print</strong><br/>Tap <strong>Save Page (PNG)</strong> to share a single milestone card on social media, or tap <strong>Export 15-Page PDF</strong> and choose <em>"Save as PDF"</em> (A4 Portrait) to print at home or a local print shop.</p>
       </div>
+      <button class="btn-primary" style="width:100%; margin-top:6px;" onclick="closeModal('guideModal')">Got It, Let's Start!</button>
+    </div>
+  </div>
+    <!-- VIP Unlock & Payment Modal -->
+  <div id="vipModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="font-family:'Fredoka',sans-serif; color:var(--accent-dark); margin-bottom:4px;">👑 Unlock VIP Full Access</h3>
+      <p style="font-size:12px; color:#4b5563; margin-bottom:10px;">Remove all watermarks & export unlimited HD 15-page PDF books and PNG cards.</p>
+
+      <!-- Redeem Code Section -->
+      <div style="background:#fef3c7; padding:10px; border-radius:10px; margin-bottom:12px;">
+        <div style="font-size:11px; font-weight:700; color:#92400e; margin-bottom:4px;">Already have a VIP Passcode?</div>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="vipCodeInput" placeholder="Enter VIP Code" style="margin-bottom:0; text-transform:uppercase;" />
+          <button class="nav-btn" style="background:#d97706;" onclick="verifyVipCode()">Unlock</button>
+        </div>
+      </div>
+
+      <!-- Purchase VIP Pass Section -->
+      <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Get Instant VIP Access (<span id="displayVipPrice">$9.99</span>)</div>
+      <select id="payMethodSelect" onchange="switchPaymentMethod()" style="margin-bottom:6px;">
+        <option value="rocketr">💳 Card / PayPal (Rocketr Instant)</option>
+        <option value="crypto">🪙 Crypto (USDT BEP20 / BNB)</option>
+        <option value="mm">🇲🇲 Myanmar Mobile Pay (KBZPay / Wave)</option>
+      </select>
+
+      <div id="payDetailsBox" class="pay-box"></div>
+
+      <!-- Order Proof / Support Message to Firebase -->
+      <div style="margin-top:10px; border-top:1px solid #e5e7eb; padding-top:10px;">
+        <div style="font-size:11px; font-weight:700; color:#374151; margin-bottom:4px;">Paid via Crypto / KBZPay / Wave? Send Transaction ID:</div>
+        <input type="text" id="buyerContact" placeholder="Your Email or Telegram / Viber" />
+        <input type="text" id="buyerTxId" placeholder="Transaction ID / Last 4 digits" />
+        <button class="btn-primary" style="width:100%;" onclick="submitPaymentProof()">📩 Submit Payment & Request Code</button>
+      </div>
+
+      <button class="btn-secondary" style="width:100%; margin-top:8px;" onclick="closeModal('vipModal')">Close</button>
+    </div>
+  </div>
+    <!-- Admin Panel Modal -->
+  <div id="adminModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="font-family:'Fredoka',sans-serif; margin-bottom:8px;">⚙️ GBTK STUDIO Admin</h3>
+      
+      <!-- Login Form -->
+      <div id="adminLoginView">
+        <input type="text" id="adminEmail" placeholder="Admin Email" />
+        <input type="password" id="adminPass" placeholder="Password" />
+        <button class="btn-primary" style="width:100%;" onclick="adminLogin()">🔐 Sign In</button>
+      </div>
+
+      <!-- Logged-in Dashboard -->
+      <div id="adminDashView" style="display:none;">
+        <div style="font-size:11px; font-weight:700; color:#059669; margin-bottom:8px;">✅ Connected to coloring-book-b154e</div>
+        
+        <label style="font-size:11px; font-weight:700;">VIP Passcode (Active)</label>
+        <input type="text" id="cfgVipCode" />
+
+        <label style="font-size:11px; font-weight:700;">VIP Price Label</label>
+        <input type="text" id="cfgVipPrice" />
+
+        <label style="font-size:11px; font-weight:700;">Rocketr Checkout URL</label>
+        <input type="text" id="cfgRocketrUrl" />
+
+        <label style="font-size:11px; font-weight:700;">USDT (BEP20) Wallet Address</label>
+        <input type="text" id="cfgUsdtAddr" />
+
+        <label style="font-size:11px; font-weight:700;">BNB (BEP20) Wallet Address</label>
+        <input type="text" id="cfgBnbAddr" />
+
+        <label style="font-size:11px; font-weight:700;">KBZPay / Wave Money Details</label>
+        <textarea id="cfgMmPay" rows="2"></textarea>
+
+        <label style="font-size:11px; font-weight:700;">Top Promo Banner Text</label>
+        <input type="text" id="cfgPromoText" />
+
+        <button class="btn-primary" style="width:100%; margin-bottom:8px;" onclick="saveAdminSettings()">💾 Save Store Settings</button>
+        
+        <div style="font-size:12px; font-weight:700; margin:8px 0 4px;">📩 Recent Payment Submissions</div>
+        <div id="adminOrdersList" style="max-height:130px; overflow-y:auto; background:#f3f4f6; padding:8px; border-radius:8px; font-size:11px;">Loading...</div>
+
+        <button class="btn-secondary" style="width:100%; margin-top:8px;" onclick="adminLogout()">🚪 Logout</button>
+      </div>
+
+      <button class="btn-secondary" style="width:100%; margin-top:8px;" onclick="closeModal('adminModal')">Close</button>
     </div>
   </div>
 
-  <!-- Hidden Print Container for All 15 Pages -->
+  <!-- Hidden Print Container -->
   <div id="print-container"></div>
     <script>
-    const VIP_PASSCODE = "GBTK2027";
+    const firebaseConfig = {
+      apiKey: "AIzaSyBS6G-mexA_toDRo9RAAFDm1_ExtZj_PMc",
+      authDomain: "coloring-book-b154e.firebaseapp.com",
+      projectId: "coloring-book-b154e",
+      storageBucket: "coloring-book-b154e.firebasestorage.app",
+      messagingSenderId: "949610623419",
+      appId: "1:949610623419:web:10deda5e9c8fda63c9949e",
+      measurementId: "G-DGKY8PKZK0"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    let storeConfig = {
+      vipCode: "GBTK2027",
+      vipPrice: "$9.99",
+      rocketrUrl: "https://rocketr.net/",
+      usdtAddr: "0xYourUSDT_BEP20_AddressHere",
+      bnbAddr: "0xYourBNB_BEP20_AddressHere",
+      mmPay: "KBZPay / Wave Money: 09-XXXXXXXXX (Name: GBTK STUDIO)",
+      promoText: "✨ 2027 EDITION: Create Your Baby's First-Year Keepsake Book • Free Preview & Instant HD PDF Export!"
+    };
+
     let isVip = localStorage.getItem("gbtk_baby_vip") === "true";
     let currentTheme = localStorage.getItem("gbtk_baby_theme") || "pink";
+    let currentShape = localStorage.getItem("gbtk_baby_shape") || "rect";
     let currentPageIndex = 0;
 
-    const defaultPages = [
+    // Check URL parameter ?vip=CODE for instant auto-unlock link
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("vip")) {
+      localStorage.setItem("gbtk_baby_vip_param", urlParams.get("vip").toUpperCase());
+    }
+        const defaultPages = [
       {
         id: "cover",
         name: "1. Book Cover",
@@ -441,7 +667,6 @@
       }
     ];
 
-    // Generate Month 1 to Month 12 automatically
     const monthPrompts = [
       "Sleeping peacefully & tiny yawns", "First real smiles & cooing sounds", "Holding head up during tummy time",
       "Laughing out loud & grabbing toys", "Rolling over & discovering toes", "Sitting with support & trying solids",
@@ -464,25 +689,62 @@
       });
     }
 
-    // Load saved text data from localStorage
     let bookData = JSON.parse(localStorage.getItem("gbtk_baby_book_data")) || defaultPages;
-    // Store photos in memory (session) to avoid localStorage 5MB quota limits
     let photoStore = {};
+        async function loadStoreConfig() {
+      try {
+        const doc = await db.collection("settings").doc("baby_memory_book").get();
+        if (doc.exists) {
+          storeConfig = { ...storeConfig, ...doc.data() };
+        }
+      } catch (e) {
+        console.log("Using default store settings");
+      }
+      document.getElementById("promoBanner").innerText = storeConfig.promoText;
+      document.getElementById("displayVipPrice").innerText = storeConfig.vipPrice;
+
+      // Auto-unlock if ?vip= matches Firestore vipCode
+      const paramCode = localStorage.getItem("gbtk_baby_vip_param");
+      if (paramCode && paramCode === storeConfig.vipCode.toUpperCase()) {
+        isVip = true;
+        localStorage.setItem("gbtk_baby_vip", "true");
+      }
+      updateVipUI();
+      switchPaymentMethod();
+      renderEditor();
+    }
 
     function initApp() {
       setTheme(currentTheme);
-      updateVipUI();
+      setFrameShape(currentShape);
       const selector = document.getElementById("pageSelector");
       selector.innerHTML = bookData.map((p, idx) => `<option value="${idx}">${p.name}</option>`).join("");
       renderEditor();
+      loadStoreConfig();
     }
-        function setTheme(theme) {
+
+    function setTheme(theme) {
       currentTheme = theme;
       localStorage.setItem("gbtk_baby_theme", theme);
       document.body.className = theme === "pink" ? "" : `theme-${theme}`;
+      renderEditor();
     }
 
-    function selectPage(idx) {
+    function setFrameShape(shape) {
+      currentShape = shape;
+      localStorage.setItem("gbtk_baby_shape", shape);
+      document.getElementById("shapeRect").classList.toggle("active", shape === "rect");
+      document.getElementById("shapeArch").classList.toggle("active", shape === "arch");
+      document.getElementById("shapeCircle").classList.toggle("active", shape === "circle");
+      renderEditor();
+    }
+
+    function getThemeDecorations() {
+      if (currentTheme === "blue") return ["🐳", "☁️", "⭐", "🍼"];
+      if (currentTheme === "safari") return ["🦁", "🦒", "🌿", "☀️"];
+      return ["🧸", "🌸", "🎀", "✨"];
+    }
+        function selectPage(idx) {
       currentPageIndex = parseInt(idx, 10);
       document.getElementById("pageSelector").value = currentPageIndex;
       renderEditor();
@@ -498,15 +760,13 @@
     function renderEditor() {
       const page = bookData[currentPageIndex];
       document.getElementById("pageCounter").innerText = `${currentPageIndex + 1} / ${bookData.length}`;
-      
-      // Render dynamic inputs
+
       const fieldsDiv = document.getElementById("dynamicFields");
       fieldsDiv.innerHTML = page.fields.map((f, fIdx) => `
         <label style="font-size:11px; font-weight:700; color:#4b5563; display:block; margin-bottom:2px;">${f.label}</label>
         <textarea rows="2" oninput="updateField(${fIdx}, this.value)">${f.value}</textarea>
       `).join("");
 
-      // Sync sliders
       const pPhoto = photoStore[page.id] || { src: "", zoom: 1, x: 0, y: 0 };
       document.getElementById("zoomSlider").value = pPhoto.zoom;
       document.getElementById("xSlider").value = pPhoto.x;
@@ -518,12 +778,14 @@
 
     function buildSheetHTML(page) {
       const pPhoto = photoStore[page.id];
+      const decos = getThemeDecorations();
+      const shapeClass = currentShape === "rect" ? "" : `shape-${currentShape}`;
       const displayTitle = page.id === "cover" ? (page.fields[0].value || page.title) : page.title;
       const displayFields = page.id === "cover" ? page.fields.slice(1) : page.fields;
 
       const photoHTML = pPhoto && pPhoto.src
         ? `<img src="${pPhoto.src}" style="transform: scale(${pPhoto.zoom}) translate(${pPhoto.x}px, ${pPhoto.y}px);" />`
-        : `<div class="photo-placeholder">📷 Tap "Photo for This Page"<br/>to Add Baby Photo</div>`;
+        : `<div class="photo-placeholder">📷 Tap Here to Add<br/>Baby's Photo</div>`;
 
       const fieldsHTML = displayFields.map((f, idx) => `
         <div class="info-box ${idx === displayFields.length - 1 ? 'full' : ''}">
@@ -538,14 +800,22 @@
 
       return `
         ${watermarkHTML}
+        <span class="corner-deco deco-tl">${decos[0]}</span>
+        <span class="corner-deco deco-tr">${decos[1]}</span>
+        <span class="corner-deco deco-bl">${decos[2]}</span>
+        <span class="corner-deco deco-br">${decos[3]}</span>
         <div class="sheet-header">
           <div class="sheet-badge">${page.badge}</div>
           <div class="sheet-title">${displayTitle}</div>
         </div>
-        <div class="photo-frame">${photoHTML}</div>
+        <div class="photo-frame ${shapeClass}">${photoHTML}</div>
         <div class="info-grid">${fieldsHTML}</div>
         <div class="sheet-footer">GBTK STUDIO • First Year Keepsake Collection</div>
       `;
+    }
+
+    function triggerPhotoClick() {
+      document.getElementById("photoInput").click();
     }
 
     function updateField(fieldIdx, val) {
@@ -574,36 +844,75 @@
       photoStore[pageId].y = document.getElementById("ySlider").value;
       document.getElementById("liveSheet").innerHTML = buildSheetHTML(bookData[currentPageIndex]);
     }
-
-    function resetCurrentPage() {
-      if (!confirm("Reset text and photo on this page?")) return;
-      const pageId = bookData[currentPageIndex].id;
-      delete photoStore[pageId];
-      bookData[currentPageIndex] = JSON.parse(JSON.stringify(defaultPages[currentPageIndex]));
-      localStorage.setItem("gbtk_baby_book_data", JSON.stringify(bookData));
-      renderEditor();
+        function openModal(id) {
+      document.getElementById(id).style.display = "flex";
+    }
+    function closeModal(id) {
+      document.getElementById(id).style.display = "none";
     }
 
-    function openVipModal() {
-      if (isVip) { alert("VIP Mode is already unlocked! All watermarks removed."); return; }
-      document.getElementById("vipModal").style.display = "flex";
+    function switchPaymentMethod() {
+      const method = document.getElementById("payMethodSelect").value;
+      const box = document.getElementById("payDetailsBox");
+      if (method === "rocketr") {
+        box.innerHTML = `
+          <p style="margin-bottom:8px;">Pay securely via Credit/Debit Card or PayPal on Rocketr. Your VIP Passcode is delivered immediately after checkout.</p>
+          <a href="${storeConfig.rocketrUrl}" target="_blank" style="display:block; text-align:center; background:#10b981; color:#fff; padding:9px; border-radius:8px; text-decoration:none; font-weight:700;">🛒 Buy VIP Pass (${storeConfig.vipPrice})</a>
+        `;
+      } else if (method === "crypto") {
+        box.innerHTML = `
+          <div><strong>USDT (BEP20 Network):</strong></div>
+          <div class="copy-chip"><span>${storeConfig.usdtAddr}</span><button onclick="copyText('${storeConfig.usdtAddr}')">Copy</button></div>
+          <div style="margin-top:6px;"><strong>BNB (BEP20 Network):</strong></div>
+          <div class="copy-chip"><span>${storeConfig.bnbAddr}</span><button onclick="copyText('${storeConfig.bnbAddr}')">Copy</button></div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div><strong>Myanmar Mobile Payment:</strong></div>
+          <p style="margin-top:4px; white-space:pre-wrap;">${storeConfig.mmPay}</p>
+        `;
+      }
     }
 
-    function closeVipModal() {
-      document.getElementById("vipModal").style.display = "none";
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt);
+      alert("Copied to clipboard!");
+    }
+
+    async function submitPaymentProof() {
+      const contact = document.getElementById("buyerContact").value.trim();
+      const txId = document.getElementById("buyerTxId").value.trim();
+      const method = document.getElementById("payMethodSelect").value;
+      if (!contact || !txId) {
+        alert("Please enter your contact info and transaction ID.");
+        return;
+      }
+      try {
+        await db.collection("orders").add({
+          product: "Baby First-Year Memory Book VIP",
+          method: method,
+          contact: contact,
+          txId: txId,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        alert("✅ Payment details sent! GBTK STUDIO will send your VIP Code shortly.");
+        document.getElementById("buyerTxId").value = "";
+      } catch (err) {
+        alert("Error sending details: " + err.message);
+      }
     }
 
     function verifyVipCode() {
       const code = document.getElementById("vipCodeInput").value.trim().toUpperCase();
-      if (code === VIP_PASSCODE) {
+      if (code === storeConfig.vipCode.toUpperCase()) {
         isVip = true;
         localStorage.setItem("gbtk_baby_vip", "true");
         updateVipUI();
-        closeVipModal();
+        closeModal("vipModal");
         renderEditor();
-        alert("🎉 VIP Unlocked! You can now export all 15 pages without watermarks.");
+        alert("🎉 VIP Unlocked! Watermarks removed.");
       } else {
-        alert("Invalid VIP Code. Please check your purchase receipt from GBTK STUDIO.");
+        alert("Invalid VIP Code. Please check your receipt or submit your payment details below.");
       }
     }
 
@@ -614,6 +923,23 @@
         badge.classList.add("unlocked");
       }
     }
+        function resetCurrentPage() {
+      if (!confirm("Reset text and photo on this page?")) return;
+      const pageId = bookData[currentPageIndex].id;
+      delete photoStore[pageId];
+      bookData[currentPageIndex] = JSON.parse(JSON.stringify(defaultPages[currentPageIndex]));
+      localStorage.setItem("gbtk_baby_book_data", JSON.stringify(bookData));
+      renderEditor();
+    }
+
+    async function downloadSinglePng() {
+      const sheet = document.getElementById("liveSheet");
+      const canvas = await html2canvas(sheet, { scale: 2, useCORS: true });
+      const link = document.createElement("a");
+      link.download = `baby-memory-${bookData[currentPageIndex].id}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
 
     function exportFullBook() {
       const printContainer = document.getElementById("print-container");
@@ -622,13 +948,79 @@
           <div class="a4-sheet">${buildSheetHTML(page)}</div>
         </div>
       `).join("");
-      setTimeout(() => { window.print(); }, 300);
+      setTimeout(() => { window.print(); }, 350);
+    }
+
+    // Firebase Admin Auth & Dashboard
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        document.getElementById("adminLoginView").style.display = "none";
+        document.getElementById("adminDashView").style.display = "block";
+        populateAdminFields();
+        loadRecentOrders();
+      } else {
+        document.getElementById("adminLoginView").style.display = "block";
+        document.getElementById("adminDashView").style.display = "none";
+      }
+    });
+
+    function adminLogin() {
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPass").value;
+      auth.signInWithEmailAndPassword(email, pass).catch(err => alert("Login failed: " + err.message));
+    }
+
+    function adminLogout() {
+      auth.signOut();
+    }
+
+    function populateAdminFields() {
+      document.getElementById("cfgVipCode").value = storeConfig.vipCode;
+      document.getElementById("cfgVipPrice").value = storeConfig.vipPrice;
+      document.getElementById("cfgRocketrUrl").value = storeConfig.rocketrUrl;
+      document.getElementById("cfgUsdtAddr").value = storeConfig.usdtAddr;
+      document.getElementById("cfgBnbAddr").value = storeConfig.bnbAddr;
+      document.getElementById("cfgMmPay").value = storeConfig.mmPay;
+      document.getElementById("cfgPromoText").value = storeConfig.promoText;
+    }
+
+    async function saveAdminSettings() {
+      const updated = {
+        vipCode: document.getElementById("cfgVipCode").value.trim().toUpperCase(),
+        vipPrice: document.getElementById("cfgVipPrice").value.trim(),
+        rocketrUrl: document.getElementById("cfgRocketrUrl").value.trim(),
+        usdtAddr: document.getElementById("cfgUsdtAddr").value.trim(),
+        bnbAddr: document.getElementById("cfgBnbAddr").value.trim(),
+        mmPay: document.getElementById("cfgMmPay").value.trim(),
+        promoText: document.getElementById("cfgPromoText").value.trim()
+      };
+      try {
+        await db.collection("settings").doc("baby_memory_book").set(updated, { merge: true });
+        storeConfig = updated;
+        document.getElementById("promoBanner").innerText = storeConfig.promoText;
+        document.getElementById("displayVipPrice").innerText = storeConfig.vipPrice;
+        switchPaymentMethod();
+        alert("✅ Settings saved to Firebase!");
+      } catch (err) {
+        alert("Save error: " + err.message);
+      }
+    }
+
+    async function loadRecentOrders() {
+      const listDiv = document.getElementById("adminOrdersList");
+      try {
+        const snap = await db.collection("orders").orderBy("createdAt", "desc").limit(10).get();
+        if (snap.empty) { listDiv.innerText = "No submissions yet."; return; }
+        listDiv.innerHTML = snap.docs.map(d => {
+          const o = d.data();
+          return `<div style="border-bottom:1px solid #d1d5db; padding:4px 0;"><strong>[${o.method}]</strong> ${o.contact} — Tx: ${o.txId}</div>`;
+        }).join("");
+      } catch (e) {
+        listDiv.innerText = "Unable to load orders.";
+      }
     }
 
     initApp();
   </script>
 </body>
 </html>
-
-    
-    
