@@ -1,1 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Baby First-Year Memory Book Maker | GBTK STUDIO</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #fff5f7;
+      --card-bg: #ffffff;
+      --accent: #ff85a1;
+      --accent-dark: #f75c82;
+      --text-main: #4a3b42;
+      --border-soft: #ffd6e0;
+    }
+    body.theme-blue {
+      --bg-page: #f0f8ff;
+      --accent: #5aa9e6;
+      --accent-dark: #3584c4;
+      --text-main: #2d4356;
+      --border-soft: #cde6fa;
+    }
+    body.theme-safari {
+      --bg-page: #fdf8f0;
+      --accent: #e09f3e;
+      --accent-dark: #c48222;
+      --text-main: #4a3f35;
+      --border-soft: #f3e1c3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: #f3f4f6;
+      color: #1f2937;
+      padding-bottom: 90px;
+    }
+    .topbar {
+      background: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--accent-dark);
+    }
+    .vip-badge {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #f59e0b;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .vip-badge.unlocked {
+      background: #d1fae5;
+      color: #065f46;
+      border-color: #10b981;
+    }
+    .preview-stage {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #e5e7eb;
+    }
+    .a4-sheet {
+      width: 100%;
+      max-width: 380px;
+      aspect-ratio: 210 / 297;
+      background: var(--bg-page);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 6px solid #ffffff;
+      color: var(--text-main);
+    }
+    .sheet-header {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .sheet-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 11px;
+      padding: 3px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .sheet-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 20px;
+      color: var(--accent-dark);
+      line-height: 1.2;
+    }
+    .photo-frame {
+      width: 100%;
+      height: 46%;
+      background: #ffffff;
+      border: 3px dashed var(--accent);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0;
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform-origin: center center;
+    }
+    .photo-placeholder {
+      text-align: center;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px;
+    }
+        .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .info-box {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+    .info-box.full {
+      grid-column: span 2;
+    }
+    .info-label {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent-dark);
+      margin-bottom: 2px;
+    }
+    .info-value {
+      font-size: 11px;
+      font-weight: 600;
+      min-height: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .sheet-footer {
+      text-align: center;
+      font-size: 9px;
+      opacity: 0.75;
+      margin-top: 6px;
+      font-weight: 700;
+    }
+    .watermark-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .watermark-text {
+      transform: rotate(-32deg);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: rgba(0, 0, 0, 0.14);
+      border: 2px dashed rgba(0, 0, 0, 0.16);
+      padding: 6px 14px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .controls-panel {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .control-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .control-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 14px;
+      margin-bottom: 10px;
+      color: #374151;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .page-nav {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .nav-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .theme-row {
+      display: flex;
+      gap: 8px;
+    }
+    .theme-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .slider-row input { flex: 1; }
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      padding: 10px 14px;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+      display: flex;
+      gap: 10px;
+      z-index: 60;
+    }
+    .btn-primary {
+      flex: 1;
+      background: var(--accent-dark);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    #print-container { display: none; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .topbar, .preview-stage, .controls-panel, .bottom-bar, .modal { display: none !important; }
+      #print-container { display: block !important; }
+      .print-page {
+        width: 210mm;
+        height: 297mm;
+        page-break-after: always;
+        padding: 12mm;
+        box-sizing: border-box;
+      }
+      .print-page .a4-sheet {
+        max-width: 100%;
+        width: 100%;
+        height: 100%;
+        box-shadow: none;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">🧸 Baby First-Year Book</div>
+    <div id="vipStatus" class="vip-badge" onclick="openVipModal()">🔒 Free Preview (Unlock VIP)</div>
+  </div>
 
+  <!-- Live Mobile Preview -->
+  <div class="preview-stage">
+    <div id="liveSheet" class="a4-sheet"></div>
+  </div>
+
+  <!-- Editor Controls -->
+  <div class="controls-panel">
+    <!-- Page Navigation -->
+    <div class="control-card">
+      <div class="control-title">
+        <span>📖 Select Book Page (15 Pages)</span>
+        <span id="pageCounter" style="font-size:12px; color:#6b7280;">1 / 15</span>
+      </div>
+      <div class="page-nav">
+        <button class="nav-btn" onclick="changePage(-1)">◀</button>
+        <select id="pageSelector" style="margin-bottom:0;" onchange="selectPage(this.value)"></select>
+        <button class="nav-btn" onclick="changePage(1)">▶</button>
+      </div>
+    </div>
+
+    <!-- Theme Switcher -->
+    <div class="control-card">
+      <div class="control-title">🎨 Choose Color Theme</div>
+      <div class="theme-row">
+        <button class="theme-btn" style="background:#ffe4ec; color:#d6336c;" onclick="setTheme('pink')">🌸 Pastel Pink</button>
+        <button class="theme-btn" style="background:#e0f2fe; color:#0284c7;" onclick="setTheme('blue')">🐳 Baby Blue</button>
+        <button class="theme-btn" style="background:#fef3c7; color:#b45309;" onclick="setTheme('safari')">🦁 Warm Safari</button>
+      </div>
+    </div>
+
+    <!-- Photo Upload & Position -->
+    <div class="control-card">
+      <div class="control-title">📷 Photo for This Page</div>
+      <input type="file" id="photoInput" accept="image/*" onchange="handlePhotoUpload(event)" style="font-size:12px; margin-bottom:6px;" />
+      <div class="slider-row">
+        <span>Zoom</span>
+        <input type="range" id="zoomSlider" min="1" max="2.5" step="0.05" value="1" oninput="updatePhotoTransform()" />
+      </div>
+      <div class="slider-row">
+        <span>Move X</span>
+        <input type="range" id="xSlider" min="-80" max="80" step="2" value="0" oninput="updatePhotoTransform()" />
+      </div>
+      <div class="slider-row">
+        <span>Move Y</span>
+        <input type="range" id="ySlider" min="-80" max="80" step="2" value="0" oninput="updatePhotoTransform()" />
+      </div>
+    </div>
+
+    <!-- Dynamic Text Fields -->
+    <div class="control-card">
+      <div class="control-title">✏️ Edit Page Details</div>
+      <div id="dynamicFields"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Action Bar -->
+  <div class="bottom-bar">
+    <button class="btn-secondary" onclick="resetCurrentPage()">↺ Reset</button>
+    <button class="btn-primary" onclick="exportFullBook()">🖨️ Export Full Book (PDF)</button>
+  </div>
+
+  <!-- VIP Modal -->
+  <div id="vipModal" class="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:100; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#fff; border-radius:16px; padding:20px; max-width:340px; width:100%; text-align:center;">
+      <h3 style="font-family:'Fredoka',sans-serif; margin-bottom:8px;">✨ Unlock VIP Full Book</h3>
+      <p style="font-size:13px; color:#4b5563; margin-bottom:12px;">Enter your GBTK STUDIO VIP code to remove watermarks & export all 15 A4 pages in HD.</p>
+      <input type="text" id="vipCodeInput" placeholder="Enter VIP Code (e.g. GBTK2027)" style="text-align:center; text-transform:uppercase;" />
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="btn-secondary" style="flex:1;" onclick="closeVipModal()">Cancel</button>
+        <button class="btn-primary" style="flex:1;" onclick="verifyVipCode()">Unlock Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Print Container for All 15 Pages -->
+  <div id="print-container"></div>
+    <script>
+    const VIP_PASSCODE = "GBTK2027";
+    let isVip = localStorage.getItem("gbtk_baby_vip") === "true";
+    let currentTheme = localStorage.getItem("gbtk_baby_theme") || "pink";
+    let currentPageIndex = 0;
+
+    const defaultPages = [
+      {
+        id: "cover",
+        name: "1. Book Cover",
+        badge: "MY FIRST YEAR MEMORY BOOK",
+        title: "Our Little Miracle",
+        fields: [
+          { key: "title", label: "Book Title", value: "Our Little Miracle" },
+          { key: "f1", label: "Baby's Full Name", value: "Liam Alexander" },
+          { key: "f2", label: "Birth Year / Date", value: "Born in 2027" },
+          { key: "f3", label: "Dedicated With Love By", value: "Mommy & Daddy" }
+        ]
+      },
+      {
+        id: "birth",
+        name: "2. Welcome to the World",
+        badge: "HELLO WORLD!",
+        title: "The Day You Arrived",
+        fields: [
+          { key: "f1", label: "Date & Time of Birth", value: "January 15, 2027 • 8:30 AM" },
+          { key: "f2", label: "Weight & Length", value: "7 lbs 6 oz • 20 inches" },
+          { key: "f3", label: "Hospital / City", value: "City General Hospital" },
+          { key: "f4", label: "First Note to Baby", value: "The moment we held you, our whole world became brighter." }
+        ]
+      },
+      {
+        id: "parents",
+        name: "3. About Mommy & Daddy",
+        badge: "OUR FAMILY",
+        title: "Before You Arrived",
+        fields: [
+          { key: "f1", label: "Mommy's Name & Note", value: "Sarah — Counting every kick until we met." },
+          { key: "f2", label: "Daddy's Name & Note", value: "David — Ready to be your biggest cheerleader." },
+          { key: "f3", label: "How We Chose Your Name", value: "Named after grandpa, meaning strong-willed protector." }
+        ]
+      }
+    ];
+
+    // Generate Month 1 to Month 12 automatically
+    const monthPrompts = [
+      "Sleeping peacefully & tiny yawns", "First real smiles & cooing sounds", "Holding head up during tummy time",
+      "Laughing out loud & grabbing toys", "Rolling over & discovering toes", "Sitting with support & trying solids",
+      "Babbling 'ma-ma' & 'da-da'", "Crawling fast across the room", "Clapping hands & waving bye-bye",
+      "Pulling up to stand & cruising", "First tentative steps on your own", "Ready to celebrate your 1st Birthday!"
+    ];
+
+    for (let m = 1; m <= 12; m++) {
+      defaultPages.push({
+        id: `month_${m}`,
+        name: `${m + 3}. Month ${m} Milestone`,
+        badge: `MONTH ${m} OF 12`,
+        title: `${m} Month${m > 1 ? 's' : ''} Old!`,
+        fields: [
+          { key: "f1", label: "Current Weight & Height", value: `${7 + m} lbs • ${20 + Math.floor(m * 0.7)} in` },
+          { key: "f2", label: "Favorite Toy / Food", value: "Plush bunny & mashed bananas" },
+          { key: "f3", label: "New Skills & Milestones", value: monthPrompts[m - 1] },
+          { key: "f4", label: "Special Memory This Month", value: "You lit up the room every single morning!" }
+        ]
+      });
+    }
+
+    // Load saved text data from localStorage
+    let bookData = JSON.parse(localStorage.getItem("gbtk_baby_book_data")) || defaultPages;
+    // Store photos in memory (session) to avoid localStorage 5MB quota limits
+    let photoStore = {};
+
+    function initApp() {
+      setTheme(currentTheme);
+      updateVipUI();
+      const selector = document.getElementById("pageSelector");
+      selector.innerHTML = bookData.map((p, idx) => `<option value="${idx}">${p.name}</option>`).join("");
+      renderEditor();
+    }
+        function setTheme(theme) {
+      currentTheme = theme;
+      localStorage.setItem("gbtk_baby_theme", theme);
+      document.body.className = theme === "pink" ? "" : `theme-${theme}`;
+    }
+
+    function selectPage(idx) {
+      currentPageIndex = parseInt(idx, 10);
+      document.getElementById("pageSelector").value = currentPageIndex;
+      renderEditor();
+    }
+
+    function changePage(delta) {
+      let next = currentPageIndex + delta;
+      if (next < 0) next = bookData.length - 1;
+      if (next >= bookData.length) next = 0;
+      selectPage(next);
+    }
+
+    function renderEditor() {
+      const page = bookData[currentPageIndex];
+      document.getElementById("pageCounter").innerText = `${currentPageIndex + 1} / ${bookData.length}`;
+      
+      // Render dynamic inputs
+      const fieldsDiv = document.getElementById("dynamicFields");
+      fieldsDiv.innerHTML = page.fields.map((f, fIdx) => `
+        <label style="font-size:11px; font-weight:700; color:#4b5563; display:block; margin-bottom:2px;">${f.label}</label>
+        <textarea rows="2" oninput="updateField(${fIdx}, this.value)">${f.value}</textarea>
+      `).join("");
+
+      // Sync sliders
+      const pPhoto = photoStore[page.id] || { src: "", zoom: 1, x: 0, y: 0 };
+      document.getElementById("zoomSlider").value = pPhoto.zoom;
+      document.getElementById("xSlider").value = pPhoto.x;
+      document.getElementById("ySlider").value = pPhoto.y;
+      document.getElementById("photoInput").value = "";
+
+      document.getElementById("liveSheet").innerHTML = buildSheetHTML(page);
+    }
+
+    function buildSheetHTML(page) {
+      const pPhoto = photoStore[page.id];
+      const displayTitle = page.id === "cover" ? (page.fields[0].value || page.title) : page.title;
+      const displayFields = page.id === "cover" ? page.fields.slice(1) : page.fields;
+
+      const photoHTML = pPhoto && pPhoto.src
+        ? `<img src="${pPhoto.src}" style="transform: scale(${pPhoto.zoom}) translate(${pPhoto.x}px, ${pPhoto.y}px);" />`
+        : `<div class="photo-placeholder">📷 Tap "Photo for This Page"<br/>to Add Baby Photo</div>`;
+
+      const fieldsHTML = displayFields.map((f, idx) => `
+        <div class="info-box ${idx === displayFields.length - 1 ? 'full' : ''}">
+          <div class="info-label">${f.label}</div>
+          <div class="info-value">${f.value || '-'}</div>
+        </div>
+      `).join("");
+
+      const watermarkHTML = !isVip
+        ? `<div class="watermark-overlay"><div class="watermark-text">GBTK STUDIO<br/>PREVIEW</div></div>`
+        : "";
+
+      return `
+        ${watermarkHTML}
+        <div class="sheet-header">
+          <div class="sheet-badge">${page.badge}</div>
+          <div class="sheet-title">${displayTitle}</div>
+        </div>
+        <div class="photo-frame">${photoHTML}</div>
+        <div class="info-grid">${fieldsHTML}</div>
+        <div class="sheet-footer">GBTK STUDIO • First Year Keepsake Collection</div>
+      `;
+    }
+
+    function updateField(fieldIdx, val) {
+      bookData[currentPageIndex].fields[fieldIdx].value = val;
+      localStorage.setItem("gbtk_baby_book_data", JSON.stringify(bookData));
+      document.getElementById("liveSheet").innerHTML = buildSheetHTML(bookData[currentPageIndex]);
+    }
+
+    function handlePhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const pageId = bookData[currentPageIndex].id;
+        photoStore[pageId] = { src: evt.target.result, zoom: 1, x: 0, y: 0 };
+        renderEditor();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updatePhotoTransform() {
+      const pageId = bookData[currentPageIndex].id;
+      if (!photoStore[pageId]) return;
+      photoStore[pageId].zoom = document.getElementById("zoomSlider").value;
+      photoStore[pageId].x = document.getElementById("xSlider").value;
+      photoStore[pageId].y = document.getElementById("ySlider").value;
+      document.getElementById("liveSheet").innerHTML = buildSheetHTML(bookData[currentPageIndex]);
+    }
+
+    function resetCurrentPage() {
+      if (!confirm("Reset text and photo on this page?")) return;
+      const pageId = bookData[currentPageIndex].id;
+      delete photoStore[pageId];
+      bookData[currentPageIndex] = JSON.parse(JSON.stringify(defaultPages[currentPageIndex]));
+      localStorage.setItem("gbtk_baby_book_data", JSON.stringify(bookData));
+      renderEditor();
+    }
+
+    function openVipModal() {
+      if (isVip) { alert("VIP Mode is already unlocked! All watermarks removed."); return; }
+      document.getElementById("vipModal").style.display = "flex";
+    }
+
+    function closeVipModal() {
+      document.getElementById("vipModal").style.display = "none";
+    }
+
+    function verifyVipCode() {
+      const code = document.getElementById("vipCodeInput").value.trim().toUpperCase();
+      if (code === VIP_PASSCODE) {
+        isVip = true;
+        localStorage.setItem("gbtk_baby_vip", "true");
+        updateVipUI();
+        closeVipModal();
+        renderEditor();
+        alert("🎉 VIP Unlocked! You can now export all 15 pages without watermarks.");
+      } else {
+        alert("Invalid VIP Code. Please check your purchase receipt from GBTK STUDIO.");
+      }
+    }
+
+    function updateVipUI() {
+      const badge = document.getElementById("vipStatus");
+      if (isVip) {
+        badge.innerText = "👑 VIP Unlocked";
+        badge.classList.add("unlocked");
+      }
+    }
+
+    function exportFullBook() {
+      const printContainer = document.getElementById("print-container");
+      printContainer.innerHTML = bookData.map(page => `
+        <div class="print-page">
+          <div class="a4-sheet">${buildSheetHTML(page)}</div>
+        </div>
+      `).join("");
+      setTimeout(() => { window.print(); }, 300);
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
+
+    
+    
