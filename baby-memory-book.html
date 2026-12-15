@@ -445,13 +445,55 @@
       word-break: break-all;
     }
     #print-container { display: none; }
-    @media print {
-      body { background: #fff; padding: 0; }
-      .promo-bar, .topbar, .preview-stage, .controls-panel, .bottom-bar, .modal-backdrop { display: none !important; }
-      #print-container { display: block !important; }
-      .print-page { width: 210mm; height: 297mm; page-break-after: always; padding: 10mm; }
-      .print-page .a4-sheet { max-width: 100%; width: 100%; height: 100%; box-shadow: none; border-radius: 0; }
+    @page {
+      size: auto;
+      margin: 0mm;
     }
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        width: 100%;
+        height: auto;
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .promo-bar, .topbar, .preview-stage, .controls-panel, .bottom-bar, .modal-backdrop {
+        display: none !important;
+      }
+      #print-container {
+        display: block !important;
+        width: 100%;
+      }
+      .print-page {
+        width: 100vw;
+        height: 100vh;
+        page-break-after: always;
+        break-after: page;
+        overflow: hidden;
+        padding: 12px;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .print-page .a4-sheet {
+        max-width: none !important;
+        width: 100% !important;
+        height: 100% !important;
+        aspect-ratio: auto !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1211,15 +1253,100 @@
       localStorage.setItem("gbtk_baby_book_data", JSON.stringify(bookData));
       renderEditor();
     }
-
     async function downloadSinglePng() {
+      const page = bookData[currentPageIndex];
+      const frame = getAllFrames().find(f => f.id === activeFrameId) || builtInFrames[0];
       const sheet = document.getElementById("liveSheet");
-      const canvas = await html2canvas(sheet, { scale: 2, useCORS: true });
+      const frameBox = sheet.querySelector(".photo-frame");
+      const imgEl = sheet.querySelector("img.baby-pic");
+      const pPhoto = photoStore[page.id];
+
+      let origSrc = null;
+      let origStyle = "";
+
+      if (imgEl && pPhoto && pPhoto.src && frameBox) {
+        origSrc = imgEl.src;
+        origStyle = imgEl.getAttribute("style") || "";
+
+        const rect = frameBox.getBoundingClientRect();
+        const scaleFactor = 3;
+        const cw = Math.round(rect.width * scaleFactor);
+        const ch = Math.round(rect.height * scaleFactor);
+
+        const croppedDataUrl = await new Promise((resolve) => {
+          const tempImg = new Image();
+          tempImg.crossOrigin = "anonymous";
+          tempImg.onload = () => {
+            const c = document.createElement("canvas");
+            c.width = cw;
+            c.height = ch;
+            const ctx = c.getContext("2d");
+
+            ctx.save();
+            ctx.beginPath();
+            if (frame.cssClass.includes("circle")) {
+              ctx.arc(cw / 2, ch / 2, Math.min(cw, ch) / 2, 0, Math.PI * 2);
+            } else if (frame.cssClass === "f-oval-soft") {
+              ctx.ellipse(cw / 2, ch / 2, cw / 2, ch / 2, 0, 0, Math.PI * 2);
+            } else if (frame.cssClass === "f-hexagon") {
+              const pts = [[0.25,0.03],[0.75,0.03],[0.98,0.5],[0.75,0.97],[0.25,0.97],[0.02,0.5]];
+              pts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0]*cw, p[1]*ch) : ctx.lineTo(p[0]*cw, p[1]*ch));
+            } else if (frame.cssClass === "f-diamond") {
+              const pts = [[0.5,0.02],[0.98,0.5],[0.5,0.98],[0.02,0.5]];
+              pts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0]*cw, p[1]*ch) : ctx.lineTo(p[0]*cw, p[1]*ch));
+            } else if (frame.cssClass === "f-star") {
+              const pts = [[0.5,0],[0.63,0.35],[0.98,0.35],[0.70,0.57],[0.80,0.92],[0.5,0.72],[0.20,0.92],[0.30,0.57],[0.02,0.35],[0.37,0.35]];
+              pts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0]*cw, p[1]*ch) : ctx.lineTo(p[0]*cw, p[1]*ch));
+            } else if (frame.cssClass === "f-heart") {
+              ctx.moveTo(cw * 0.5, ch * 0.92);
+              ctx.bezierCurveTo(cw * 0.5, ch * 0.92, cw * 0.05, ch * 0.62, cw * 0.05, ch * 0.30);
+              ctx.bezierCurveTo(cw * 0.05, ch * 0.10, cw * 0.22, ch * 0.03, cw * 0.36, ch * 0.03);
+              ctx.bezierCurveTo(cw * 0.44, ch * 0.03, cw * 0.50, ch * 0.10, cw * 0.50, ch * 0.18);
+              ctx.bezierCurveTo(cw * 0.50, ch * 0.10, cw * 0.56, ch * 0.03, cw * 0.64, ch * 0.03);
+              ctx.bezierCurveTo(cw * 0.78, ch * 0.03, cw * 0.95, ch * 0.10, cw * 0.95, ch * 0.30);
+              ctx.bezierCurveTo(cw * 0.95, ch * 0.62, cw * 0.50, ch * 0.92, cw * 0.50, ch * 0.92);
+            } else {
+              ctx.rect(0, 0, cw, ch);
+            }
+            ctx.closePath();
+            ctx.clip();
+
+            const ratio = Math.max(cw / tempImg.width, ch / tempImg.height);
+            const zoom = parseFloat(pPhoto.zoom || 1);
+            const drawW = tempImg.width * ratio * zoom;
+            const drawH = tempImg.height * ratio * zoom;
+            const dx = (cw - drawW) / 2 + (parseFloat(pPhoto.x || 0) * scaleFactor);
+            const dy = (ch - drawH) / 2 + (parseFloat(pPhoto.y || 0) * scaleFactor);
+
+            ctx.drawImage(tempImg, dx, dy, drawW, drawH);
+            ctx.restore();
+            resolve(c.toDataURL("image/png"));
+          };
+          tempImg.src = pPhoto.src;
+        });
+
+        imgEl.src = croppedDataUrl;
+        imgEl.style.transform = "none";
+        imgEl.style.objectFit = "fill";
+      }
+
+      const canvas = await html2canvas(sheet, {
+        scale: 3,
+        useCORS: true,
+        backgroundColor: null
+      });
+
+      if (imgEl && origSrc) {
+        imgEl.src = origSrc;
+        imgEl.setAttribute("style", origStyle);
+      }
+
       const link = document.createElement("a");
-      link.download = `baby-memory-${bookData[currentPageIndex].id}.png`;
+      link.download = `baby-memory-${page.id}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
     }
+
 
     function exportFullBook() {
       const theme = getAllThemes().find(t => t.id === activeThemeId) || builtInThemes[0];
