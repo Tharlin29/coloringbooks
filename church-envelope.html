@@ -20,7 +20,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Nunito', sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 60px; }
 
-    /* 3D Clay Card & Buttons */
     .clay-card {
       background: var(--card);
       border-radius: 24px;
@@ -28,10 +27,10 @@
       border: 2px solid #fff;
     }
     .clay-btn {
-      border: none; border-radius: 16px; padding: 10px 16px; font-weight: 800; cursor: pointer;
-      transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      box-shadow: 0 6px 12px rgba(0,0,0,0.1), inset 0 -3px 5px rgba(0,0,0,0.15), inset 0 3px 5px rgba(255,255,255,0.6);
-      font-size: 0.85rem;
+      border: none; border-radius: 14px; padding: 9px 14px; font-weight: 800; cursor: pointer;
+      transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.1), inset 0 -3px 5px rgba(0,0,0,0.15), inset 0 3px 5px rgba(255,255,255,0.6);
+      font-size: 0.82rem;
     }
     .clay-btn:active { transform: translateY(2px); }
     .btn-pink { background: linear-gradient(135deg, #ff85b3, #ff5e9c); color: #fff; }
@@ -40,83 +39,74 @@
     .btn-green { background: linear-gradient(135deg, #55efc4, #00b894); color: #fff; }
     .btn-dark { background: linear-gradient(135deg, #636e72, #2d3436); color: #fff; }
 
-    /* Header */
     header {
-      background: rgba(255,255,255,0.92); backdrop-filter: blur(10px);
-      padding: 12px 18px; position: sticky; top: 0; z-index: 100;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(255,255,255,0.94); backdrop-filter: blur(10px);
+      padding: 10px 16px; position: sticky; top: 0; z-index: 100;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
       border-bottom: 2px solid var(--border);
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
-      width: 40px; height: 40px; border-radius: 14px;
+      width: 38px; height: 38px; border-radius: 12px;
       background: linear-gradient(135deg, #ff9a9e, #fecfef);
       display: flex; align-items: center; justify-content: center; font-size: 20px;
     }
-    .brand h1 { font-family: 'Fredoka', sans-serif; font-size: 1.15rem; color: #d63384; }
-    .brand span { font-size: 0.72rem; color: var(--muted); display: block; }
-    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badge { padding: 5px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 800; }
+    .brand h1 { font-family: 'Fredoka', sans-serif; font-size: 1.1rem; color: #d63384; }
+    .brand span { font-size: 0.7rem; color: var(--muted); display: block; }
+    .nav-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; }
     .badge-free { background: #e3f2fd; color: #1976d2; }
     .badge-vip { background: linear-gradient(135deg, #ffeaa7, #fdcb6e); color: #6c4a00; }
 
-    /* Main Grid */
-    .container { max-width: 1320px; margin: 16px auto; padding: 0 14px; display: grid; grid-template-columns: 370px 1fr; gap: 18px; }
+    .container { max-width: 1340px; margin: 14px auto; padding: 0 12px; display: grid; grid-template-columns: 380px 1fr; gap: 16px; }
     @media (max-width: 960px) { .container { grid-template-columns: 1fr; } }
 
-    /* Controls Panel */
-    .controls { padding: 16px; }
+    .controls { padding: 15px; }
     .template-selector-box {
       background: linear-gradient(135deg, #fff0f6, #f8f0fc);
-      border: 2px solid #f8bbd0; border-radius: 16px; padding: 12px; margin-bottom: 14px;
+      border: 2px solid #f8bbd0; border-radius: 16px; padding: 11px; margin-bottom: 12px;
     }
-    .template-selector-box label {
-      display: block; font-size: 0.85rem; font-weight: 800; color: #c2185b; margin-bottom: 6px;
-    }
+    .template-selector-box label { display: block; font-size: 0.82rem; font-weight: 800; color: #c2185b; margin-bottom: 5px; }
     .custom-select {
-      width: 100%; padding: 11px 14px; border-radius: 12px; border: 2px solid #ff85b3;
-      background: #fff; font-size: 0.92rem; font-weight: 700; color: #2d3436;
-      cursor: pointer; outline: none; box-shadow: 0 4px 10px rgba(255, 133, 179, 0.15);
+      width: 100%; padding: 10px 12px; border-radius: 12px; border: 2px solid #ff85b3;
+      background: #fff; font-size: 0.88rem; font-weight: 700; color: #2d3436; cursor: pointer; outline: none;
     }
 
-    .tabs { display: flex; gap: 6px; margin-bottom: 14px; background: #f8e8f0; padding: 5px; border-radius: 14px; }
+    .tabs { display: flex; gap: 5px; margin-bottom: 12px; background: #f8e8f0; padding: 4px; border-radius: 14px; }
     .tab-btn {
       flex: 1; padding: 8px 4px; border: none; border-radius: 10px; background: transparent;
-      font-weight: 800; font-size: 0.8rem; cursor: pointer; color: var(--muted);
+      font-weight: 800; font-size: 0.78rem; cursor: pointer; color: var(--muted);
     }
     .tab-btn.active { background: #fff; color: #d63384; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
 
-    .form-group { margin-bottom: 11px; }
-    .form-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; color: #444; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 3px; color: #444; }
     .form-control {
-      width: 100%; padding: 9px 12px; border: 2px solid #eed6e2; border-radius: 12px;
-      font-size: 0.88rem; outline: none; transition: 0.2s;
+      width: 100%; padding: 8px 10px; border: 2px solid #eed6e2; border-radius: 11px;
+      font-size: 0.85rem; outline: none; transition: 0.2s;
     }
     .form-control:focus { border-color: var(--primary); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 
     .thumb-item {
-      border: 2px solid #eee; border-radius: 14px; padding: 6px; text-align: center; cursor: pointer;
-      background: #fff; transition: 0.2s; position: relative; font-size: 0.7rem; font-weight: 700;
+      border: 2px solid #eee; border-radius: 12px; padding: 5px; text-align: center; cursor: pointer;
+      background: #fff; transition: 0.2s; position: relative; font-size: 0.68rem; font-weight: 700;
     }
-    .thumb-item:hover, .thumb-item.selected { border-color: var(--primary); background: #fff0f6; transform: scale(1.03); }
-    .thumb-item img { width: 100%; height: 46px; object-fit: contain; border-radius: 8px; }
+    .thumb-item:hover, .thumb-item.selected { border-color: var(--primary); background: #fff0f6; }
+    .thumb-item img { width: 100%; height: 44px; object-fit: contain; border-radius: 6px; }
     .vip-tag {
-      position: absolute; top: -5px; right: -5px; background: #ffd166; color: #5c3c00;
-      font-size: 0.6rem; padding: 2px 5px; border-radius: 8px; font-weight: 800;
+      position: absolute; top: -4px; right: -4px; background: #ffd166; color: #5c3c00;
+      font-size: 0.58rem; padding: 1px 4px; border-radius: 6px; font-weight: 800;
     }
-    /* Preview Area */
-    .preview-area { padding: 18px; display: flex; flex-direction: column; align-items: center; }
-    .toolbar {
-      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 14px; width: 100%;
-    }
+    .preview-area { padding: 16px; display: flex; flex-direction: column; align-items: center; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 12px; width: 100%; }
 
-    /* Printable Cut & Fold Die-Cut Envelope Sheet */
     .envelope-wrapper {
-      background: #f1f5f9; padding: 16px; border-radius: 20px; border: 2px solid #e2e8f0;
+      background: #f1f5f9; padding: 14px; border-radius: 20px; border: 2px solid #e2e8f0;
       overflow-x: auto; max-width: 100%;
     }
     #envelopeCanvas {
@@ -130,7 +120,6 @@
       color: #64748b; letter-spacing: 0.8px;
     }
 
-    /* 1. Top Seal Flap (Text rotated 180deg so it reads upright when folded down) */
     .env-flap {
       width: 480px; height: 105px; border: 2px dashed #94a3b8; border-bottom: 2px dotted #64748b;
       border-radius: 55px 55px 0 0; display: flex; align-items: center; justify-content: center;
@@ -138,10 +127,7 @@
     }
     .env-flap > div { transform: rotate(180deg); }
 
-    /* 2. Middle Row: Left Glue Tab + Front Body + Right Glue Tab */
-    .env-middle-row {
-      display: flex; align-items: stretch; justify-content: center; width: 556px;
-    }
+    .env-middle-row { display: flex; align-items: stretch; justify-content: center; width: 556px; }
     .env-side-tab {
       width: 38px; border: 2px dashed #94a3b8; background: rgba(241, 245, 249, 0.85);
       display: flex; align-items: center; justify-content: center;
@@ -150,28 +136,32 @@
     .env-side-left { border-right: 2px dotted #64748b; border-radius: 18px 0 0 18px; }
     .env-side-right { border-left: 2px dotted #64748b; border-radius: 0 18px 18px 0; }
 
-    /* Main Front Face */
+    /* Main Front Face supporting Full Background Image URL */
     .env-body {
-      width: 480px; min-height: 255px; position: relative; padding: 14px 18px;
+      width: 480px; min-height: 260px; position: relative; padding: 14px 22px;
       display: flex; flex-direction: column; align-items: center; justify-content: space-between;
       text-align: center; overflow: hidden;
+      background-size: cover; background-position: center; background-repeat: no-repeat;
+    }
+    #envTextLayer {
+      width: 100%; display: flex; flex-direction: column; align-items: center;
+      position: relative; z-index: 5; transition: transform 0.15s ease;
     }
 
-    /* 3. Bottom Back Panel (Folds up to form the pocket) */
     .env-bottom-flap {
       width: 480px; height: 220px; border: 2px dashed #94a3b8; border-top: 2px dotted #64748b;
       border-radius: 0 0 24px 24px; display: flex; flex-direction: column; align-items: center;
       justify-content: center; font-size: 0.78rem; color: #64748b; padding: 15px; text-align: center;
     }
 
-    /* 3D Clay Image & 20 Frames */
+    /* 3D Clay Image & 20 Frames (Frame 1 = Transparent / No Border) */
     .art-frame-box {
-      width: 115px; height: 115px; display: flex; align-items: center; justify-content: center;
+      width: 112px; height: 112px; display: flex; align-items: center; justify-content: center;
       margin: 6px auto; position: relative; transition: 0.3s; background: rgba(255,255,255,0.85);
     }
-    .art-frame-box img { width: 82%; height: 82%; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(0,0,0,0.18)); }
+    .art-frame-box img { width: 84%; height: 84%; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.16)); }
 
-    .frame-0 { border-radius: 20px; border: none; background: transparent; }
+    .frame-0 { border-radius: 16px; border: none; background: transparent !important; box-shadow: none !important; }
     .frame-1 { border-radius: 50%; border: 5px solid #ffd166; box-shadow: 0 8px 16px rgba(255,209,102,0.4); }
     .frame-2 { border-radius: 24px; border: 5px solid #ff85b3; box-shadow: 0 8px 16px rgba(255,133,179,0.35); }
     .frame-3 { border-radius: 50%; border: 5px dashed #74b9ff; padding: 6px; }
@@ -192,14 +182,11 @@
     .frame-18 { border-radius: 50%; border: 5px double #e84393; }
     .frame-19 { border-radius: 25px 4px 25px 4px; border: 5px solid #f39c12; }
 
-    /* Draggable Stickers */
     .sticker-node {
       position: absolute; cursor: move; font-size: 32px; user-select: none;
       filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2)); z-index: 20;
     }
-    .sticker-node:hover { outline: 2px dashed #ff529b; border-radius: 8px; }
 
-    /* Watermark Overlay */
     .watermark-overlay {
       position: absolute; inset: 0; pointer-events: none; z-index: 50;
       display: flex; align-items: center; justify-content: center;
@@ -211,19 +198,18 @@
       padding: 8px 18px; border-radius: 16px;
     }
 
-    /* Modals */
     .modal {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 999;
-      align-items: center; justify-content: center; padding: 15px; backdrop-filter: blur(4px);
+      align-items: center; justify-content: center; padding: 14px; backdrop-filter: blur(4px);
     }
     .modal.open { display: flex; }
     .modal-box {
-      background: #fff; border-radius: 24px; max-width: 540px; width: 100%; max-height: 90vh;
-      overflow-y: auto; padding: 22px; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+      background: #fff; border-radius: 24px; max-width: 560px; width: 100%; max-height: 90vh;
+      overflow-y: auto; padding: 20px; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
     }
     .close-modal {
       position: absolute; top: 14px; right: 16px; background: #f1f2f6; border: none;
-      width: 32px; height: 32px; border-radius: 50%; font-weight: 800; cursor: pointer;
+      width: 30px; height: 30px; border-radius: 50%; font-weight: 800; cursor: pointer;
     }
 
     @media print {
@@ -244,66 +230,89 @@
     </div>
     <div class="nav-actions">
       <span id="statusBadge" class="badge badge-free">Free: 1 No-Watermark Left</span>
-      <button class="clay-btn btn-gold" onclick="openModal('vipModal')">👑 Get VIP (<span id="headerPrice">$3.99</span>)</button>
-      <button id="adminBtn" class="clay-btn btn-dark" style="display:none;" onclick="openModal('adminModal')">⚙️ Admin</button>
-      <button id="authBtn" class="clay-btn btn-blue" onclick="handleAuth()">Sign in with Gmail</button>
+      <button class="clay-btn btn-gold" onclick="openModal('vipModal')">👑 VIP (<span id="headerPrice">$3.99</span>)</button>
+      <button class="clay-btn btn-dark" onclick="openAdminGate()">⚙️ Admin</button>
+      <button id="authBtn" class="clay-btn btn-blue" onclick="handleUserGoogleAuth()">Gmail Login</button>
     </div>
   </header>
 
   <div class="container">
-    <!-- Left Editor Controls -->
     <div class="clay-card controls">
-      <!-- Compact Dropdown Select Box for 20+ Templates -->
+      <!-- Compact Dropdown Select Box -->
       <div class="template-selector-box">
-        <label for="templateSelect">📂 Choose Church Envelope Template (20+):</label>
+        <label for="templateSelect">📂 Select Church Envelope Template (20+):</label>
         <select id="templateSelect" class="custom-select" onchange="selectTemplate(parseInt(this.value))"></select>
-        <div style="font-size:0.72rem; color:#636e72; margin-top:5px;">
-          ✨ Free User: 1st Template No-Watermark • VIP: All Templates Unlocked
-        </div>
       </div>
 
-      <!-- Tabs for Text/Stickers & 3D Art/Frames -->
+      <!-- 3 Editor Tabs -->
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('tab-text', this)">✏️ Text & Stickers</button>
-        <button class="tab-btn" onclick="switchTab('tab-art', this)">🎨 3D Art & Frame</button>
+        <button class="tab-btn active" onclick="switchTab('tab-text', this)">✏️ Text & Style</button>
+        <button class="tab-btn" onclick="switchTab('tab-art', this)">🎨 3D Art & BG</button>
+        <button class="tab-btn" onclick="switchTab('tab-stickers', this)">✨ Stickers</button>
       </div>
 
-      <!-- Tab 1: Text & Stickers -->
+      <!-- Tab 1: Text Content, Font Style, Color & Position Adjuster -->
       <div id="tab-text" class="tab-content active">
         <div class="form-group">
           <label>Top Flap Greeting (အပေါ်ခေါက်စာသား)</label>
           <input type="text" id="inpFlapText" class="form-control" value="God Loves a Cheerful Giver • 2 Cor 9:7" oninput="updateCanvasText()">
         </div>
         <div class="form-group">
-          <label>Church / Ministry Name (ဘုရားကျောင်းအမည်)</label>
+          <label>Church / Ministry Name</label>
           <input type="text" id="inpChurchName" class="form-control" value="GRACE FELLOWSHIP CHURCH" oninput="updateCanvasText()">
         </div>
         <div class="form-group">
-          <label>Envelope Title (အလှူအမျိုးအစား)</label>
+          <label>Envelope Title</label>
           <input type="text" id="inpTitle" class="form-control" value="Tithe & Offering Envelope" oninput="updateCanvasText()">
         </div>
         <div class="form-group">
-          <label>Bible Verse / Blessing Message (ကျမ်းချက် / ဆုတောင်း)</label>
-          <textarea id="inpVerse" class="form-control" rows="2" oninput="updateCanvasText()">"Honor the Lord with your wealth and with the firstfruits of all your crops." — Proverbs 3:9</textarea>
+          <label>Bible Verse / Blessing Message</label>
+          <textarea id="inpVerse" class="form-control" rows="2" oninput="updateCanvasText()">"Bring the whole tithe into the storehouse." — Malachi 3:10</textarea>
         </div>
-        <div class="grid-2">
+
+        <!-- Font Family, Style & Color -->
+        <div class="grid-3">
           <div class="form-group">
-            <label>Font Style</label>
+            <label>Font Family</label>
             <select id="inpFont" class="form-control" onchange="updateCanvasText()">
-              <option value="'Fredoka', sans-serif">3D Rounded (Fredoka)</option>
-              <option value="'Nunito', sans-serif">Clean Cute (Nunito)</option>
+              <option value="'Fredoka', sans-serif">3D Rounded</option>
+              <option value="'Nunito', sans-serif">Clean Cute</option>
               <option value="'Playfair Display', serif">Classic Serif</option>
-              <option value="'Great Vibes', cursive">Script Blessing</option>
+              <option value="'Great Vibes', cursive">Script</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Text Style</label>
+            <select id="inpTextStyle" class="form-control" onchange="updateCanvasText()">
+              <option value="normal">Normal</option>
+              <option value="bold">Bold</option>
+              <option value="italic">Italic</option>
+              <option value="bold-italic">Bold Italic</option>
             </select>
           </div>
           <div class="form-group">
             <label>Text Color</label>
-            <input type="color" id="inpTextColor" class="form-control" value="#880e4f" style="height:40px;" oninput="updateCanvasText()">
+            <input type="color" id="inpTextColor" class="form-control" value="#880e4f" style="height:38px; padding:2px;" oninput="updateCanvasText()">
           </div>
         </div>
+
+        <!-- Text Position & Size Alignment (for fitting inside floral/blank-center backgrounds) -->
+        <div style="background:#fff5f8; padding:9px; border-radius:12px; border:1px solid #ffd6e7; margin-bottom:10px;">
+          <div class="grid-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>↕️ Text Position Y: <span id="lblPosY">0</span>px</label>
+              <input type="range" id="inpPosY" min="-45" max="45" value="0" style="width:100%;" oninput="updateCanvasText()">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>🔠 Title Size: <span id="lblTitleSize">22</span>px</label>
+              <input type="range" id="inpTitleSize" min="15" max="32" value="22" style="width:100%;" oninput="updateCanvasText()">
+            </div>
+          </div>
+        </div>
+
         <div class="grid-2">
           <div class="form-group">
-            <label>Donor / Name Line</label>
+            <label>Donor Line</label>
             <input type="text" id="inpDonor" class="form-control" value="Name: __________________" oninput="updateCanvasText()">
           </div>
           <div class="form-group">
@@ -311,38 +320,57 @@
             <input type="text" id="inpAmount" class="form-control" value="Amount: ________ Date: _____" oninput="updateCanvasText()">
           </div>
         </div>
+      </div>
+
+      <!-- Tab 2: 3D Art, Envelope Background URL & VIP Local Storage Uploads -->
+      <div id="tab-art" class="tab-content">
+        <!-- Envelope Background Image URL (Blank Center Floral Frame) -->
+        <div class="form-group" style="background:#f0f9ff; padding:9px; border-radius:12px; border:1px solid #bae6fd;">
+          <label>🖼️ Envelope Background Image URL (VIP Local Save)</label>
+          <div style="display:flex; gap:5px; margin-bottom:5px;">
+            <input type="text" id="vipBgUrlInput" class="form-control" placeholder="https://...floral-border-bg.png">
+            <button class="clay-btn btn-blue" onclick="vipApplyBgUrl()">Apply</button>
+            <button class="clay-btn btn-dark" onclick="clearEnvBgUrl()" title="Clear Background">✕</button>
+          </div>
+          <label style="font-size:0.72rem; color:#0369a1;">Or Upload Local BG Image (Saved on Device Only):</label>
+          <input type="file" accept="image/*" class="form-control" style="font-size:0.75rem; padding:5px;" onchange="vipUploadLocalFile(event, 'bg')">
+        </div>
+
+        <!-- VIP Custom 3D Center Art URL or Local File -->
+        <div class="form-group" style="background:#fff5f8; padding:9px; border-radius:12px; border:1px solid #ffd6e7;">
+          <label>✨ Custom Center 3D Image URL / File (VIP Local Save)</label>
+          <div style="display:flex; gap:5px; margin-bottom:5px;">
+            <input type="text" id="vipArtUrlInput" class="form-control" placeholder="https://...3d-church.png">
+            <button class="clay-btn btn-pink" onclick="vipApplyArtUrl()">Add & Set</button>
+          </div>
+          <input type="file" accept="image/*" class="form-control" style="font-size:0.75rem; padding:5px;" onchange="vipUploadLocalFile(event, 'art')">
+        </div>
+
         <div class="form-group">
-          <label>Add 3D Cute Stickers (Tap to Add, Double-Tap to Remove)</label>
+          <label>Select 3D Church Graphic (20+ & VIP Saved) 🎨</label>
+          <div id="artGrid" class="grid-4" style="max-height:165px; overflow-y:auto; padding:3px;"></div>
+        </div>
+        <div class="form-group">
+          <label>Select Frame Style (Frame 1 = No Border / Transparent) 🖼️</label>
+          <div id="frameGrid" class="grid-4" style="max-height:145px; overflow-y:auto; padding:3px;"></div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Stickers -->
+      <div id="tab-stickers" class="tab-content">
+        <div class="form-group">
+          <label>Tap Sticker to Add (Drag to Move, Double-Tap to Remove)</label>
           <div id="stickerPalette" class="grid-4" style="font-size:20px; text-align:center;"></div>
         </div>
-      </div>
-
-      <!-- Tab 2: 3D Art & Frames -->
-      <div id="tab-art" class="tab-content">
-        <div class="form-group">
-          <label>Custom Image URL (VIP Feature) 🔗</label>
-          <div style="display:flex; gap:6px;">
-            <input type="text" id="customImgUrl" class="form-control" placeholder="https://example.com/3d-church.png">
-            <button class="clay-btn btn-pink" onclick="applyCustomImage()">Set</button>
-          </div>
-        </div>
-        <div class="form-group">
-          <label>Select Cute 3D Church Graphic (20+) 🎨</label>
-          <div id="artGrid" class="grid-4" style="max-height:200px; overflow-y:auto; padding:4px;"></div>
-        </div>
-        <div class="form-group">
-          <label>Select 3D Frame Style (20 Styles) 🖼️</label>
-          <div id="frameGrid" class="grid-4" style="max-height:180px; overflow-y:auto; padding:4px;"></div>
-        </div>
+        <button class="clay-btn btn-pink" style="width:100%;" onclick="clearStickers()">🧹 Remove All Stickers</button>
       </div>
     </div>
-
     <!-- Right Live Cut & Fold Die-Cut Preview -->
     <div class="clay-card preview-area">
       <div class="toolbar">
         <button class="clay-btn btn-green" onclick="downloadEnvelope()">⬇️ Download HD PNG</button>
         <button class="clay-btn btn-blue" onclick="printEnvelope()">🖨️ Print Cut & Fold</button>
-        <button class="clay-btn btn-pink" onclick="clearStickers()">🧹 Clear Stickers</button>
+        <button class="clay-btn btn-pink" onclick="toggleCenterArt()">👁️ Show/Hide Center Art</button>
       </div>
 
       <div class="envelope-wrapper">
@@ -354,23 +382,25 @@
             <div id="viewFlapText" style="font-weight:700; font-size:0.88rem;">God Loves a Cheerful Giver • 2 Cor 9:7</div>
           </div>
 
-          <!-- 2. Middle Row (Left Glue Tab + Front Body + Right Glue Tab) -->
+          <!-- 2. Middle Row -->
           <div class="env-middle-row">
             <div class="env-side-tab env-side-left">FOLD & GLUE</div>
 
             <div class="env-body" id="envBody">
-              <div id="viewChurchName" style="font-size:0.82rem; font-weight:800; letter-spacing:1.5px; text-transform:uppercase;">GRACE FELLOWSHIP CHURCH</div>
-              <div id="viewTitle" style="font-size:1.45rem; font-weight:800; margin-top:2px;">Tithe & Offering Envelope</div>
+              <div id="envTextLayer">
+                <div id="viewChurchName" style="font-size:0.82rem; font-weight:800; letter-spacing:1.5px; text-transform:uppercase;">GRACE FELLOWSHIP CHURCH</div>
+                <div id="viewTitle" style="font-size:22px; font-weight:800; margin-top:2px;">Tithe & Offering Envelope</div>
 
-              <div id="artFrameBox" class="art-frame-box frame-1">
-                <img id="viewArtImg" crossorigin="anonymous" src="" alt="3D Church Art" />
+                <div id="artFrameBox" class="art-frame-box frame-0">
+                  <img id="viewArtImg" crossorigin="anonymous" src="" alt="3D Church Art" />
+                </div>
+
+                <div id="viewVerse" style="font-size:0.82rem; font-style:italic; max-width:410px; line-height:1.35;">
+                  "Bring the whole tithe into the storehouse." — Malachi 3:10
+                </div>
               </div>
 
-              <div id="viewVerse" style="font-size:0.82rem; font-style:italic; max-width:420px; line-height:1.35;">
-                "Honor the Lord with your wealth and with the firstfruits of all your crops." — Proverbs 3:9
-              </div>
-
-              <div style="width:100%; margin-top:8px; font-size:0.78rem; font-weight:700; display:flex; justify-content:space-between; gap:8px; border-top:1px dotted rgba(0,0,0,0.25); padding-top:6px;">
+              <div style="width:100%; margin-top:8px; font-size:0.78rem; font-weight:700; display:flex; justify-content:space-between; gap:8px; border-top:1px dotted rgba(0,0,0,0.25); padding-top:6px; position:relative; z-index:5;">
                 <span id="viewDonor">Name: __________________</span>
                 <span id="viewAmount">Amount: ________ Date: _____</span>
               </div>
@@ -392,36 +422,60 @@
         </div>
       </div>
     </div>
-            </div>
-              <!-- VIP Upgrade Modal -->
+  </div>
+
+  <!-- VIP Upgrade Modal -->
   <div id="vipModal" class="modal">
     <div class="modal-box">
       <button class="close-modal" onclick="closeModal('vipModal')">✕</button>
       <h2 style="color:#d63384; font-family:'Fredoka',sans-serif;">👑 Unlock Full VIP Access</h2>
-      <p style="font-size:0.9rem; color:var(--muted); margin:8px 0 14px;">
-        VIP ဝယ်ယူပြီး Template ၂၀ လုံး၊ Frame ၂၀ လုံး၊ Custom Image URL နှင့် Watermark မပါဘဲ အကန့်အသတ်မရှိ Download & Print ထုတ်ယူလိုက်ပါ။
+      <p style="font-size:0.88rem; color:var(--muted); margin:8px 0 12px;">
+        VIP ဝယ်ယူပြီး Template ၂၀ လုံး၊ Frame ၂၀ လုံး၊ စိတ်ကြိုက် Background Image URL နှင့် Local Image Upload တို့ကို Watermark မပါဘဲ အကန့်အသတ်မရှိ သုံးစွဲလိုက်ပါ။
       </p>
-      <div style="background:#fff5f8; padding:14px; border-radius:16px; border:2px solid #ffd6e7; margin-bottom:14px;">
-        <div style="font-weight:800; font-size:1.1rem; color:#c2185b;">VIP Pass Price: <span id="modalVipPrice">$3.99</span></div>
-        <div style="font-size:0.82rem; color:#555; margin-top:6px;">
+      <div style="background:#fff5f8; padding:14px; border-radius:16px; border:2px solid #ffd6e7; margin-bottom:12px;">
+        <div style="font-weight:800; font-size:1.05rem; color:#c2185b;">VIP Pass Price: <span id="modalVipPrice">$3.99</span></div>
+        <div style="font-size:0.8rem; color:#555; margin-top:6px;">
           • <b>KBZ Pay / Wave Money:</b> 09-XXXXXXXXX (GBTK STUDIO)<br>
           • <b>USDT (BEP20):</b> 0xYourBEP20WalletAddressHere<br>
-          • ငွေလွှဲပြီးပါက Telegram / Messenger သို့ Screenshot ပို့ပေးပါ။ Admin မှ VIP Unlock Link ချက်ချင်းပို့ပေးပါမည်။
+          • ငွေလွှဲပြီးပါက Screenshot ပို့ပေးပါ။ Admin မှ VIP Unlock Link ချက်ချင်းပို့ပေးပါမည်။
         </div>
       </div>
-      <button class="clay-btn btn-pink" style="width:100%;" onclick="closeModal('vipModal')">Got It!</button>
+      <button class="clay-btn btn-pink" style="width:100%;" onclick="closeModal('vipModal')">Close</button>
     </div>
   </div>
 
-  <!-- Admin Panel Modal -->
+  <!-- Admin Login Gate Modal (No Hardcoded Admin Email) -->
+  <div id="adminLoginModal" class="modal">
+    <div class="modal-box" style="max-width:400px;">
+      <button class="close-modal" onclick="closeModal('adminLoginModal')">✕</button>
+      <h3 style="font-family:'Fredoka',sans-serif; margin-bottom:10px;">🔐 Admin Secure Login</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
+        Admin Email နှင့် Password မှန်ကန်စွာ ရိုက်ထည့်ပြီး Login ဝင်ပါ။
+      </p>
+      <div class="form-group">
+        <label>Admin Email</label>
+        <input type="email" id="admLoginEmail" class="form-control" placeholder="Enter admin email">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="admLoginPass" class="form-control" placeholder="Enter admin password">
+      </div>
+      <div id="admLoginErr" style="color:#d63031; font-size:0.8rem; margin-bottom:8px; display:none;"></div>
+      <button class="clay-btn btn-dark" style="width:100%;" onclick="submitAdminLogin()">Login to Admin Panel</button>
+    </div>
+  </div>
+  <!-- Admin Control Panel Modal -->
   <div id="adminModal" class="modal">
-    <div class="modal-box" style="max-width:650px;">
+    <div class="modal-box" style="max-width:660px;">
       <button class="close-modal" onclick="closeModal('adminModal')">✕</button>
-      <h2 style="font-family:'Fredoka',sans-serif; color:#2d3436;">⚙️ GBTK Admin Control Panel</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-right:32px;">
+        <h2 style="font-family:'Fredoka',sans-serif; color:#2d3436;">⚙️ GBTK Admin Panel</h2>
+        <button class="clay-btn btn-pink" onclick="adminLogout()">Logout Admin</button>
+      </div>
 
       <!-- 1. VIP Link Generator -->
       <div style="background:#f8f9fa; padding:12px; border-radius:14px; margin-top:12px;">
-        <h4 style="margin-bottom:8px;">1. Generate Time-Limited VIP Link</h4>
+        <h4 style="margin-bottom:6px;">1. Generate Time-Limited VIP Link</h4>
         <div style="display:flex; gap:8px;">
           <select id="vipDuration" class="form-control">
             <option value="1">1 Day VIP Pass</option>
@@ -432,47 +486,89 @@
           </select>
           <button class="clay-btn btn-gold" onclick="generateVipLink()">Generate Link</button>
         </div>
-        <input type="text" id="generatedVipUrl" class="form-control" style="margin-top:8px; font-size:0.8rem;" readonly placeholder="Generated VIP link will appear here...">
+        <input type="text" id="generatedVipUrl" class="form-control" style="margin-top:6px; font-size:0.78rem;" readonly placeholder="Generated VIP link will appear here...">
       </div>
 
       <!-- 2. Price Control -->
       <div style="background:#f8f9fa; padding:12px; border-radius:14px; margin-top:12px;">
-        <h4 style="margin-bottom:8px;">2. Update VIP Price</h4>
+        <h4 style="margin-bottom:6px;">2. Update VIP Price</h4>
         <div style="display:flex; gap:8px;">
           <input type="text" id="adminPriceInput" class="form-control" placeholder="e.g. $3.99 or 5,000 MMK">
           <button class="clay-btn btn-green" onclick="saveAdminPrice()">Update Price</button>
         </div>
       </div>
 
-      <!-- 3. Add / Delete Image URL -->
+      <!-- 3. Edit Default Templates (1 - 20) -->
+      <div style="background:#fff5f8; padding:12px; border-radius:14px; margin-top:12px; border:1px solid #ffd6e7;">
+        <h4 style="margin-bottom:6px; color:#c2185b;">3. Edit Default Templates (1 to 20)</h4>
+        <div class="form-group">
+          <label>Choose Default Template to Edit:</label>
+          <select id="editDefTplSelect" class="form-control" onchange="loadDefaultTplIntoEditor()"></select>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Template Dropdown Name</label>
+            <input type="text" id="edDefName" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Envelope Title</label>
+            <input type="text" id="edDefTitle" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Bible Verse</label>
+          <input type="text" id="edDefVerse" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Background Image URL (Optional Blank-Center Floral BG)</label>
+          <input type="text" id="edDefBgImg" class="form-control" placeholder="https://...png (leave empty for solid color)">
+        </div>
+        <div class="grid-3">
+          <div class="form-group">
+            <label>Body Color</label>
+            <input type="color" id="edDefBgColor" class="form-control" style="height:36px;">
+          </div>
+          <div class="form-group">
+            <label>Flap Color</label>
+            <input type="color" id="edDefFlapColor" class="form-control" style="height:36px;">
+          </div>
+          <div class="form-group">
+            <label>Text Color</label>
+            <input type="color" id="edDefTextColor" class="form-control" style="height:36px;">
+          </div>
+        </div>
+        <button class="clay-btn btn-pink" onclick="saveEditedDefaultTemplate()">💾 Save Default Template Changes</button>
+      </div>
+
+      <!-- 4. Manage Custom 3D Image URLs (Global) -->
       <div style="background:#f8f9fa; padding:12px; border-radius:14px; margin-top:12px;">
-        <h4 style="margin-bottom:8px;">3. Manage Custom 3D Image URLs</h4>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <input type="text" id="newArtName" class="form-control" placeholder="Image Title (e.g. 3D Cross)">
+        <h4 style="margin-bottom:6px;">4. Add / Delete Global 3D Image URLs</h4>
+        <div class="grid-2" style="margin-bottom:6px;">
+          <input type="text" id="newArtName" class="form-control" placeholder="Image Title">
           <input type="text" id="newArtUrl" class="form-control" placeholder="https://...png">
         </div>
         <button class="clay-btn btn-blue" onclick="adminAddImage()">+ Add Image URL</button>
-        <div id="adminImageList" style="margin-top:8px; max-height:110px; overflow-y:auto; font-size:0.8rem;"></div>
+        <div id="adminImageList" style="margin-top:8px; max-height:100px; overflow-y:auto; font-size:0.78rem;"></div>
       </div>
 
-      <!-- 4. Add / Delete Template -->
+      <!-- 5. Add New Extra Template -->
       <div style="background:#f8f9fa; padding:12px; border-radius:14px; margin-top:12px;">
-        <h4 style="margin-bottom:8px;">4. Add Custom Church Template</h4>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <input type="text" id="newTplName" class="form-control" placeholder="Template Name (e.g. Youth Camp)">
-          <input type="color" id="newTplBg" class="form-control" value="#fff0f6" style="height:40px;">
+        <h4 style="margin-bottom:6px;">5. Add Extra Custom Template</h4>
+        <div class="grid-2" style="margin-bottom:6px;">
+          <input type="text" id="newTplName" class="form-control" placeholder="Template Name">
+          <input type="color" id="newTplBg" class="form-control" value="#fff0f6" style="height:38px;">
         </div>
-        <input type="text" id="newTplVerse" class="form-control" style="margin-bottom:8px;" placeholder="Default Bible Verse">
-        <button class="clay-btn btn-pink" onclick="adminAddTemplate()">+ Add Template</button>
-        <div id="adminTplList" style="margin-top:8px; max-height:110px; overflow-y:auto; font-size:0.8rem;"></div>
+        <input type="text" id="newTplBgImg" class="form-control" style="margin-bottom:6px;" placeholder="Background Image URL (Optional)">
+        <input type="text" id="newTplVerse" class="form-control" style="margin-bottom:6px;" placeholder="Default Bible Verse">
+        <button class="clay-btn btn-green" onclick="adminAddTemplate()">+ Add New Template</button>
+        <div id="adminTplList" style="margin-top:8px; max-height:100px; overflow-y:auto; font-size:0.78rem;"></div>
       </div>
     </div>
   </div>
-
   <!-- Firebase SDKs -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -490,15 +586,11 @@
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
 
-    // Admin Gmail list
-    const ADMIN_EMAILS = [
-      atob("bHVoZWludGhpdHIzQGdtYWlsLmNvbQ=="),
-      atob("dGhhcmxpbjI5QGdtYWlsLmNvbQ==")
-    ];
-    window.fb = { auth, db, provider, signInWithPopup, signOut, onAuthStateChanged, doc, getDoc, setDoc, ADMIN_EMAILS };
+    window.fb = { auth, db, provider, signInWithPopup, signInWithEmailAndPassword, signOut, onAuthStateChanged, doc, getDoc, setDoc };
     window.dispatchEvent(new Event("firebase-ready"));
   </script>
-    <script>
+
+  <script>
     function make3DSvg(emoji, c1, c2) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
         <defs>
@@ -507,11 +599,8 @@
             <stop offset="35%" stop-color="${c1}"/>
             <stop offset="100%" stop-color="${c2}"/>
           </radialGradient>
-          <filter id="s" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#000" flood-opacity="0.18"/>
-          </filter>
         </defs>
-        <rect x="20" y="20" width="160" height="160" rx="48" fill="url(#g)" filter="url(#s)"/>
+        <rect x="20" y="20" width="160" height="160" rx="48" fill="url(#g)"/>
         <text x="100" y="122" font-size="84" text-anchor="middle">${emoji}</text>
       </svg>`;
       return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
@@ -540,70 +629,90 @@
       { id: "a20", name: "3D Harvest Seed", url: make3DSvg("🌾", "#f8c291", "#e58e26") }
     ];
 
-    const DEFAULT_TEMPLATES = [
-      { id: "t1", name: "1. Sunday Tithe (Free)", bg: "#fff5f8", flap: "#ffd6e7", color: "#880e4f", artIdx: 0, frame: 1, title: "Tithe & Offering Envelope", verse: '"Bring the whole tithe into the storehouse." — Malachi 3:10' },
-      { id: "t2", name: "2. Cheerful Giver", bg: "#f0f9ff", flap: "#bae6fd", color: "#0369a1", artIdx: 1, frame: 2, title: "Love Offering", verse: '"God loves a cheerful giver." — 2 Corinthians 9:7' },
-      { id: "t3", name: "3. Golden Thanksgiving", bg: "#fffbeb", flap: "#fde68a", color: "#92400e", artIdx: 2, frame: 4, title: "Thanksgiving Offering", verse: '"Give thanks to the Lord, for He is good!" — Psalm 107:1' },
-      { id: "t4", name: "4. Mission & Evangelism", bg: "#f5f3ff", flap: "#ddd6fe", color: "#5b21b6", artIdx: 3, frame: 5, title: "World Mission Support", verse: '"Go into all the world and preach the gospel." — Mark 16:15' },
-      { id: "t5", name: "5. Building Fund", bg: "#ecfdf5", flap: "#a7f3d0", color: "#065f46", artIdx: 0, frame: 6, title: "Church Building Fund", verse: '"Unless the Lord builds the house, the builders labor in vain." — Psalm 127:1' },
-      { id: "t6", name: "6. Pastor Appreciation", bg: "#fff1f2", flap: "#fecdd3", color: "#9f1239", artIdx: 6, frame: 10, title: "Pastor Blessing Gift", verse: '"The elders who direct the affairs of the church well are worthy of double honor." — 1 Tim 5:17' },
-      { id: "t7", name: "7. Christmas Joy", bg: "#fef2f2", flap: "#fca5a5", color: "#991b1b", artIdx: 13, frame: 9, title: "Christmas Offering", verse: '"For unto us a Child is born, unto us a Son is given." — Isaiah 9:6' },
-      { id: "t8", name: "8. Easter Resurrection", bg: "#faf5ff", flap: "#e9d5ff", color: "#6b21a8", artIdx: 11, frame: 14, title: "Easter Sunday Offering", verse: '"He is not here; He has risen!" — Luke 24:6' },
-      { id: "t9", name: "9. Youth Ministry", bg: "#eff6ff", flap: "#bfdbfe", color: "#1e40af", artIdx: 15, frame: 3, title: "Youth & Teens Ministry", verse: '"Don’t let anyone look down on you because you are young." — 1 Tim 4:12' },
-      { id: "t10", name: "10. Sunday School Kids", bg: "#fefce8", flap: "#fef08a", color: "#854d0e", artIdx: 5, frame: 16, title: "Kids Sunday School", verse: '"Let the little children come to me." — Matthew 19:14' },
-      { id: "t11", name: "11. Firstfruits Offering", bg: "#fff7ed", flap: "#fed7aa", color: "#9a3412", artIdx: 19, frame: 19, title: "Firstfruits Blessing", verse: '"Honor the Lord with the firstfruits of all your crops." — Proverbs 3:9' },
-      { id: "t12", name: "12. Wedding Blessing", bg: "#fdf2f8", flap: "#fbcfe8", color: "#9d174d", artIdx: 17, frame: 18, title: "Wedding Blessing Gift", verse: '"Therefore what God has joined together, let no one separate." — Mark 10:9' },
-      { id: "t13", name: "13. Baby Dedication", bg: "#f0fdf4", flap: "#bbf7d0", color: "#166534", artIdx: 18, frame: 12, title: "Baby Dedication Blessing", verse: '"Children are a heritage from the Lord." — Psalm 127:3' },
-      { id: "t14", name: "14. Choir & Worship", bg: "#eef2ff", flap: "#c7d2fe", color: "#3730a3", artIdx: 15, frame: 13, title: "Worship Team Support", verse: '"Sing to the Lord a new song!" — Psalm 96:1' },
-      { id: "t15", name: "15. Charity & Poor", bg: "#f0fdfa", flap: "#99f6e4", color: "#115e59", artIdx: 8, frame: 11, title: "Benevolence & Charity", verse: '"Whoever is kind to the poor lends to the Lord." — Proverbs 19:17' },
-      { id: "t16", name: "16. New Year Covenant", bg: "#fffbeb", flap: "#fde047", color: "#713f12", artIdx: 7, frame: 1, title: "New Year Thanksgiving", verse: '"Commit to the Lord whatever you do, and He will establish your plans." — Prov 16:3' },
-      { id: "t17", name: "17. Prayer & Fasting", bg: "#f8fafc", flap: "#e2e8f0", color: "#334155", artIdx: 4, frame: 8, title: "Prayer Ministry Seed", verse: '"The prayer of a righteous person is powerful and effective." — James 5:16' },
-      { id: "t18", name: "18. Harvest Festival", bg: "#fff7ed", flap: "#fdba74", color: "#7c2d12", artIdx: 19, frame: 9, title: "Harvest Thanksgiving", verse: '"You will be enriched in every way so that you can be generous." — 2 Cor 9:11' },
-      { id: "t19", name: "19. Birthday Blessing", bg: "#fdf4ff", flap: "#f5d0fe", color: "#86198f", artIdx: 10, frame: 17, title: "Birthday Gratitude Seed", verse: '"The Lord bless you and keep you." — Numbers 6:24' },
-      { id: "t20", name: "20. Special Miracle Seed", bg: "#ecfeff", flap: "#a5f3fc", color: "#155e75", artIdx: 9, frame: 15, title: "Faith & Miracle Offering", verse: '"Give, and it will be given to you." — Luke 6:38' }
+    let BASE_TEMPLATES = [
+      { id: "t1", name: "1. Sunday Tithe (Free)", bg: "#fff5f8", flap: "#ffd6e7", bgImg: "", color: "#880e4f", artIdx: 0, frame: 0, title: "Tithe & Offering Envelope", verse: '"Bring the whole tithe into the storehouse." — Malachi 3:10' },
+      { id: "t2", name: "2. Cheerful Giver", bg: "#f0f9ff", flap: "#bae6fd", bgImg: "", color: "#0369a1", artIdx: 1, frame: 0, title: "Love Offering", verse: '"God loves a cheerful giver." — 2 Corinthians 9:7' },
+      { id: "t3", name: "3. Golden Thanksgiving", bg: "#fffbeb", flap: "#fde68a", bgImg: "", color: "#92400e", artIdx: 2, frame: 0, title: "Thanksgiving Offering", verse: '"Give thanks to the Lord, for He is good!" — Psalm 107:1' },
+      { id: "t4", name: "4. Mission & Evangelism", bg: "#f5f3ff", flap: "#ddd6fe", bgImg: "", color: "#5b21b6", artIdx: 3, frame: 0, title: "World Mission Support", verse: '"Go into all the world and preach the gospel." — Mark 16:15' },
+      { id: "t5", name: "5. Building Fund", bg: "#ecfdf5", flap: "#a7f3d0", bgImg: "", color: "#065f46", artIdx: 0, frame: 0, title: "Church Building Fund", verse: '"Unless the Lord builds the house, the builders labor in vain." — Psalm 127:1' },
+      { id: "t6", name: "6. Pastor Appreciation", bg: "#fff1f2", flap: "#fecdd3", bgImg: "", color: "#9f1239", artIdx: 6, frame: 0, title: "Pastor Blessing Gift", verse: '"The elders who direct the affairs of the church well are worthy of double honor." — 1 Tim 5:17' },
+      { id: "t7", name: "7. Christmas Joy", bg: "#fef2f2", flap: "#fca5a5", bgImg: "", color: "#991b1b", artIdx: 13, frame: 0, title: "Christmas Offering", verse: '"For unto us a Child is born, unto us a Son is given." — Isaiah 9:6' },
+      { id: "t8", name: "8. Easter Resurrection", bg: "#faf5ff", flap: "#e9d5ff", bgImg: "", color: "#6b21a8", artIdx: 11, frame: 0, title: "Easter Sunday Offering", verse: '"He is not here; He has risen!" — Luke 24:6' },
+      { id: "t9", name: "9. Youth Ministry", bg: "#eff6ff", flap: "#bfdbfe", bgImg: "", color: "#1e40af", artIdx: 15, frame: 0, title: "Youth & Teens Ministry", verse: '"Don’t let anyone look down on you because you are young." — 1 Tim 4:12' },
+      { id: "t10", name: "10. Sunday School Kids", bg: "#fefce8", flap: "#fef08a", bgImg: "", color: "#854d0e", artIdx: 5, frame: 0, title: "Kids Sunday School", verse: '"Let the little children come to me." — Matthew 19:14' },
+      { id: "t11", name: "11. Firstfruits Offering", bg: "#fff7ed", flap: "#fed7aa", bgImg: "", color: "#9a3412", artIdx: 19, frame: 0, title: "Firstfruits Blessing", verse: '"Honor the Lord with the firstfruits of all your crops." — Proverbs 3:9' },
+      { id: "t12", name: "12. Wedding Blessing", bg: "#fdf2f8", flap: "#fbcfe8", bgImg: "", color: "#9d174d", artIdx: 17, frame: 0, title: "Wedding Blessing Gift", verse: '"Therefore what God has joined together, let no one separate." — Mark 10:9' },
+      { id: "t13", name: "13. Baby Dedication", bg: "#f0fdf4", flap: "#bbf7d0", bgImg: "", color: "#166534", artIdx: 18, frame: 0, title: "Baby Dedication Blessing", verse: '"Children are a heritage from the Lord." — Psalm 127:3' },
+      { id: "t14", name: "14. Choir & Worship", bg: "#eef2ff", flap: "#c7d2fe", bgImg: "", color: "#3730a3", artIdx: 15, frame: 0, title: "Worship Team Support", verse: '"Sing to the Lord a new song!" — Psalm 96:1' },
+      { id: "t15", name: "15. Charity & Poor", bg: "#f0fdfa", flap: "#99f6e4", bgImg: "", color: "#115e59", artIdx: 8, frame: 0, title: "Benevolence & Charity", verse: '"Whoever is kind to the poor lends to the Lord." — Proverbs 19:17' },
+      { id: "t16", name: "16. New Year Covenant", bg: "#fffbeb", flap: "#fde047", bgImg: "", color: "#713f12", artIdx: 7, frame: 0, title: "New Year Thanksgiving", verse: '"Commit to the Lord whatever you do, and He will establish your plans." — Prov 16:3' },
+      { id: "t17", name: "17. Prayer & Fasting", bg: "#f8fafc", flap: "#e2e8f0", bgImg: "", color: "#334155", artIdx: 4, frame: 0, title: "Prayer Ministry Seed", verse: '"The prayer of a righteous person is powerful and effective." — James 5:16' },
+      { id: "t18", name: "18. Harvest Festival", bg: "#fff7ed", flap: "#fdba74", bgImg: "", color: "#7c2d12", artIdx: 19, frame: 0, title: "Harvest Thanksgiving", verse: '"You will be enriched in every way so that you can be generous." — 2 Cor 9:11' },
+      { id: "t19", name: "19. Birthday Blessing", bg: "#fdf4ff", flap: "#f5d0fe", bgImg: "", color: "#86198f", artIdx: 10, frame: 0, title: "Birthday Gratitude Seed", verse: '"The Lord bless you and keep you." — Numbers 6:24' },
+      { id: "t20", name: "20. Special Miracle Seed", bg: "#ecfeff", flap: "#a5f3fc", bgImg: "", color: "#155e75", artIdx: 9, frame: 0, title: "Faith & Miracle Offering", verse: '"Give, and it will be given to you." — Luke 6:38' }
     ];
-
+  </script>
+  <script>
     const STICKERS = ["🕊️", "✝️", "⛪", "💖", "🌟", "🙏", "👼", "📖", "👑", "🎁", "🌈", "🌸", "✨", "🔔", "🐑", "🎶"];
 
     let state = {
       user: null,
-      isAdmin: false,
+      isAdmin: sessionStorage.getItem("gbtk_admin_unlocked") === "1",
       isVip: false,
       freeUsed: parseInt(localStorage.getItem("gbtk_church_free_used") || "0"),
       selectedTplIndex: 0,
-      selectedFrame: 1,
-      customArts: [],
-      customTemplates: [],
+      selectedFrame: 0, // Frame 1 (index 0) is Transparent / No Border
+      globalArts: [],
+      globalTemplates: [],
+      defaultOverrides: {}, // Admin edits to default 1-20 templates
+      vipLocalArts: JSON.parse(localStorage.getItem("gbtk_vip_local_arts") || "[]"),
+      vipLocalBg: localStorage.getItem("gbtk_vip_local_bg") || "",
       vipPrice: "$3.99"
     };
 
+    function getMergedDefaultTemplates() {
+      return BASE_TEMPLATES.map((tpl, idx) => {
+        const ov = state.defaultOverrides[idx];
+        return ov ? { ...tpl, ...ov } : tpl;
+      });
+    }
+
     function renderAllGrids() {
-      // Populate Compact Dropdown Select Box for Templates
-      const allTpls = [...DEFAULT_TEMPLATES, ...state.customTemplates];
+      const mergedDefaults = getMergedDefaultTemplates();
+      const allTpls = [...mergedDefaults, ...state.globalTemplates];
       const tplSelect = document.getElementById("templateSelect");
       tplSelect.innerHTML = allTpls.map((t, i) => {
-        const lockLabel = (i > 0 && !state.isVip) ? " 👑 [VIP]" : " ✅";
+        const lockLabel = (i > 0 && !state.isVip && !state.isAdmin) ? " 👑 [VIP]" : " ✅";
         return `<option value="${i}" ${i === state.selectedTplIndex ? "selected" : ""}>${t.name}${lockLabel}</option>`;
       }).join("");
 
-      const allArts = [...DEFAULT_ARTS, ...state.customArts];
+      // Populate Admin Default Template Editor Dropdown
+      const edSelect = document.getElementById("editDefTplSelect");
+      if (edSelect) {
+        edSelect.innerHTML = mergedDefaults.map((t, i) => `<option value="${i}">${t.name}</option>`).join("");
+      }
+
+      // Combine Default Arts + Admin Global Arts + VIP LocalStorage Arts
+      const allArts = [...DEFAULT_ARTS, ...state.globalArts, ...state.vipLocalArts];
       const artGrid = document.getElementById("artGrid");
       artGrid.innerHTML = allArts.map((a, i) => `
         <div class="thumb-item" onclick="selectArt('${a.url}', ${i})">
-          ${i >= 3 && !state.isVip ? '<span class="vip-tag">VIP</span>' : ''}
+          ${i >= 3 && !state.isVip && !state.isAdmin ? '<span class="vip-tag">VIP</span>' : ''}
           <img src="${a.url}" alt="${a.name}">
           <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${a.name}</div>
         </div>
       `).join("");
 
+      // 20 Frames (Frame 1 = Transparent / No Border)
       const frameGrid = document.getElementById("frameGrid");
       let fHtml = "";
       for (let f = 0; f < 20; f++) {
+        const label = f === 0 ? "Frame 1 (None)" : `Frame ${f + 1}`;
         fHtml += `
           <div class="thumb-item ${f === state.selectedFrame ? 'selected' : ''}" onclick="selectFrame(${f})">
-            ${f > 2 && !state.isVip ? '<span class="vip-tag">VIP</span>' : ''}
-            <div style="width:30px; height:30px; margin:4px auto; background:#ffeaa7;" class="frame-${f}"></div>
-            <div>Frame ${f + 1}</div>
+            ${f > 2 && !state.isVip && !state.isAdmin ? '<span class="vip-tag">VIP</span>' : ''}
+            <div style="width:28px; height:28px; margin:3px auto; background:${f === 0 ? 'transparent; border:1px dashed #ccc;' : '#ffeaa7;'}" class="frame-${f}"></div>
+            <div>${label}</div>
           </div>
         `;
       }
@@ -613,8 +722,7 @@
         <div class="thumb-item" style="font-size:20px;" onclick="addSticker('${s}')">${s}</div>
       `).join("");
     }
-    </script>
-    <script>
+
     function switchTab(id, btn) {
       document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
@@ -629,10 +737,10 @@
       const wm = document.getElementById("watermarkOverlay");
       const badge = document.getElementById("statusBadge");
 
-      if (state.isVip) {
+      if (state.isVip || state.isAdmin) {
         wm.style.display = "none";
         badge.className = "badge badge-vip";
-        badge.textContent = "👑 VIP Active (Unlimited)";
+        badge.textContent = state.isAdmin ? "⚙️ Admin & VIP Active" : "👑 VIP Active (Unlimited)";
         return;
       }
 
@@ -648,15 +756,24 @@
     }
 
     function selectTemplate(idx) {
-      const allTpls = [...DEFAULT_TEMPLATES, ...state.customTemplates];
+      const allTpls = [...getMergedDefaultTemplates(), ...state.globalTemplates];
       const t = allTpls[idx];
       if (!t) return;
       state.selectedTplIndex = idx;
 
-      // Color only the envelope panels while keeping outer cut-sheet clean white
-      document.getElementById("envBody").style.background = t.bg;
-      document.getElementById("envFlap").style.background = t.flap || t.bg;
-      document.getElementById("envBottom").style.background = t.flap || t.bg;
+      const bodyEl = document.getElementById("envBody");
+      bodyEl.style.backgroundColor = t.bg;
+      document.getElementById("envFlap").style.backgroundColor = t.flap || t.bg;
+      document.getElementById("envBottom").style.backgroundColor = t.flap || t.bg;
+
+      // Apply template background image if set
+      if (t.bgImg) {
+        bodyEl.style.backgroundImage = `url('${t.bgImg}')`;
+      } else if (state.vipLocalBg && (state.isVip || state.isAdmin)) {
+        bodyEl.style.backgroundImage = `url('${state.vipLocalBg}')`;
+      } else {
+        bodyEl.style.backgroundImage = "none";
+      }
 
       document.getElementById("inpTextColor").value = t.color || "#880e4f";
       document.getElementById("inpTitle").value = t.title;
@@ -664,28 +781,32 @@
 
       const art = DEFAULT_ARTS[t.artIdx || 0] || DEFAULT_ARTS[0];
       document.getElementById("viewArtImg").src = art.url;
-      selectFrame(t.frame ?? 1, true);
+      selectFrame(0, true); // Default to Frame 1 (Transparent / No Border)
       updateCanvasText();
       renderAllGrids();
       checkWatermarkVisibility();
     }
 
     function selectArt(url, idx) {
-      if (idx >= 3 && !state.isVip) {
+      if (idx >= 3 && !state.isVip && !state.isAdmin) {
         openModal("vipModal");
         return;
       }
-      document.getElementById("viewArtImg").src = url;
+      const img = document.getElementById("viewArtImg");
+      const box = document.getElementById("artFrameBox");
+      box.style.display = "flex";
+      img.src = url;
+      selectFrame(0, true); // Auto-select Frame 1 (No Border / Transparent)
+      renderAllGrids();
     }
 
-    function applyCustomImage() {
-      if (!state.isVip) { openModal("vipModal"); return; }
-      const url = document.getElementById("customImgUrl").value.trim();
-      if (url) document.getElementById("viewArtImg").src = url;
+    function toggleCenterArt() {
+      const box = document.getElementById("artFrameBox");
+      box.style.display = box.style.display === "none" ? "flex" : "none";
     }
 
     function selectFrame(fIdx, silent = false) {
-      if (fIdx > 2 && !state.isVip && !silent) {
+      if (fIdx > 2 && !state.isVip && !state.isAdmin && !silent) {
         openModal("vipModal");
         return;
       }
@@ -695,28 +816,101 @@
       if (!silent) renderAllGrids();
     }
 
+    // VIP LocalStorage Custom Image URL & File Upload (Not saved to Firebase)
+    function vipApplyArtUrl() {
+      if (!state.isVip && !state.isAdmin) { openModal("vipModal"); return; }
+      const url = document.getElementById("vipArtUrlInput").value.trim();
+      if (!url) return;
+      state.vipLocalArts.unshift({ id: "v_" + Date.now(), name: "My VIP Art", url });
+      localStorage.setItem("gbtk_vip_local_arts", JSON.stringify(state.vipLocalArts.slice(0, 25)));
+      document.getElementById("vipArtUrlInput").value = "";
+      selectArt(url, 0);
+      renderAllGrids();
+    }
+
+    function vipApplyBgUrl() {
+      if (!state.isVip && !state.isAdmin) { openModal("vipModal"); return; }
+      const url = document.getElementById("vipBgUrlInput").value.trim();
+      if (!url) return;
+      state.vipLocalBg = url;
+      localStorage.setItem("gbtk_vip_local_bg", url);
+      document.getElementById("envBody").style.backgroundImage = `url('${url}')`;
+    }
+
+    function clearEnvBgUrl() {
+      state.vipLocalBg = "";
+      localStorage.removeItem("gbtk_vip_local_bg");
+      document.getElementById("envBody").style.backgroundImage = "none";
+    }
+
+    function vipUploadLocalFile(event, targetType) {
+      if (!state.isVip && !state.isAdmin) { openModal("vipModal"); event.target.value = ""; return; }
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        if (targetType === "bg") {
+          state.vipLocalBg = dataUrl;
+          try { localStorage.setItem("gbtk_vip_local_bg", dataUrl); } catch (err) {}
+          document.getElementById("envBody").style.backgroundImage = `url('${dataUrl}')`;
+        } else {
+          state.vipLocalArts.unshift({ id: "vf_" + Date.now(), name: file.name.slice(0, 12), url: dataUrl });
+          try { localStorage.setItem("gbtk_vip_local_arts", JSON.stringify(state.vipLocalArts.slice(0, 15))); } catch (err) {}
+          selectArt(dataUrl, 0);
+          renderAllGrids();
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Text Content, Font Style, Color & Vertical Position Adjustment
     function updateCanvasText() {
       const color = document.getElementById("inpTextColor").value;
       const font = document.getElementById("inpFont").value;
+      const styleVal = document.getElementById("inpTextStyle").value;
+      const posY = document.getElementById("inpPosY").value;
+      const titleSize = document.getElementById("inpTitleSize").value;
+
+      document.getElementById("lblPosY").textContent = posY;
+      document.getElementById("lblTitleSize").textContent = titleSize;
+
       const canvas = document.getElementById("envelopeCanvas");
       canvas.style.color = color;
       canvas.style.fontFamily = font;
 
+      const textLayer = document.getElementById("envTextLayer");
+      textLayer.style.transform = `translateY(${posY}px)`;
+
+      const titleEl = document.getElementById("viewTitle");
+      const verseEl = document.getElementById("viewVerse");
+      titleEl.style.fontSize = titleSize + "px";
+
+      if (styleVal === "bold") {
+        titleEl.style.fontWeight = "800"; verseEl.style.fontWeight = "700"; verseEl.style.fontStyle = "normal";
+      } else if (styleVal === "italic") {
+        titleEl.style.fontWeight = "600"; verseEl.style.fontWeight = "400"; verseEl.style.fontStyle = "italic";
+      } else if (styleVal === "bold-italic") {
+        titleEl.style.fontWeight = "800"; verseEl.style.fontWeight = "700"; verseEl.style.fontStyle = "italic";
+      } else {
+        titleEl.style.fontWeight = "700"; verseEl.style.fontWeight = "400"; verseEl.style.fontStyle = "normal";
+      }
+
       document.getElementById("viewFlapText").textContent = document.getElementById("inpFlapText").value;
       document.getElementById("viewChurchName").textContent = document.getElementById("inpChurchName").value;
-      document.getElementById("viewTitle").textContent = document.getElementById("inpTitle").value;
-      document.getElementById("viewVerse").textContent = document.getElementById("inpVerse").value;
+      titleEl.textContent = document.getElementById("inpTitle").value;
+      verseEl.textContent = document.getElementById("inpVerse").value;
       document.getElementById("viewDonor").textContent = document.getElementById("inpDonor").value;
       document.getElementById("viewAmount").textContent = document.getElementById("inpAmount").value;
     }
-
+  </script>
+  <script>
     function addSticker(emoji) {
       const el = document.createElement("div");
       el.className = "sticker-node";
       el.textContent = emoji;
       el.style.left = "45%";
       el.style.top = "45%";
-      el.title = "Drag to move, Double-tap to delete";
 
       let isDragging = false, offsetX = 0, offsetY = 0;
       const startDrag = (cx, cy) => {
@@ -755,7 +949,7 @@
       link.href = canvas.toDataURL("image/png");
       link.click();
 
-      if (!state.isVip && state.freeUsed === 0 && state.selectedTplIndex === 0) {
+      if (!state.isVip && !state.isAdmin && state.freeUsed === 0 && state.selectedTplIndex === 0) {
         state.freeUsed = 1;
         localStorage.setItem("gbtk_church_free_used", "1");
         if (state.user && window.fb) {
@@ -765,9 +959,7 @@
       }
     }
 
-    function printEnvelope() {
-      window.print();
-    }
+    function printEnvelope() { window.print(); }
 
     function checkUrlVipToken() {
       const params = new URLSearchParams(window.location.search);
@@ -787,34 +979,90 @@
       }
     }
 
+    // Admin Email & Password Login Gate (No hardcoded Gmail in source code)
+    function openAdminGate() {
+      if (state.isAdmin && state.user) {
+        loadDefaultTplIntoEditor();
+        openModal("adminModal");
+      } else {
+        document.getElementById("admLoginErr").style.display = "none";
+        openModal("adminLoginModal");
+      }
+    }
+
+    async function submitAdminLogin() {
+      const email = document.getElementById("admLoginEmail").value.trim();
+      const pass = document.getElementById("admLoginPass").value;
+      const errBox = document.getElementById("admLoginErr");
+      if (!email || !pass || !window.fb) return;
+
+      try {
+        await window.fb.signInWithEmailAndPassword(window.fb.auth, email, pass);
+        state.isAdmin = true;
+        state.isVip = true;
+        sessionStorage.setItem("gbtk_admin_unlocked", "1");
+        closeModal("adminLoginModal");
+        loadDefaultTplIntoEditor();
+        openModal("adminModal");
+        renderAllGrids();
+        checkWatermarkVisibility();
+      } catch (e) {
+        errBox.textContent = "Invalid Admin Email or Password.";
+        errBox.style.display = "block";
+      }
+    }
+
+    async function adminLogout() {
+      state.isAdmin = false;
+      state.isVip = false;
+      sessionStorage.removeItem("gbtk_admin_unlocked");
+      if (window.fb) await window.fb.signOut(window.fb.auth);
+      checkUrlVipToken();
+      closeModal("adminModal");
+      renderAllGrids();
+      checkWatermarkVisibility();
+    }
+
+    // Regular User Google Sign-In
+    async function handleUserGoogleAuth() {
+      if (!window.fb) return;
+      if (state.user) {
+        await window.fb.signOut(window.fb.auth);
+        state.isAdmin = false;
+        state.isVip = false;
+        sessionStorage.removeItem("gbtk_admin_unlocked");
+        checkUrlVipToken();
+        checkWatermarkVisibility();
+      } else {
+        await window.fb.signInWithPopup(window.fb.auth, window.fb.provider);
+      }
+    }
+
+    // Firebase Sync
     window.addEventListener("firebase-ready", async () => {
-      const { auth, db, provider, signInWithPopup, signOut, onAuthStateChanged, doc, getDoc, setDoc, ADMIN_EMAILS } = window.fb;
+      const { auth, db, onAuthStateChanged, doc, getDoc, setDoc } = window.fb;
 
       const cfgRef = doc(db, "church_app_config", "main");
       const cfgSnap = await getDoc(cfgRef);
       if (cfgSnap.exists()) {
         const data = cfgSnap.data();
         if (data.vipPrice) state.vipPrice = data.vipPrice;
-        if (data.customArts) state.customArts = data.customArts;
-        if (data.customTemplates) state.customTemplates = data.customTemplates;
+        if (data.customArts) state.globalArts = data.customArts;
+        if (data.customTemplates) state.globalTemplates = data.customTemplates;
+        if (data.defaultOverrides) state.defaultOverrides = data.defaultOverrides;
       }
       document.getElementById("headerPrice").textContent = state.vipPrice;
       document.getElementById("modalVipPrice").textContent = state.vipPrice;
       document.getElementById("adminPriceInput").value = state.vipPrice;
       renderAdminLists();
       renderAllGrids();
+      selectTemplate(state.selectedTplIndex);
 
       onAuthStateChanged(auth, async (user) => {
         state.user = user;
         const authBtn = document.getElementById("authBtn");
-        const adminBtn = document.getElementById("adminBtn");
-
         if (user) {
           authBtn.textContent = "Sign Out (" + user.email.split("@")[0] + ")";
-          state.isAdmin = ADMIN_EMAILS.includes(user.email);
-          adminBtn.style.display = state.isAdmin ? "inline-flex" : "none";
-          if (state.isAdmin) state.isVip = true;
-
           const uRef = doc(db, "church_users", user.uid);
           const uSnap = await getDoc(uRef);
           if (uSnap.exists()) {
@@ -830,24 +1078,43 @@
             await setDoc(uRef, { vipExpiry: localExp }, { merge: true });
           }
         } else {
-          authBtn.textContent = "Sign in with Gmail";
-          adminBtn.style.display = "none";
+          authBtn.textContent = "Gmail Login";
+          state.isAdmin = false;
         }
         renderAllGrids();
         checkWatermarkVisibility();
       });
     });
 
-    async function handleAuth() {
-      if (!window.fb) return;
-      if (state.user) {
-        await window.fb.signOut(window.fb.auth);
-        state.isVip = false;
-        checkUrlVipToken();
-        checkWatermarkVisibility();
-      } else {
-        await window.fb.signInWithPopup(window.fb.auth, window.fb.provider);
-      }
+    // Admin Functions: Edit Default Templates (1-20)
+    function loadDefaultTplIntoEditor() {
+      const idx = parseInt(document.getElementById("editDefTplSelect").value || "0", 10);
+      const t = getMergedDefaultTemplates()[idx];
+      if (!t) return;
+      document.getElementById("edDefName").value = t.name;
+      document.getElementById("edDefTitle").value = t.title;
+      document.getElementById("edDefVerse").value = t.verse;
+      document.getElementById("edDefBgImg").value = t.bgImg || "";
+      document.getElementById("edDefBgColor").value = t.bg || "#fff5f8";
+      document.getElementById("edDefFlapColor").value = t.flap || t.bg || "#ffd6e7";
+      document.getElementById("edDefTextColor").value = t.color || "#880e4f";
+    }
+
+    async function saveEditedDefaultTemplate() {
+      const idx = parseInt(document.getElementById("editDefTplSelect").value || "0", 10);
+      state.defaultOverrides[idx] = {
+        name: document.getElementById("edDefName").value.trim(),
+        title: document.getElementById("edDefTitle").value.trim(),
+        verse: document.getElementById("edDefVerse").value.trim(),
+        bgImg: document.getElementById("edDefBgImg").value.trim(),
+        bg: document.getElementById("edDefBgColor").value,
+        flap: document.getElementById("edDefFlapColor").value,
+        color: document.getElementById("edDefTextColor").value
+      };
+      await window.fb.setDoc(window.fb.doc(window.fb.db, "church_app_config", "main"), { defaultOverrides: state.defaultOverrides }, { merge: true });
+      renderAllGrids();
+      selectTemplate(idx);
+      alert("✅ Default Template Updated!");
     }
 
     function generateVipLink() {
@@ -876,9 +1143,8 @@
       const name = document.getElementById("newArtName").value.trim();
       const url = document.getElementById("newArtUrl").value.trim();
       if (!name || !url) return;
-      const item = { id: "c_" + Date.now(), name, url };
-      state.customArts.push(item);
-      await window.fb.setDoc(window.fb.doc(window.fb.db, "church_app_config", "main"), { customArts: state.customArts }, { merge: true });
+      state.globalArts.push({ id: "c_" + Date.now(), name, url });
+      await window.fb.setDoc(window.fb.doc(window.fb.db, "church_app_config", "main"), { customArts: state.globalArts }, { merge: true });
       document.getElementById("newArtName").value = "";
       document.getElementById("newArtUrl").value = "";
       renderAdminLists();
@@ -886,8 +1152,8 @@
     }
 
     async function adminDeleteImage(idx) {
-      state.customArts.splice(idx, 1);
-      await window.fb.setDoc(window.fb.doc(window.fb.db, "church_app_config", "main"), { customArts: state.customArts }, { merge: true });
+      state.globalArts.splice(idx, 1);
+      await window.fb.setDoc(window.fb.doc(window.fb.db, "church_app_config", "main"), { customArts: state.globalArts }, { merge: true });
       renderAdminLists();
       renderAllGrids();
     }
@@ -895,32 +1161,33 @@
     async function adminAddTemplate() {
       const name = document.getElementById("newTplName").value.trim();
       const bg = document.getElementById("newTplBg").value;
+      const bgImg = document.getElementById("newTplBgImg").value.trim();
       const verse = document.getElementById("newTplVerse").value.trim() || '"God loves a cheerful giver." — 2 Cor 9:7';
       if (!name) return;
-      const tpl = { id: "ct_" + Date.now(), name, bg, flap: bg, color: "#4a235a", artIdx: 0, frame: 1, title: name, verse };
-      state.customTemplates.push(tpl);
-      await window.fb.setDoc(window.fb.doc(window.fb.db, "church_app_config", "main"), { customTemplates: state.customTemplates }, { merge: true });
+      state.globalTemplates.push({ id: "ct_" + Date.now(), name, bg, flap: bg, bgImg, color: "#4a235a", artIdx: 0, frame: 0, title: name, verse });
+      await window.fb.setDoc(window.fb.doc(window.fb.db, "church_app_config", "main"), { customTemplates: state.globalTemplates }, { merge: true });
       document.getElementById("newTplName").value = "";
+      document.getElementById("newTplBgImg").value = "";
       renderAdminLists();
       renderAllGrids();
     }
 
     async function adminDeleteTemplate(idx) {
-      state.customTemplates.splice(idx, 1);
-      await window.fb.setDoc(window.fb.doc(window.fb.db, "church_app_config", "main"), { customTemplates: state.customTemplates }, { merge: true });
+      state.globalTemplates.splice(idx, 1);
+      await window.fb.setDoc(window.fb.doc(window.fb.db, "church_app_config", "main"), { customTemplates: state.globalTemplates }, { merge: true });
       renderAdminLists();
       renderAllGrids();
     }
 
     function renderAdminLists() {
-      document.getElementById("adminImageList").innerHTML = state.customArts.map((a, i) => `
+      document.getElementById("adminImageList").innerHTML = state.globalArts.map((a, i) => `
         <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #eee;">
           <span>${a.name}</span>
           <button style="color:red; border:none; background:none; cursor:pointer;" onclick="adminDeleteImage(${i})">Delete</button>
         </div>
       `).join("");
 
-      document.getElementById("adminTplList").innerHTML = state.customTemplates.map((t, i) => `
+      document.getElementById("adminTplList").innerHTML = state.globalTemplates.map((t, i) => `
         <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #eee;">
           <span>${t.name}</span>
           <button style="color:red; border:none; background:none; cursor:pointer;" onclick="adminDeleteTemplate(${i})">Delete</button>
@@ -928,7 +1195,6 @@
       `).join("");
     }
 
-    // Boot App
     checkUrlVipToken();
     renderAllGrids();
     selectTemplate(0);
@@ -936,4 +1202,3 @@
 </body>
 </html>
 
-  
