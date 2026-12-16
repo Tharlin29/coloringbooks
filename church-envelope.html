@@ -136,7 +136,6 @@
     .env-side-left { border-right: 2px dotted #64748b; border-radius: 18px 0 0 18px; }
     .env-side-right { border-left: 2px dotted #64748b; border-radius: 0 18px 18px 0; }
 
-    /* Main Front Face supporting Full Background Image URL */
     .env-body {
       width: 480px; min-height: 260px; position: relative; padding: 14px 22px;
       display: flex; flex-direction: column; align-items: center; justify-content: space-between;
@@ -154,7 +153,6 @@
       justify-content: center; font-size: 0.78rem; color: #64748b; padding: 15px; text-align: center;
     }
 
-    /* 3D Clay Image & 20 Frames (Frame 1 = Transparent / No Border) */
     .art-frame-box {
       width: 112px; height: 112px; display: flex; align-items: center; justify-content: center;
       margin: 6px auto; position: relative; transition: 0.3s; background: rgba(255,255,255,0.85);
@@ -230,28 +228,25 @@
     </div>
     <div class="nav-actions">
       <span id="statusBadge" class="badge badge-free">Free: 1 No-Watermark Left</span>
-      <button class="clay-btn btn-gold" onclick="openModal('vipModal')">👑 VIP (<span id="headerPrice">$3.99</span>)</button>
-      <button class="clay-btn btn-dark" onclick="openAdminGate()">⚙️ Admin</button>
-      <button id="authBtn" class="clay-btn btn-blue" onclick="handleUserGoogleAuth()">Gmail Login</button>
+      <button type="button" class="clay-btn btn-gold" onclick="openModal('vipModal')">👑 VIP (<span id="headerPrice">$3.99</span>)</button>
+      <button type="button" class="clay-btn btn-dark" onclick="openAdminGate()">⚙️ Admin</button>
     </div>
   </header>
 
   <div class="container">
     <div class="clay-card controls">
-      <!-- Compact Dropdown Select Box -->
       <div class="template-selector-box">
         <label for="templateSelect">📂 Select Church Envelope Template (20+):</label>
-        <select id="templateSelect" class="custom-select" onchange="selectTemplate(parseInt(this.value))"></select>
+        <select id="templateSelect" class="custom-select" onchange="selectTemplate(parseInt(this.value, 10))"></select>
       </div>
 
-      <!-- 3 Editor Tabs -->
       <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('tab-text', this)">✏️ Text & Style</button>
-        <button class="tab-btn" onclick="switchTab('tab-art', this)">🎨 3D Art & BG</button>
-        <button class="tab-btn" onclick="switchTab('tab-stickers', this)">✨ Stickers</button>
+        <button type="button" class="tab-btn active" onclick="switchTab('tab-text', this)">✏️ Text & Style</button>
+        <button type="button" class="tab-btn" onclick="switchTab('tab-art', this)">🎨 3D Art & BG</button>
+        <button type="button" class="tab-btn" onclick="switchTab('tab-stickers', this)">✨ Stickers</button>
       </div>
 
-      <!-- Tab 1: Text Content, Font Style, Color & Position Adjuster -->
+      <!-- Tab 1: Text & Position Controls -->
       <div id="tab-text" class="tab-content active">
         <div class="form-group">
           <label>Top Flap Greeting (အပေါ်ခေါက်စာသား)</label>
@@ -270,7 +265,6 @@
           <textarea id="inpVerse" class="form-control" rows="2" oninput="updateCanvasText()">"Bring the whole tithe into the storehouse." — Malachi 3:10</textarea>
         </div>
 
-        <!-- Font Family, Style & Color -->
         <div class="grid-3">
           <div class="form-group">
             <label>Font Family</label>
@@ -296,7 +290,7 @@
           </div>
         </div>
 
-        <!-- Text Position & Size Alignment (for fitting inside floral/blank-center backgrounds) -->
+        <!-- Top Text Position & Size -->
         <div style="background:#fff5f8; padding:9px; border-radius:12px; border:1px solid #ffd6e7; margin-bottom:10px;">
           <div class="grid-2">
             <div class="form-group" style="margin-bottom:0;">
@@ -310,7 +304,7 @@
           </div>
         </div>
 
-                <div class="grid-2">
+        <div class="grid-2">
           <div class="form-group">
             <label>Donor Line</label>
             <input type="text" id="inpDonor" class="form-control" value="Name: ______________" oninput="updateCanvasText()">
@@ -321,7 +315,7 @@
           </div>
         </div>
 
-        <!-- Name, Amount, Date Position & Width Controls -->
+        <!-- Bottom Name, Amount, Date Alignment Controls -->
         <div style="background:#f0f9ff; padding:9px; border-radius:12px; border:1px solid #bae6fd; margin-bottom:10px;">
           <div class="grid-3">
             <div class="form-group" style="margin-bottom:0;">
@@ -338,29 +332,26 @@
             </div>
           </div>
         </div>
-
       </div>
 
-      <!-- Tab 2: 3D Art, Envelope Background URL & VIP Local Storage Uploads -->
+      <!-- Tab 2: 3D Art & Envelope Background URL -->
       <div id="tab-art" class="tab-content">
-        <!-- Envelope Background Image URL (Blank Center Floral Frame) -->
         <div class="form-group" style="background:#f0f9ff; padding:9px; border-radius:12px; border:1px solid #bae6fd;">
           <label>🖼️ Envelope Background Image URL (VIP Local Save)</label>
           <div style="display:flex; gap:5px; margin-bottom:5px;">
             <input type="text" id="vipBgUrlInput" class="form-control" placeholder="https://...floral-border-bg.png">
-            <button class="clay-btn btn-blue" onclick="vipApplyBgUrl()">Apply</button>
-            <button class="clay-btn btn-dark" onclick="clearEnvBgUrl()" title="Clear Background">✕</button>
+            <button type="button" class="clay-btn btn-blue" onclick="vipApplyBgUrl()">Apply</button>
+            <button type="button" class="clay-btn btn-dark" onclick="clearEnvBgUrl()" title="Clear Background">✕</button>
           </div>
           <label style="font-size:0.72rem; color:#0369a1;">Or Upload Local BG Image (Saved on Device Only):</label>
           <input type="file" accept="image/*" class="form-control" style="font-size:0.75rem; padding:5px;" onchange="vipUploadLocalFile(event, 'bg')">
         </div>
 
-        <!-- VIP Custom 3D Center Art URL or Local File -->
         <div class="form-group" style="background:#fff5f8; padding:9px; border-radius:12px; border:1px solid #ffd6e7;">
           <label>✨ Custom Center 3D Image URL / File (VIP Local Save)</label>
           <div style="display:flex; gap:5px; margin-bottom:5px;">
             <input type="text" id="vipArtUrlInput" class="form-control" placeholder="https://...3d-church.png">
-            <button class="clay-btn btn-pink" onclick="vipApplyArtUrl()">Add & Set</button>
+            <button type="button" class="clay-btn btn-pink" onclick="vipApplyArtUrl()">Add & Set</button>
           </div>
           <input type="file" accept="image/*" class="form-control" style="font-size:0.75rem; padding:5px;" onchange="vipUploadLocalFile(event, 'art')">
         </div>
@@ -381,27 +372,25 @@
           <label>Tap Sticker to Add (Drag to Move, Double-Tap to Remove)</label>
           <div id="stickerPalette" class="grid-4" style="font-size:20px; text-align:center;"></div>
         </div>
-        <button class="clay-btn btn-pink" style="width:100%;" onclick="clearStickers()">🧹 Remove All Stickers</button>
+        <button type="button" class="clay-btn btn-pink" style="width:100%;" onclick="clearStickers()">🧹 Remove All Stickers</button>
       </div>
     </div>
     <!-- Right Live Cut & Fold Die-Cut Preview -->
     <div class="clay-card preview-area">
       <div class="toolbar">
-        <button class="clay-btn btn-green" onclick="downloadEnvelope()">⬇️ Download HD PNG</button>
-        <button class="clay-btn btn-blue" onclick="printEnvelope()">🖨️ Print Cut & Fold</button>
-        <button class="clay-btn btn-pink" onclick="toggleCenterArt()">👁️ Show/Hide Center Art</button>
+        <button type="button" class="clay-btn btn-green" onclick="downloadEnvelope()">⬇️ Download HD PNG</button>
+        <button type="button" class="clay-btn btn-blue" onclick="printEnvelope()">🖨️ Print Cut & Fold</button>
+        <button type="button" class="clay-btn btn-pink" onclick="toggleCenterArt()">👁️ Show/Hide Center Art</button>
       </div>
 
       <div class="envelope-wrapper">
         <div id="envelopeCanvas">
           <span class="cut-hint">✂️ CUT OUTER DASHED LINE • FOLD DOTTED LINES</span>
 
-          <!-- 1. Top Seal Flap -->
           <div class="env-flap" id="envFlap">
             <div id="viewFlapText" style="font-weight:700; font-size:0.88rem;">God Loves a Cheerful Giver • 2 Cor 9:7</div>
           </div>
 
-          <!-- 2. Middle Row -->
           <div class="env-middle-row">
             <div class="env-side-tab env-side-left">FOLD & GLUE</div>
 
@@ -419,7 +408,7 @@
                 </div>
               </div>
 
-                            <div id="envFooterRow" style="width:100%; margin-top:8px; font-size:12px; font-weight:700; display:flex; justify-content:space-between; gap:8px; border-top:1px dotted rgba(0,0,0,0.25); padding-top:6px; position:relative; z-index:5; transition:0.15s ease;">
+              <div id="envFooterRow" style="width:100%; margin-top:8px; font-size:12px; font-weight:700; display:flex; justify-content:space-between; gap:8px; border-top:1px dotted rgba(0,0,0,0.25); padding-top:6px; position:relative; z-index:5; transition:0.15s ease;">
                 <span id="viewDonor">Name: ______________</span>
                 <span id="viewAmount">Amount: ______ Date: ____</span>
               </div>
@@ -428,13 +417,11 @@
             <div class="env-side-tab env-side-right">FOLD & GLUE</div>
           </div>
 
-          <!-- 3. Bottom Back Panel -->
           <div class="env-bottom-flap" id="envBottom">
             <div style="font-weight:800; margin-bottom:4px;">⬆️ FOLD UP & GLUE TO SIDE TABS</div>
             <span style="font-size:0.72rem; opacity:0.8;">Back of Envelope • GBTK Church Printable</span>
           </div>
 
-          <!-- Watermark -->
           <div id="watermarkOverlay" class="watermark-overlay" style="display:none;">
             <div class="watermark-text">GBTK STUDIO PREVIEW<br><span style="font-size:14px;">Upgrade VIP to Remove Watermark</span></div>
           </div>
@@ -446,7 +433,7 @@
   <!-- VIP Upgrade Modal -->
   <div id="vipModal" class="modal">
     <div class="modal-box">
-      <button class="close-modal" onclick="closeModal('vipModal')">✕</button>
+      <button type="button" class="close-modal" onclick="closeModal('vipModal')">✕</button>
       <h2 style="color:#d63384; font-family:'Fredoka',sans-serif;">👑 Unlock Full VIP Access</h2>
       <p style="font-size:0.88rem; color:var(--muted); margin:8px 0 12px;">
         VIP ဝယ်ယူပြီး Template ၂၀ လုံး၊ Frame ၂၀ လုံး၊ စိတ်ကြိုက် Background Image URL နှင့် Local Image Upload တို့ကို Watermark မပါဘဲ အကန့်အသတ်မရှိ သုံးစွဲလိုက်ပါ။
@@ -459,14 +446,14 @@
           • ငွေလွှဲပြီးပါက Screenshot ပို့ပေးပါ။ Admin မှ VIP Unlock Link ချက်ချင်းပို့ပေးပါမည်။
         </div>
       </div>
-      <button class="clay-btn btn-pink" style="width:100%;" onclick="closeModal('vipModal')">Close</button>
+      <button type="button" class="clay-btn btn-pink" style="width:100%;" onclick="closeModal('vipModal')">Close</button>
     </div>
   </div>
 
-  <!-- Admin Login Gate Modal (No Hardcoded Admin Email) -->
+  <!-- Admin Login Gate Modal -->
   <div id="adminLoginModal" class="modal">
     <div class="modal-box" style="max-width:400px;">
-      <button class="close-modal" onclick="closeModal('adminLoginModal')">✕</button>
+      <button type="button" class="close-modal" onclick="closeModal('adminLoginModal')">✕</button>
       <h3 style="font-family:'Fredoka',sans-serif; margin-bottom:10px;">🔐 Admin Secure Login</h3>
       <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
         Admin Email နှင့် Password မှန်ကန်စွာ ရိုက်ထည့်ပြီး Login ဝင်ပါ။
@@ -480,15 +467,16 @@
         <input type="password" id="admLoginPass" class="form-control" placeholder="Enter admin password">
       </div>
       <div id="admLoginErr" style="color:#d63031; font-size:0.8rem; margin-bottom:8px; display:none;"></div>
-            <button type="button" class="clay-btn btn-dark" style="width:100%;" onclick="submitAdminLogin()">Login to Admin Panel</button>
+      <button type="button" class="clay-btn btn-dark" style="width:100%;" onclick="submitAdminLogin()">Login to Admin Panel</button>
+    </div>
   </div>
-  <!-- Admin Control Panel Modal -->
+    <!-- Admin Control Panel Modal -->
   <div id="adminModal" class="modal">
     <div class="modal-box" style="max-width:660px;">
-      <button class="close-modal" onclick="closeModal('adminModal')">✕</button>
+      <button type="button" class="close-modal" onclick="closeModal('adminModal')">✕</button>
       <div style="display:flex; justify-content:space-between; align-items:center; padding-right:32px;">
         <h2 style="font-family:'Fredoka',sans-serif; color:#2d3436;">⚙️ GBTK Admin Panel</h2>
-        <button class="clay-btn btn-pink" onclick="adminLogout()">Logout Admin</button>
+        <button type="button" class="clay-btn btn-pink" onclick="adminLogout()">Logout Admin</button>
       </div>
 
       <!-- 1. VIP Link Generator -->
@@ -502,7 +490,7 @@
             <option value="30">30 Days VIP Pass</option>
             <option value="3650">Lifetime VIP Pass</option>
           </select>
-          <button class="clay-btn btn-gold" onclick="generateVipLink()">Generate Link</button>
+          <button type="button" class="clay-btn btn-gold" onclick="generateVipLink()">Generate Link</button>
         </div>
         <input type="text" id="generatedVipUrl" class="form-control" style="margin-top:6px; font-size:0.78rem;" readonly placeholder="Generated VIP link will appear here...">
       </div>
@@ -512,7 +500,7 @@
         <h4 style="margin-bottom:6px;">2. Update VIP Price</h4>
         <div style="display:flex; gap:8px;">
           <input type="text" id="adminPriceInput" class="form-control" placeholder="e.g. $3.99 or 5,000 MMK">
-          <button class="clay-btn btn-green" onclick="saveAdminPrice()">Update Price</button>
+          <button type="button" class="clay-btn btn-green" onclick="saveAdminPrice()">Update Price</button>
         </div>
       </div>
 
@@ -555,7 +543,7 @@
             <input type="color" id="edDefTextColor" class="form-control" style="height:36px;">
           </div>
         </div>
-        <button class="clay-btn btn-pink" onclick="saveEditedDefaultTemplate()">💾 Save Default Template Changes</button>
+        <button type="button" class="clay-btn btn-pink" onclick="saveEditedDefaultTemplate()">💾 Save Default Template Changes</button>
       </div>
 
       <!-- 4. Manage Custom 3D Image URLs (Global) -->
@@ -565,7 +553,7 @@
           <input type="text" id="newArtName" class="form-control" placeholder="Image Title">
           <input type="text" id="newArtUrl" class="form-control" placeholder="https://...png">
         </div>
-        <button class="clay-btn btn-blue" onclick="adminAddImage()">+ Add Image URL</button>
+        <button type="button" class="clay-btn btn-blue" onclick="adminAddImage()">+ Add Image URL</button>
         <div id="adminImageList" style="margin-top:8px; max-height:100px; overflow-y:auto; font-size:0.78rem;"></div>
       </div>
 
@@ -578,15 +566,15 @@
         </div>
         <input type="text" id="newTplBgImg" class="form-control" style="margin-bottom:6px;" placeholder="Background Image URL (Optional)">
         <input type="text" id="newTplVerse" class="form-control" style="margin-bottom:6px;" placeholder="Default Bible Verse">
-        <button class="clay-btn btn-green" onclick="adminAddTemplate()">+ Add New Template</button>
+        <button type="button" class="clay-btn btn-green" onclick="adminAddTemplate()">+ Add New Template</button>
         <div id="adminTplList" style="margin-top:8px; max-height:100px; overflow-y:auto; font-size:0.78rem;"></div>
       </div>
     </div>
   </div>
-  <!-- Firebase SDKs -->
+    <!-- Firebase SDKs -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -602,9 +590,8 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
 
-    window.fb = { auth, db, provider, signInWithPopup, signInWithEmailAndPassword, signOut, onAuthStateChanged, doc, getDoc, setDoc };
+    window.fb = { auth, db, signInWithEmailAndPassword, signOut, onAuthStateChanged, doc, getDoc, setDoc };
     window.dispatchEvent(new Event("firebase-ready"));
   </script>
 
@@ -676,13 +663,13 @@
     let state = {
       user: null,
       isAdmin: sessionStorage.getItem("gbtk_admin_unlocked") === "1",
-      isVip: false,
-      freeUsed: parseInt(localStorage.getItem("gbtk_church_free_used") || "0"),
+      isVip: sessionStorage.getItem("gbtk_admin_unlocked") === "1",
+      freeUsed: parseInt(localStorage.getItem("gbtk_church_free_used") || "0", 10),
       selectedTplIndex: 0,
-      selectedFrame: 0, // Frame 1 (index 0) is Transparent / No Border
+      selectedFrame: 0,
       globalArts: [],
       globalTemplates: [],
-      defaultOverrides: {}, // Admin edits to default 1-20 templates
+      defaultOverrides: {},
       vipLocalArts: JSON.parse(localStorage.getItem("gbtk_vip_local_arts") || "[]"),
       vipLocalBg: localStorage.getItem("gbtk_vip_local_bg") || "",
       vipPrice: "$3.99"
@@ -704,13 +691,11 @@
         return `<option value="${i}" ${i === state.selectedTplIndex ? "selected" : ""}>${t.name}${lockLabel}</option>`;
       }).join("");
 
-      // Populate Admin Default Template Editor Dropdown
       const edSelect = document.getElementById("editDefTplSelect");
       if (edSelect) {
         edSelect.innerHTML = mergedDefaults.map((t, i) => `<option value="${i}">${t.name}</option>`).join("");
       }
 
-      // Combine Default Arts + Admin Global Arts + VIP LocalStorage Arts
       const allArts = [...DEFAULT_ARTS, ...state.globalArts, ...state.vipLocalArts];
       const artGrid = document.getElementById("artGrid");
       artGrid.innerHTML = allArts.map((a, i) => `
@@ -721,7 +706,6 @@
         </div>
       `).join("");
 
-      // 20 Frames (Frame 1 = Transparent / No Border)
       const frameGrid = document.getElementById("frameGrid");
       let fHtml = "";
       for (let f = 0; f < 20; f++) {
@@ -740,8 +724,7 @@
         <div class="thumb-item" style="font-size:20px;" onclick="addSticker('${s}')">${s}</div>
       `).join("");
     }
-
-    function switchTab(id, btn) {
+        function switchTab(id, btn) {
       document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
       document.getElementById(id).classList.add("active");
@@ -784,7 +767,6 @@
       document.getElementById("envFlap").style.backgroundColor = t.flap || t.bg;
       document.getElementById("envBottom").style.backgroundColor = t.flap || t.bg;
 
-      // Apply template background image if set
       if (t.bgImg) {
         bodyEl.style.backgroundImage = `url('${t.bgImg}')`;
       } else if (state.vipLocalBg && (state.isVip || state.isAdmin)) {
@@ -799,7 +781,7 @@
 
       const art = DEFAULT_ARTS[t.artIdx || 0] || DEFAULT_ARTS[0];
       document.getElementById("viewArtImg").src = art.url;
-      selectFrame(0, true); // Default to Frame 1 (Transparent / No Border)
+      selectFrame(0, true);
       updateCanvasText();
       renderAllGrids();
       checkWatermarkVisibility();
@@ -814,7 +796,7 @@
       const box = document.getElementById("artFrameBox");
       box.style.display = "flex";
       img.src = url;
-      selectFrame(0, true); // Auto-select Frame 1 (No Border / Transparent)
+      selectFrame(0, true);
       renderAllGrids();
     }
 
@@ -834,7 +816,6 @@
       if (!silent) renderAllGrids();
     }
 
-    // VIP LocalStorage Custom Image URL & File Upload (Not saved to Firebase)
     function vipApplyArtUrl() {
       if (!state.isVip && !state.isAdmin) { openModal("vipModal"); return; }
       const url = document.getElementById("vipArtUrlInput").value.trim();
@@ -881,7 +862,7 @@
       };
       reader.readAsDataURL(file);
     }
-    // Text Content, Font Style, Color, Top & Bottom Position Adjustment
+
     function updateCanvasText() {
       const color = document.getElementById("inpTextColor").value;
       const font = document.getElementById("inpFont").value;
@@ -889,7 +870,6 @@
       const posY = document.getElementById("inpPosY").value;
       const titleSize = document.getElementById("inpTitleSize").value;
 
-      // Bottom Name/Amount/Date Controls
       const botY = document.getElementById("inpBotY").value;
       const botW = document.getElementById("inpBotW").value;
       const botSize = document.getElementById("inpBotSize").value;
@@ -907,7 +887,6 @@
       const textLayer = document.getElementById("envTextLayer");
       textLayer.style.transform = `translateY(${posY}px)`;
 
-      // Apply Bottom Row Position, Width & Font Size
       const footerRow = document.getElementById("envFooterRow");
       if (footerRow) {
         footerRow.style.transform = `translateY(${botY}px)`;
@@ -937,7 +916,7 @@
       document.getElementById("viewAmount").textContent = document.getElementById("inpAmount").value;
     }
   </script>
-  <script>
+    <script>
     function addSticker(emoji) {
       const el = document.createElement("div");
       el.className = "sticker-node";
@@ -985,9 +964,6 @@
       if (!state.isVip && !state.isAdmin && state.freeUsed === 0 && state.selectedTplIndex === 0) {
         state.freeUsed = 1;
         localStorage.setItem("gbtk_church_free_used", "1");
-        if (state.user && window.fb) {
-          await window.fb.setDoc(window.fb.doc(window.fb.db, "church_users", state.user.uid), { freeUsed: 1 }, { merge: true });
-        }
         checkWatermarkVisibility();
       }
     }
@@ -1012,140 +988,17 @@
       }
     }
 
-    // Admin Email & Password Login Gate (No hardcoded Gmail in source code)
     function openAdminGate() {
-      if (state.isAdmin && state.user) {
-        loadDefaultTplIntoEditor();
+      if (state.isAdmin) {
         openModal("adminModal");
+        try { loadDefaultTplIntoEditor(); } catch (err) {}
       } else {
         document.getElementById("admLoginErr").style.display = "none";
         openModal("adminLoginModal");
       }
     }
 
-      async function submitAdminLogin() {
-      const email = document.getElementById("admLoginEmail").value.trim();
-      const pass = document.getElementById("admLoginPass").value;
-      const errBox = document.getElementById("admLoginErr");
-      errBox.style.display = "none";
-
-      if (!email || !pass) {
-        errBox.textContent = "Email နှင့် Password ထည့်ပေးပါ။";
-        errBox.style.display = "block";
-        return;
-      }
-      if (!window.fb) {
-        errBox.textContent = "Firebase မချိတ်ဆက်ရသေးပါ (VPN စစ်ဆေးပြီး Page ကို Refresh လုပ်ပါ)။";
-        errBox.style.display = "block";
-        return;
-      }
-
-      try {
-        await window.fb.signInWithEmailAndPassword(window.fb.auth, email, pass);
-        state.isAdmin = true;
-        state.isVip = true;
-        sessionStorage.setItem("gbtk_admin_unlocked", "1");
-                closeModal("adminLoginModal");
-        openModal("adminModal");
-        try { loadDefaultTplIntoEditor(); } catch (err) {}
-        renderAllGrids();
-        checkWatermarkVisibility();
-        checkWatermarkVisibility();
-      } catch (e) {
-        errBox.textContent = "Error: " + (e.code || e.message);
-        errBox.style.display = "block";
-      }
-    }
-
-    async function adminLogout() {
-      state.isAdmin = false;
-      state.isVip = false;
-      sessionStorage.removeItem("gbtk_admin_unlocked");
-      if (window.fb) await window.fb.signOut(window.fb.auth);
-      checkUrlVipToken();
-      closeModal("adminModal");
-      renderAllGrids();
-      checkWatermarkVisibility();
-    }
-
-    // Regular User Google Sign-In
-    async function handleUserGoogleAuth() {
-      if (!window.fb) return;
-      if (state.user) {
-        await window.fb.signOut(window.fb.auth);
-        state.isAdmin = false;
-        state.isVip = false;
-        sessionStorage.removeItem("gbtk_admin_unlocked");
-        checkUrlVipToken();
-        checkWatermarkVisibility();
-      } else {
-        await window.fb.signInWithPopup(window.fb.auth, window.fb.provider);
-      }
-    }
-
-    // Firebase Sync
-    window.addEventListener("firebase-ready", async () => {
-      const { auth, db, onAuthStateChanged, doc, getDoc, setDoc } = window.fb;
-
-      const cfgRef = doc(db, "church_app_config", "main");
-      const cfgSnap = await getDoc(cfgRef);
-      if (cfgSnap.exists()) {
-        const data = cfgSnap.data();
-        if (data.vipPrice) state.vipPrice = data.vipPrice;
-        if (data.customArts) state.globalArts = data.customArts;
-        if (data.customTemplates) state.globalTemplates = data.customTemplates;
-        if (data.defaultOverrides) state.defaultOverrides = data.defaultOverrides;
-      }
-      document.getElementById("headerPrice").textContent = state.vipPrice;
-      document.getElementById("modalVipPrice").textContent = state.vipPrice;
-      document.getElementById("adminPriceInput").value = state.vipPrice;
-      renderAdminLists();
-      renderAllGrids();
-      selectTemplate(state.selectedTplIndex);
-
-      onAuthStateChanged(auth, async (user) => {
-        state.user = user;
-        const authBtn = document.getElementById("authBtn");
-        if (user) {
-          authBtn.textContent = "Sign Out (" + user.email.split("@")[0] + ")";
-          const uRef = doc(db, "church_users", user.uid);
-          const uSnap = await getDoc(uRef);
-          if (uSnap.exists()) {
-            const uData = uSnap.data();
-            if (uData.freeUsed) state.freeUsed = Math.max(state.freeUsed, uData.freeUsed);
-            if (uData.vipExpiry && uData.vipExpiry > Date.now()) state.isVip = true;
-          } else {
-            await setDoc(uRef, { email: user.email, freeUsed: state.freeUsed });
-          }
-
-          const localExp = parseInt(localStorage.getItem("gbtk_church_vip_exp") || "0", 10);
-          if (localExp > Date.now()) {
-            await setDoc(uRef, { vipExpiry: localExp }, { merge: true });
-          }
-        } else {
-          authBtn.textContent = "Gmail Login";
-          state.isAdmin = false;
-        }
-        renderAllGrids();
-        checkWatermarkVisibility();
-      });
-    });
-
-    // Admin Functions: Edit Default Templates (1-20)
-    function loadDefaultTplIntoEditor() {
-      const idx = parseInt(document.getElementById("editDefTplSelect").value || "0", 10);
-      const t = getMergedDefaultTemplates()[idx];
-      if (!t) return;
-      document.getElementById("edDefName").value = t.name;
-      document.getElementById("edDefTitle").value = t.title;
-      document.getElementById("edDefVerse").value = t.verse;
-      document.getElementById("edDefBgImg").value = t.bgImg || "";
-      document.getElementById("edDefBgColor").value = t.bg || "#fff5f8";
-      document.getElementById("edDefFlapColor").value = t.flap || t.bg || "#ffd6e7";
-      document.getElementById("edDefTextColor").value = t.color || "#880e4f";
-    }
-
-        async function submitAdminLogin() {
+    async function submitAdminLogin() {
       const email = document.getElementById("admLoginEmail").value.trim();
       const pass = document.getElementById("admLoginPass").value;
       const errBox = document.getElementById("admLoginErr");
@@ -1188,6 +1041,77 @@
       }
     }
 
+    async function adminLogout() {
+      state.isAdmin = false;
+      state.isVip = false;
+      sessionStorage.removeItem("gbtk_admin_unlocked");
+      if (window.fb) {
+        try { await window.fb.signOut(window.fb.auth); } catch (e) {}
+      }
+      checkUrlVipToken();
+      closeModal("adminModal");
+      renderAllGrids();
+      checkWatermarkVisibility();
+    }
+
+    window.addEventListener("firebase-ready", async () => {
+      const { auth, db, onAuthStateChanged, doc, getDoc } = window.fb;
+
+      try {
+        const cfgRef = doc(db, "church_app_config", "main");
+        const cfgSnap = await getDoc(cfgRef);
+        if (cfgSnap.exists()) {
+          const data = cfgSnap.data();
+          if (data.vipPrice) state.vipPrice = data.vipPrice;
+          if (data.customArts) state.globalArts = data.customArts;
+          if (data.customTemplates) state.globalTemplates = data.customTemplates;
+          if (data.defaultOverrides) state.defaultOverrides = data.defaultOverrides;
+        }
+      } catch (e) {}
+
+      document.getElementById("headerPrice").textContent = state.vipPrice;
+      document.getElementById("modalVipPrice").textContent = state.vipPrice;
+      document.getElementById("adminPriceInput").value = state.vipPrice;
+      renderAdminLists();
+      renderAllGrids();
+      selectTemplate(state.selectedTplIndex);
+
+      onAuthStateChanged(auth, (user) => {
+        state.user = user;
+        if (user) {
+          state.isAdmin = true;
+          state.isVip = true;
+          sessionStorage.setItem("gbtk_admin_unlocked", "1");
+        }
+        renderAllGrids();
+        checkWatermarkVisibility();
+      });
+    });
+
+    function loadDefaultTplIntoEditor() {
+      const idx = parseInt(document.getElementById("editDefTplSelect").value || "0", 10);
+      const t = getMergedDefaultTemplates()[idx];
+      if (!t) return;
+      document.getElementById("edDefName").value = t.name;
+      document.getElementById("edDefTitle").value = t.title;
+      document.getElementById("edDefVerse").value = t.verse;
+      document.getElementById("edDefBgImg").value = t.bgImg || "";
+      document.getElementById("edDefBgColor").value = t.bg || "#fff5f8";
+      document.getElementById("edDefFlapColor").value = t.flap || t.bg || "#ffd6e7";
+      document.getElementById("edDefTextColor").value = t.color || "#880e4f";
+    }
+
+    async function saveEditedDefaultTemplate() {
+      const idx = parseInt(document.getElementById("editDefTplSelect").value || "0", 10);
+      state.defaultOverrides[idx] = {
+        name: document.getElementById("edDefName").value.trim(),
+        title: document.getElementById("edDefTitle").value.trim(),
+        verse: document.getElementById("edDefVerse").value.trim(),
+        bgImg: document.getElementById("edDefBgImg").value.trim(),
+        bg: document.getElementById("edDefBgColor").value,
+        flap: document.getElementById("edDefFlapColor").value,
+        color: document.getElementById("edDefTextColor").value
+      };
       await window.fb.setDoc(window.fb.doc(window.fb.db, "church_app_config", "main"), { defaultOverrides: state.defaultOverrides }, { merge: true });
       renderAllGrids();
       selectTemplate(idx);
@@ -1260,14 +1184,14 @@
       document.getElementById("adminImageList").innerHTML = state.globalArts.map((a, i) => `
         <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #eee;">
           <span>${a.name}</span>
-          <button style="color:red; border:none; background:none; cursor:pointer;" onclick="adminDeleteImage(${i})">Delete</button>
+          <button type="button" style="color:red; border:none; background:none; cursor:pointer;" onclick="adminDeleteImage(${i})">Delete</button>
         </div>
       `).join("");
 
       document.getElementById("adminTplList").innerHTML = state.globalTemplates.map((t, i) => `
         <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #eee;">
           <span>${t.name}</span>
-          <button style="color:red; border:none; background:none; cursor:pointer;" onclick="adminDeleteTemplate(${i})">Delete</button>
+          <button type="button" style="color:red; border:none; background:none; cursor:pointer;" onclick="adminDeleteTemplate(${i})">Delete</button>
         </div>
       `).join("");
     }
@@ -1279,3 +1203,4 @@
 </body>
 </html>
 
+      
