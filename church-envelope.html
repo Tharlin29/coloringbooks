@@ -1024,11 +1024,22 @@
       }
     }
 
-    async function submitAdminLogin() {
+      async function submitAdminLogin() {
       const email = document.getElementById("admLoginEmail").value.trim();
       const pass = document.getElementById("admLoginPass").value;
       const errBox = document.getElementById("admLoginErr");
-      if (!email || !pass || !window.fb) return;
+      errBox.style.display = "none";
+
+      if (!email || !pass) {
+        errBox.textContent = "Email နှင့် Password ထည့်ပေးပါ။";
+        errBox.style.display = "block";
+        return;
+      }
+      if (!window.fb) {
+        errBox.textContent = "Firebase မချိတ်ဆက်ရသေးပါ (VPN စစ်ဆေးပြီး Page ကို Refresh လုပ်ပါ)။";
+        errBox.style.display = "block";
+        return;
+      }
 
       try {
         await window.fb.signInWithEmailAndPassword(window.fb.auth, email, pass);
@@ -1041,7 +1052,7 @@
         renderAllGrids();
         checkWatermarkVisibility();
       } catch (e) {
-        errBox.textContent = "Invalid Admin Email or Password.";
+        errBox.textContent = "Error: " + (e.code || e.message);
         errBox.style.display = "block";
       }
     }
