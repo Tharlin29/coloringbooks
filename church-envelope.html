@@ -1253,6 +1253,25 @@
 renderAllGrids();
 if (typeof selectTemplate === "function") selectTemplate(0);
 if (typeof checkWatermarkVisibility === "function") checkWatermarkVisibility();
+      // Firebase (church_app_config) မှ Admin Add/Edit လုပ်ထားသော Template နှင့် Art များ ပြန်ဆွဲတင်ရန်
+window.addEventListener("firebase-ready", async () => {
+  try {
+    const { db, doc, getDoc } = window.fb;
+    const snap = await getDoc(doc(db, "church_app_config", "main"));
+    if (snap.exists()) {
+      const cfg = snap.data();
+      if (cfg.defaultOverrides) state.defaultOverrides = cfg.defaultOverrides;
+      if (cfg.customTemplates) state.globalTemplates = cfg.customTemplates;
+      if (cfg.customArts) state.globalArts = cfg.customArts;
+      if (typeof renderAdminLists === "function") renderAdminLists();
+      renderAllGrids();
+      if (typeof selectTemplate === "function") selectTemplate(0);
+    }
+  } catch (e) {
+    console.log("Config load error:", e);
+  }
+});
+      
   
     let globalPaymentData = {
   telegram: "https://t.me/Tharlin29",
