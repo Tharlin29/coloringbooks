@@ -310,16 +310,35 @@
           </div>
         </div>
 
-        <div class="grid-2">
+                <div class="grid-2">
           <div class="form-group">
             <label>Donor Line</label>
-            <input type="text" id="inpDonor" class="form-control" value="Name: __________________" oninput="updateCanvasText()">
+            <input type="text" id="inpDonor" class="form-control" value="Name: ______________" oninput="updateCanvasText()">
           </div>
           <div class="form-group">
             <label>Amount / Date Line</label>
-            <input type="text" id="inpAmount" class="form-control" value="Amount: ________ Date: _____" oninput="updateCanvasText()">
+            <input type="text" id="inpAmount" class="form-control" value="Amount: ______ Date: ____" oninput="updateCanvasText()">
           </div>
         </div>
+
+        <!-- Name, Amount, Date Position & Width Controls -->
+        <div style="background:#f0f9ff; padding:9px; border-radius:12px; border:1px solid #bae6fd; margin-bottom:10px;">
+          <div class="grid-3">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>↕️ Bottom Y: <span id="lblBotY">0</span>px</label>
+              <input type="range" id="inpBotY" min="-45" max="20" value="0" style="width:100%;" oninput="updateCanvasText()">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>↔️ Width: <span id="lblBotW">100</span>%</label>
+              <input type="range" id="inpBotW" min="60" max="100" value="100" style="width:100%;" oninput="updateCanvasText()">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>🔠 Size: <span id="lblBotSize">12</span>px</label>
+              <input type="range" id="inpBotSize" min="9" max="16" value="12" style="width:100%;" oninput="updateCanvasText()">
+            </div>
+          </div>
+        </div>
+
       </div>
 
       <!-- Tab 2: 3D Art, Envelope Background URL & VIP Local Storage Uploads -->
@@ -400,9 +419,9 @@
                 </div>
               </div>
 
-              <div style="width:100%; margin-top:8px; font-size:0.78rem; font-weight:700; display:flex; justify-content:space-between; gap:8px; border-top:1px dotted rgba(0,0,0,0.25); padding-top:6px; position:relative; z-index:5;">
-                <span id="viewDonor">Name: __________________</span>
-                <span id="viewAmount">Amount: ________ Date: _____</span>
+                            <div id="envFooterRow" style="width:100%; margin-top:8px; font-size:12px; font-weight:700; display:flex; justify-content:space-between; gap:8px; border-top:1px dotted rgba(0,0,0,0.25); padding-top:6px; position:relative; z-index:5; transition:0.15s ease;">
+                <span id="viewDonor">Name: ______________</span>
+                <span id="viewAmount">Amount: ______ Date: ____</span>
               </div>
             </div>
 
@@ -863,8 +882,7 @@
       };
       reader.readAsDataURL(file);
     }
-
-    // Text Content, Font Style, Color & Vertical Position Adjustment
+    // Text Content, Font Style, Color, Top & Bottom Position Adjustment
     function updateCanvasText() {
       const color = document.getElementById("inpTextColor").value;
       const font = document.getElementById("inpFont").value;
@@ -872,8 +890,16 @@
       const posY = document.getElementById("inpPosY").value;
       const titleSize = document.getElementById("inpTitleSize").value;
 
+      // Bottom Name/Amount/Date Controls
+      const botY = document.getElementById("inpBotY").value;
+      const botW = document.getElementById("inpBotW").value;
+      const botSize = document.getElementById("inpBotSize").value;
+
       document.getElementById("lblPosY").textContent = posY;
       document.getElementById("lblTitleSize").textContent = titleSize;
+      document.getElementById("lblBotY").textContent = botY;
+      document.getElementById("lblBotW").textContent = botW;
+      document.getElementById("lblBotSize").textContent = botSize;
 
       const canvas = document.getElementById("envelopeCanvas");
       canvas.style.color = color;
@@ -881,6 +907,14 @@
 
       const textLayer = document.getElementById("envTextLayer");
       textLayer.style.transform = `translateY(${posY}px)`;
+
+      // Apply Bottom Row Position, Width & Font Size
+      const footerRow = document.getElementById("envFooterRow");
+      if (footerRow) {
+        footerRow.style.transform = `translateY(${botY}px)`;
+        footerRow.style.width = botW + "%";
+        footerRow.style.fontSize = botSize + "px";
+      }
 
       const titleEl = document.getElementById("viewTitle");
       const verseEl = document.getElementById("viewVerse");
