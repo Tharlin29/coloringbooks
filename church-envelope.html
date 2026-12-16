@@ -1249,7 +1249,11 @@
       renderAdminLists();
       renderAllGrids();
     }
-
+// App စဖွင့်ချိန်တွင် Template များနှင့် UI ကို ပြန်ဖော်ပေးရန်
+renderAllGrids();
+if (typeof selectTemplate === "function") selectTemplate(0);
+if (typeof checkWatermarkVisibility === "function") checkWatermarkVisibility();
+  
     let globalPaymentData = {
   telegram: "https://t.me/Tharlin29",
   kpay: "09250534088",
