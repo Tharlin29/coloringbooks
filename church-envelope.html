@@ -1046,10 +1046,11 @@
         state.isAdmin = true;
         state.isVip = true;
         sessionStorage.setItem("gbtk_admin_unlocked", "1");
-        closeModal("adminLoginModal");
-        loadDefaultTplIntoEditor();
+                closeModal("adminLoginModal");
         openModal("adminModal");
+        try { loadDefaultTplIntoEditor(); } catch (err) {}
         renderAllGrids();
+        checkWatermarkVisibility();
         checkWatermarkVisibility();
       } catch (e) {
         errBox.textContent = "Error: " + (e.code || e.message);
