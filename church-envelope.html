@@ -569,6 +569,19 @@
         <button type="button" class="clay-btn btn-green" onclick="adminAddTemplate()">+ Add New Template</button>
         <div id="adminTplList" style="margin-top:8px; max-height:100px; overflow-y:auto; font-size:0.78rem;"></div>
       </div>
+      <!-- 6. Payment Methods & Telegram Support -->
+<div style="background:#f8f9fa; padding:12px; border-radius:14px; margin-top:12px;">
+  <h4 style="margin-bottom:6px;">6. Payment Methods & Telegram Link</h4>
+  <input type="text" id="adminTelegramLink" class="form-control" style="margin-bottom:6px;" placeholder="Telegram Link (https://t.me/...)">
+  <div class="grid-2" style="margin-bottom:6px;">
+    <input type="text" id="adminKpay" class="form-control" placeholder="KBZPay Phone (09...)">
+    <input type="text" id="adminWave" class="form-control" placeholder="Wave Money Phone (09...)">
+  </div>
+  <input type="text" id="adminUsdt" class="form-control" style="margin-bottom:6px;" placeholder="USDT (BEP20) Wallet Address">
+  <input type="text" id="adminBnb" class="form-control" style="margin-bottom:6px;" placeholder="BNB (BEP20) Wallet Address">
+  <button type="button" class="clay-btn btn-blue" onclick="savePaymentSettings()">💾 Save Payment & Telegram Info</button>
+</div>
+      
     </div>
   </div>
     <!-- Firebase SDKs -->
@@ -1199,6 +1212,66 @@
     checkUrlVipToken();
     renderAllGrids();
     selectTemplate(0);
+      async function savePaymentSettings() {
+  if (!window.fb) return alert("Firebase not ready!");
+  const settingsData = {
+    telegram: document.getElementById('adminTelegramLink').value.trim(),
+    kpay: document.getElementById('adminKpay').value.trim(),
+    wave: document.getElementById('adminWave').value.trim(),
+    usdt: document.getElementById('adminUsdt').value.trim(),
+    bnb: document.getElementById('adminBnb').value.trim()
+  };
+
+  try {
+    const { db, doc, setDoc } = window.fb;
+    await setDoc(doc(db, "settings", "paymentInfo"), settingsData, { merge: true });
+    applyPaymentSettingsToUI(settingsData);
+    alert("✅ Payment Methods & Telegram Link Saved!");
+  } catch (err) {
+    alert("❌ Error saving: " + err.message);
+  }
+}
+
+async function loadPaymentSettings() {
+  if (!window.fb) return;
+  try {
+    const { db, doc, getDoc } = window.fb;
+    const snap = await getDoc(doc(db, "settings", "paymentInfo"));
+    if (snap.exists()) {
+      const data = snap.data();
+      if (document.getElementById('adminTelegramLink')) {
+        document.getElementById('adminTelegramLink').value = data.telegram || '';
+        document.getElementById('adminKpay').value = data.kpay || '';
+        document.getElementById('adminWave').value = data.wave || '';
+        document.getElementById('adminUsdt').value = data.usdt || '';
+        document.getElementById('adminBnb').value = data.bnb || '';
+      }
+      applyPaymentSettingsToUI(data);
+    }
+  } catch (e) {
+    console.log("Payment info load error:", e);
+  }
+}
+
+function applyPaymentSettingsToUI(data) {
+  const tgBtn = document.getElementById('vipTelegramBtn');
+  if (tgBtn && data.telegram) tgBtn.href = data.telegram;
+
+  const kpayEl = document.getElementById('displayKpay');
+  if (kpayEl && data.kpay) kpayEl.textContent = data.kpay;
+
+  const waveEl = document.getElementById('displayWave');
+  if (waveEl && data.wave) waveEl.textContent = data.wave;
+
+  const usdtEl = document.getElementById('displayUsdt');
+  if (usdtEl && data.usdt) usdtEl.textContent = data.usdt;
+
+  const bnbEl = document.getElementById('displayBnb');
+  if (bnbEl && data.bnb) bnbEl.textContent = data.bnb;
+}
+
+window.addEventListener("firebase-ready", loadPaymentSettings);
+      
   </script>
 </body>
 </html>
