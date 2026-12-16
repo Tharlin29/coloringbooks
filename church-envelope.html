@@ -480,8 +480,7 @@
         <input type="password" id="admLoginPass" class="form-control" placeholder="Enter admin password">
       </div>
       <div id="admLoginErr" style="color:#d63031; font-size:0.8rem; margin-bottom:8px; display:none;"></div>
-      <button class="clay-btn btn-dark" style="width:100%;" onclick="submitAdminLogin()">Login to Admin Panel</button>
-    </div>
+            <button type="button" class="clay-btn btn-dark" style="width:100%;" onclick="submitAdminLogin()">Login to Admin Panel</button>
   </div>
   <!-- Admin Control Panel Modal -->
   <div id="adminModal" class="modal">
@@ -1146,17 +1145,49 @@
       document.getElementById("edDefTextColor").value = t.color || "#880e4f";
     }
 
-    async function saveEditedDefaultTemplate() {
-      const idx = parseInt(document.getElementById("editDefTplSelect").value || "0", 10);
-      state.defaultOverrides[idx] = {
-        name: document.getElementById("edDefName").value.trim(),
-        title: document.getElementById("edDefTitle").value.trim(),
-        verse: document.getElementById("edDefVerse").value.trim(),
-        bgImg: document.getElementById("edDefBgImg").value.trim(),
-        bg: document.getElementById("edDefBgColor").value,
-        flap: document.getElementById("edDefFlapColor").value,
-        color: document.getElementById("edDefTextColor").value
-      };
+        async function submitAdminLogin() {
+      const email = document.getElementById("admLoginEmail").value.trim();
+      const pass = document.getElementById("admLoginPass").value;
+      const errBox = document.getElementById("admLoginErr");
+      errBox.style.display = "block";
+      errBox.style.color = "#0984e3";
+      errBox.textContent = "⏳ Logging in... ခဏစောင့်ပါ...";
+
+      if (!email || !pass) {
+        errBox.style.color = "#d63031";
+        errBox.textContent = "❌ Email နှင့် Password ထည့်ပေးပါ။";
+        return;
+      }
+
+      let retries = 0;
+      while (!window.fb && retries < 15) {
+        await new Promise(r => setTimeout(r, 200));
+        retries++;
+      }
+
+      if (!window.fb) {
+        errBox.style.color = "#d63031";
+        errBox.textContent = "❌ Firebase မချိတ်ဆက်နိုင်ပါ (VPN စစ်ဆေးပြီး Refresh လုပ်ပါ)။";
+        return;
+      }
+
+      try {
+        await window.fb.signInWithEmailAndPassword(window.fb.auth, email, pass);
+        state.isAdmin = true;
+        state.isVip = true;
+        sessionStorage.setItem("gbtk_admin_unlocked", "1");
+        errBox.style.display = "none";
+        closeModal("adminLoginModal");
+        openModal("adminModal");
+        try { loadDefaultTplIntoEditor(); } catch (err) {}
+        renderAllGrids();
+        checkWatermarkVisibility();
+      } catch (e) {
+        errBox.style.color = "#d63031";
+        errBox.textContent = "❌ Login Failed: " + (e.code || e.message);
+      }
+    }
+
       await window.fb.setDoc(window.fb.doc(window.fb.db, "church_app_config", "main"), { defaultOverrides: state.defaultOverrides }, { merge: true });
       renderAllGrids();
       selectTemplate(idx);
