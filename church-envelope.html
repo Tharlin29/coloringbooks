@@ -443,8 +443,8 @@
       <div style="background:#fff5f8; padding:12px; border-radius:14px; margin-bottom:10px;">
         <label style="font-size:0.78rem; font-weight:800; color:#c2185b; display:block; margin-bottom:5px;">1. Select VIP Pass Plan:</label>
         <select id="userVipPlanSelect" class="form-control" onchange="updateSelectedPlanPrice()" style="font-weight:700; margin-bottom:6px;">
-          <option value="1day">1 Day VIP Pass — 1$ / 3,000 Ks</option>
-          <option value="3day">3 Days VIP Pass — 2$ / 6,000 Ks</option>
+          <option value="1day">1 Day VIP Pass — 1$ / 5,000 Ks</option>
+          <option value="3day">3 Days VIP Pass — 2$ / 10,000 Ks</option>
           <option value="1week">1 Week VIP Pass — 4$ / 12,000 Ks</option>
           <option value="1month">1 Month VIP Pass — 8$ / 25,000 Ks</option>
           <option value="lifetime">Lifetime VIP Pass — 15$ / 45,000 Ks</option>
@@ -524,31 +524,48 @@
         </div>
         <input type="text" id="generatedVipUrl" class="form-control" style="margin-top:6px; font-size:0.78rem;" readonly placeholder="Generated VIP link will appear here...">
       </div>
-  <!-- 2. Price Control -->
+  <!-- 2. Price Control (USD & MMK Separate Inputs) -->
   <div style="background:#f8f9fa; padding:12px; border-radius:14px; margin-top:12px;">
-    <h4 style="margin-bottom:6px;">2. Update VIP Plan Prices</h4>
+    <h4 style="margin-bottom:8px;">2. Update VIP Plan Prices (USD & MMK)</h4>
+    
+    <!-- 1 Day -->
+    <label style="font-size:11px; font-weight:bold;">1 Day VIP Pass:</label>
     <div class="grid-2" style="margin-bottom:6px;">
-      <div>
-        <label style="font-size:11px;">1 Day Pass</label>
-        <input type="text" id="price1Day" class="form-control" value="1$ / 3,000 Ks">
-      </div>
-      <div>
-        <label style="font-size:11px;">3 Days Pass</label>
-        <input type="text" id="price3Day" class="form-control" value="2$ / 6,000 Ks">
-      </div>
-      <div>
-        <label style="font-size:11px;">1 Week Pass</label>
-        <input type="text" id="price1Week" class="form-control" value="4$ / 12,000 Ks">
-      </div>
-      <div>
-        <label style="font-size:11px;">1 Month Pass</label>
-        <input type="text" id="price1Month" class="form-control" value="8$ / 25,000 Ks">
-      </div>
+      <input type="text" id="usd1Day" class="form-control" value="1$" placeholder="USD (e.g. 1$)">
+      <input type="text" id="mmk1Day" class="form-control" value="3,000 Ks" placeholder="MMK (e.g. 3,000 Ks)">
     </div>
-    <label style="font-size:11px;">Lifetime Pass</label>
-    <input type="text" id="priceLifetime" class="form-control" style="margin-bottom:8px;" value="15$ / 45,000 Ks">
-    <button type="button" class="clay-btn btn-green" onclick="savePaymentSettings()">💾 Save All VIP Prices</button>
+
+    <!-- 3 Days -->
+    <label style="font-size:11px; font-weight:bold;">3 Days VIP Pass:</label>
+    <div class="grid-2" style="margin-bottom:6px;">
+      <input type="text" id="usd3Day" class="form-control" value="2$" placeholder="USD (e.g. 2$)">
+      <input type="text" id="mmk3Day" class="form-control" value="6,000 Ks" placeholder="MMK (e.g. 6,000 Ks)">
+    </div>
+
+    <!-- 1 Week -->
+    <label style="font-size:11px; font-weight:bold;">1 Week VIP Pass:</label>
+    <div class="grid-2" style="margin-bottom:6px;">
+      <input type="text" id="usd1Week" class="form-control" value="4$" placeholder="USD (e.g. 4$)">
+      <input type="text" id="mmk1Week" class="form-control" value="12,000 Ks" placeholder="MMK (e.g. 12,000 Ks)">
+    </div>
+
+    <!-- 1 Month -->
+    <label style="font-size:11px; font-weight:bold;">1 Month VIP Pass:</label>
+    <div class="grid-2" style="margin-bottom:6px;">
+      <input type="text" id="usd1Month" class="form-control" value="8$" placeholder="USD (e.g. 8$)">
+      <input type="text" id="mmk1Month" class="form-control" value="25,000 Ks" placeholder="MMK (e.g. 25,000 Ks)">
+    </div>
+
+    <!-- Lifetime -->
+    <label style="font-size:11px; font-weight:bold;">Lifetime VIP Pass:</label>
+    <div class="grid-2" style="margin-bottom:8px;">
+      <input type="text" id="usdLifetime" class="form-control" value="15$" placeholder="USD (e.g. 15$)">
+      <input type="text" id="mmkLifetime" class="form-control" value="45,000 Ks" placeholder="MMK (e.g. 45,000 Ks)">
+    </div>
+
+    <button type="button" class="clay-btn btn-green" onclick="savePaymentSettings()">💾 Save All VIP Prices & Info</button>
   </div>
+
 
 
       <!-- 3. Edit Default Templates (1 - 20) -->
@@ -1233,47 +1250,45 @@
       renderAllGrids();
     }
 
-    async function adminDeleteTemplate(idx) {
-      state.globalTemplates.splice(idx, 1);
-      await window.fb.setDoc(window.fb.doc(window.fb.db, "church_app_config", "main"), { customTemplates: state.globalTemplates }, { merge: true });
-      renderAdminLists();
-      renderAllGrids();
-    }
+    let globalPaymentData = {
+  telegram: "https://t.me/Tharlin29",
+  kpay: "09250534088",
+  wave: "09250534088",
+  usdt: "0x0ed6952e661723008713B2729A8AaADFfcF64dc1",
+  bnb: "0x0ed6952e661723008713B2729A8AaADFfcF64dc1",
+  usd1day: "1$", mmk1day: "3,000 Ks",
+  usd3day: "2$", mmk3day: "6,000 Ks",
+  usd1week: "4$", mmk1week: "12,000 Ks",
+  usd1month: "8$", mmk1month: "25,000 Ks",
+  usdlifetime: "15$", mmklifetime: "45,000 Ks"
+};
 
-    function renderAdminLists() {
-      document.getElementById("adminImageList").innerHTML = state.globalArts.map((a, i) => `
-        <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #eee;">
-          <span>${a.name}</span>
-          <button type="button" style="color:red; border:none; background:none; cursor:pointer;" onclick="adminDeleteImage(${i})">Delete</button>
-        </div>
-      `).join("");
-
-      document.getElementById("adminTplList").innerHTML = state.globalTemplates.map((t, i) => `
-        <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #eee;">
-          <span>${t.name}</span>
-          <button type="button" style="color:red; border:none; background:none; cursor:pointer;" onclick="adminDeleteTemplate(${i})">Delete</button>
-        </div>
-      `).join("");
-    }
-
-    checkUrlVipToken();
-    renderAllGrids();
-    selectTemplate(0);
-      async function savePaymentSettings() {
+async function savePaymentSettings() {
   if (!window.fb) return alert("Firebase not ready!");
   const settingsData = {
     telegram: document.getElementById('adminTelegramLink').value.trim(),
     kpay: document.getElementById('adminKpay').value.trim(),
     wave: document.getElementById('adminWave').value.trim(),
     usdt: document.getElementById('adminUsdt').value.trim(),
-    bnb: document.getElementById('adminBnb').value.trim()
+    bnb: document.getElementById('adminBnb').value.trim(),
+    usd1day: document.getElementById('usd1Day').value.trim(),
+    mmk1day: document.getElementById('mmk1Day').value.trim(),
+    usd3day: document.getElementById('usd3Day').value.trim(),
+    mmk3day: document.getElementById('mmk3Day').value.trim(),
+    usd1week: document.getElementById('usd1Week').value.trim(),
+    mmk1week: document.getElementById('mmk1Week').value.trim(),
+    usd1month: document.getElementById('usd1Month').value.trim(),
+    mmk1month: document.getElementById('mmk1Month').value.trim(),
+    usdlifetime: document.getElementById('usdLifetime').value.trim(),
+    mmklifetime: document.getElementById('mmkLifetime').value.trim()
   };
 
   try {
     const { db, doc, setDoc } = window.fb;
     await setDoc(doc(db, "settings", "paymentInfo"), settingsData, { merge: true });
-    applyPaymentSettingsToUI(settingsData);
-    alert("✅ Payment Methods & Telegram Link Saved!");
+    globalPaymentData = { ...globalPaymentData, ...settingsData };
+    applyPaymentSettingsToUI();
+    alert("✅ VIP Prices (USD & MMK), Payment Methods & Telegram Saved!");
   } catch (err) {
     alert("❌ Error saving: " + err.message);
   }
@@ -1285,40 +1300,87 @@ async function loadPaymentSettings() {
     const { db, doc, getDoc } = window.fb;
     const snap = await getDoc(doc(db, "settings", "paymentInfo"));
     if (snap.exists()) {
-      const data = snap.data();
+      globalPaymentData = { ...globalPaymentData, ...snap.data() };
       if (document.getElementById('adminTelegramLink')) {
-        document.getElementById('adminTelegramLink').value = data.telegram || '';
-        document.getElementById('adminKpay').value = data.kpay || '';
-        document.getElementById('adminWave').value = data.wave || '';
-        document.getElementById('adminUsdt').value = data.usdt || '';
-        document.getElementById('adminBnb').value = data.bnb || '';
+        document.getElementById('adminTelegramLink').value = globalPaymentData.telegram || '';
+        document.getElementById('adminKpay').value = globalPaymentData.kpay || '';
+        document.getElementById('adminWave').value = globalPaymentData.wave || '';
+        document.getElementById('adminUsdt').value = globalPaymentData.usdt || '';
+        document.getElementById('adminBnb').value = globalPaymentData.bnb || '';
+        document.getElementById('usd1Day').value = globalPaymentData.usd1day || '1$';
+        document.getElementById('mmk1Day').value = globalPaymentData.mmk1day || '3,000 Ks';
+        document.getElementById('usd3Day').value = globalPaymentData.usd3day || '2$';
+        document.getElementById('mmk3Day').value = globalPaymentData.mmk3day || '6,000 Ks';
+        document.getElementById('usd1Week').value = globalPaymentData.usd1week || '4$';
+        document.getElementById('mmk1Week').value = globalPaymentData.mmk1week || '12,000 Ks';
+        document.getElementById('usd1Month').value = globalPaymentData.usd1month || '8$';
+        document.getElementById('mmk1Month').value = globalPaymentData.mmk1month || '25,000 Ks';
+        document.getElementById('usdLifetime').value = globalPaymentData.usdlifetime || '15$';
+        document.getElementById('mmkLifetime').value = globalPaymentData.mmklifetime || '45,000 Ks';
       }
-      applyPaymentSettingsToUI(data);
     }
+    applyPaymentSettingsToUI();
   } catch (e) {
     console.log("Payment info load error:", e);
   }
 }
 
-function applyPaymentSettingsToUI(data) {
-  const tgBtn = document.getElementById('vipTelegramBtn');
-  if (tgBtn && data.telegram) tgBtn.href = data.telegram;
-
-  const kpayEl = document.getElementById('displayKpay');
-  if (kpayEl && data.kpay) kpayEl.textContent = data.kpay;
-
-  const waveEl = document.getElementById('displayWave');
-  if (waveEl && data.wave) waveEl.textContent = data.wave;
-
-  const usdtEl = document.getElementById('displayUsdt');
-  if (usdtEl && data.usdt) usdtEl.textContent = data.usdt;
-
-  const bnbEl = document.getElementById('displayBnb');
-  if (bnbEl && data.bnb) bnbEl.textContent = data.bnb;
+function getFormattedPlanPrice(planKey) {
+  const usd = globalPaymentData[`usd${planKey}`] || "";
+  const mmk = globalPaymentData[`mmk${planKey}`] || "";
+  if (usd && mmk) return `${usd} / ${mmk}`;
+  return usd || mmk || "";
 }
 
+function applyPaymentSettingsToUI() {
+  const tgBtn = document.getElementById('vipTelegramBtn');
+  if (tgBtn && globalPaymentData.telegram) tgBtn.href = globalPaymentData.telegram;
+
+  const planSel = document.getElementById('userVipPlanSelect');
+  if (planSel) {
+    planSel.options[0].text = `1 Day VIP Pass — ${getFormattedPlanPrice('1day')}`;
+    planSel.options[1].text = `3 Days VIP Pass — ${getFormattedPlanPrice('3day')}`;
+    planSel.options[2].text = `1 Week VIP Pass — ${getFormattedPlanPrice('1week')}`;
+    planSel.options[3].text = `1 Month VIP Pass — ${getFormattedPlanPrice('1month')}`;
+    planSel.options[4].text = `Lifetime VIP Pass — ${getFormattedPlanPrice('lifetime')}`;
+  }
+  updateSelectedPlanPrice();
+  updatePaymentMethodDisplay();
+}
+
+function updateSelectedPlanPrice() {
+  const planSel = document.getElementById('userVipPlanSelect');
+  const priceEl = document.getElementById('selectedPlanPriceDisplay');
+  if (!planSel || !priceEl) return;
+  priceEl.textContent = getFormattedPlanPrice(planSel.value);
+}
+
+function updatePaymentMethodDisplay() {
+  const methodSel = document.getElementById('userPaymentMethodSelect');
+  const addrEl = document.getElementById('activePaymentAddress');
+  if (!methodSel || !addrEl) return;
+  const selected = methodSel.value;
+  if (selected === 'kpay') addrEl.textContent = globalPaymentData.kpay;
+  else if (selected === 'wave') addrEl.textContent = globalPaymentData.wave;
+  else if (selected === 'usdt') addrEl.textContent = globalPaymentData.usdt;
+  else if (selected === 'bnb') addrEl.textContent = globalPaymentData.bnb;
+}
+
+function copyActivePaymentAddress() {
+  const text = document.getElementById('activePaymentAddress').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    alert("📋 Copied: " + text);
+  });
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  applyPaymentSettingsToUI();
+  const methodSel = document.getElementById('userPaymentMethodSelect');
+  if (methodSel) methodSel.addEventListener('change', updatePaymentMethodDisplay);
+  const planSel = document.getElementById('userVipPlanSelect');
+  if (planSel) planSel.addEventListener('change', updateSelectedPlanPrice);
+});
 window.addEventListener("firebase-ready", loadPaymentSettings);
-      
   </script>
 </body>
 </html>
