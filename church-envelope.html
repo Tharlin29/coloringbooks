@@ -432,23 +432,53 @@
 
   <!-- VIP Upgrade Modal -->
   <div id="vipModal" class="modal">
-    <div class="modal-box">
+    <div class="modal-box" style="max-width:410px; text-align:left;">
       <button type="button" class="close-modal" onclick="closeModal('vipModal')">✕</button>
-      <h2 style="color:#d63384; font-family:'Fredoka',sans-serif;">👑 Unlock Full VIP Access</h2>
-      <p style="font-size:0.88rem; color:var(--muted); margin:8px 0 12px;">
+      <h2 style="color:#d63384; font-family:'Fredoka',sans-serif; margin-bottom:6px;">👑 Unlock Full VIP Access</h2>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">
         VIP ဝယ်ယူပြီး Template ၂၀ လုံး၊ Frame ၂၀ လုံး၊ စိတ်ကြိုက် Background Image URL နှင့် Local Image Upload တို့ကို Watermark မပါဘဲ အကန့်အသတ်မရှိ သုံးစွဲလိုက်ပါ။
       </p>
-      <div style="background:#fff5f8; padding:14px; border-radius:16px; border:2px solid #ffd6e7; margin-bottom:12px;">
-        <div style="font-weight:800; font-size:1.05rem; color:#c2185b;">VIP Pass Price: <span id="modalVipPrice">$3.99</span></div>
-        <div style="font-size:0.8rem; color:#555; margin-top:6px;">
-          • <b>KBZ Pay / Wave Money:</b> 09-XXXXXXXXX (GBTK STUDIO)<br>
-          • <b>USDT (BEP20):</b> 0xYourBEP20WalletAddressHere<br>
-          • ငွေလွှဲပြီးပါက Screenshot ပို့ပေးပါ။ Admin မှ VIP Unlock Link ချက်ချင်းပို့ပေးပါမည်။
+
+      <!-- 1. Select VIP Plan Dropdown -->
+      <div style="background:#fff5f8; padding:12px; border-radius:14px; margin-bottom:10px;">
+        <label style="font-size:0.78rem; font-weight:800; color:#c2185b; display:block; margin-bottom:5px;">1. Select VIP Pass Plan:</label>
+        <select id="userVipPlanSelect" class="form-control" onchange="updateSelectedPlanPrice()" style="font-weight:700; margin-bottom:6px;">
+          <option value="1day">1 Day VIP Pass — 1$ / 3,000 Ks</option>
+          <option value="3day">3 Days VIP Pass — 2$ / 6,000 Ks</option>
+          <option value="1week">1 Week VIP Pass — 4$ / 12,000 Ks</option>
+          <option value="1month">1 Month VIP Pass — 8$ / 25,000 Ks</option>
+          <option value="lifetime">Lifetime VIP Pass — 15$ / 45,000 Ks</option>
+        </select>
+        <div style="font-size:0.95rem; font-weight:800; color:#d63031;">
+          Total Amount: <span id="selectedPlanPriceDisplay">1$ / 3,000 Ks</span>
         </div>
       </div>
+
+      <!-- 2. Select Payment Method Dropdown -->
+      <div style="background:#f8f9fa; padding:12px; border-radius:14px; margin-bottom:12px;">
+        <label style="font-size:0.78rem; font-weight:800; color:#333; display:block; margin-bottom:5px;">2. Select Payment Method:</label>
+        <select id="userPaymentMethodSelect" class="form-control" onchange="updatePaymentMethodDisplay()" style="font-weight:700; margin-bottom:8px;">
+          <option value="kpay">KBZ Pay (Myanmar)</option>
+          <option value="wave">Wave Money (Myanmar)</option>
+          <option value="usdt">USDT (BEP20)</option>
+          <option value="bnb">BNB (BEP20)</option>
+        </select>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; background:#fff; padding:8px 10px; border-radius:10px; border:1px dashed #bbb; gap:6px;">
+          <span id="activePaymentAddress" style="font-size:0.8rem; font-weight:700; color:#222; word-break:break-all;">09250534088</span>
+          <button type="button" class="clay-btn btn-blue" onclick="copyActivePaymentAddress()" style="padding:5px 10px; font-size:0.75rem; white-space:nowrap;">Copy</button>
+        </div>
+      </div>
+
+      <!-- 3. Send Screenshot via Telegram -->
+      <a id="vipTelegramBtn" href="https://t.me/Tharlin29" target="_blank" class="clay-btn btn-blue" style="display:block; text-align:center; text-decoration:none; width:100%; margin-bottom:8px; box-sizing:border-box;">
+        ✈️ Send Screenshot to Admin (Telegram)
+      </a>
+
       <button type="button" class="clay-btn btn-pink" style="width:100%;" onclick="closeModal('vipModal')">Close</button>
     </div>
   </div>
+
 
   <!-- Admin Login Gate Modal -->
   <div id="adminLoginModal" class="modal">
@@ -494,15 +524,32 @@
         </div>
         <input type="text" id="generatedVipUrl" class="form-control" style="margin-top:6px; font-size:0.78rem;" readonly placeholder="Generated VIP link will appear here...">
       </div>
-
-      <!-- 2. Price Control -->
-      <div style="background:#f8f9fa; padding:12px; border-radius:14px; margin-top:12px;">
-        <h4 style="margin-bottom:6px;">2. Update VIP Price</h4>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="adminPriceInput" class="form-control" placeholder="e.g. $3.99 or 5,000 MMK">
-          <button type="button" class="clay-btn btn-green" onclick="saveAdminPrice()">Update Price</button>
-        </div>
+  <!-- 2. Price Control -->
+  <div style="background:#f8f9fa; padding:12px; border-radius:14px; margin-top:12px;">
+    <h4 style="margin-bottom:6px;">2. Update VIP Plan Prices</h4>
+    <div class="grid-2" style="margin-bottom:6px;">
+      <div>
+        <label style="font-size:11px;">1 Day Pass</label>
+        <input type="text" id="price1Day" class="form-control" value="1$ / 3,000 Ks">
       </div>
+      <div>
+        <label style="font-size:11px;">3 Days Pass</label>
+        <input type="text" id="price3Day" class="form-control" value="2$ / 6,000 Ks">
+      </div>
+      <div>
+        <label style="font-size:11px;">1 Week Pass</label>
+        <input type="text" id="price1Week" class="form-control" value="4$ / 12,000 Ks">
+      </div>
+      <div>
+        <label style="font-size:11px;">1 Month Pass</label>
+        <input type="text" id="price1Month" class="form-control" value="8$ / 25,000 Ks">
+      </div>
+    </div>
+    <label style="font-size:11px;">Lifetime Pass</label>
+    <input type="text" id="priceLifetime" class="form-control" style="margin-bottom:8px;" value="15$ / 45,000 Ks">
+    <button type="button" class="clay-btn btn-green" onclick="savePaymentSettings()">💾 Save All VIP Prices</button>
+  </div>
+
 
       <!-- 3. Edit Default Templates (1 - 20) -->
       <div style="background:#fff5f8; padding:12px; border-radius:14px; margin-top:12px; border:1px solid #ffd6e7;">
