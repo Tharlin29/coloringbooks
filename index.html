@@ -4191,10 +4191,11 @@ if (allModalGrid) allModalGrid.innerHTML = userGiftsHtml;
                         </div>
 
                         <div class="mt-auto">
-                            <button type="button" onclick="openPaymentModal('${id}')" class="w-full inline-flex items-center justify-center gap-1.5 bg-[#FF500A] hover:bg-[#e04304] text-white font-extrabold text-xs py-2.5 px-3 rounded-lg shadow-sm transition active:scale-95">
-                                <i class="fas fa-wallet text-[11px]"></i>
-                                <span>Payment Method</span>
-                            </button>
+                            <button type="button" onclick="openGbtkCheckout({ title: '${safeTitleAttr}', price: '${p.price || 0}', downloadUrl: '${(p.downloadUrl || p.pdfUrl || '').replace(/'/g, "\\'")}' })" class="w-full inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#FF500A] to-amber-500 hover:opacity-95 text-white font-bold text-xs py-2.5 px-3 rounded-xl shadow-sm transition cursor-pointer">
+  <i class="fas fa-shopping-cart text-[11px]"></i>
+  <span>BUY NOW</span>
+</button>
+
                         </div>
                     </div>
                 `;
