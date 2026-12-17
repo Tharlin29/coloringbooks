@@ -4978,7 +4978,8 @@ downloadUrl: rawDownloadUrl,
 
   // 1) Open BUY NOW Checkout Modal
   window.openGbtkCheckout = function(title, price, downloadUrl) {
-    activeProduct = { title, price: parseFloat(price), downloadUrl: downloadUrl || "" };
+    activeProduct = { title, price: parseFloat(String(price).replace(/[^0-9.]/g, '')) || 0, downloadUrl: downloadUrl || "" };
+
     document.getElementById('chkTitle').innerText = title;
     document.getElementById('chkSubtitle').innerText = `Price: $${activeProduct.price.toFixed(2)} — Select payment method:`;
     document.getElementById('chkStepMethods').style.display = 'block';
