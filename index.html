@@ -104,6 +104,67 @@
         .slide-enter-anim {
             animation: slideFadeIn 0.55s ease-out forwards;
         }
+        /* === GBTK Checkout, Order History & Free Books View === */
+.btn-buy-now {
+  width: 100%; padding: 11px 14px; border: none; border-radius: 12px;
+  background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+  color: #fff; font-family: 'Fredoka', sans-serif; font-size: 0.95rem;
+  font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px rgba(236,72,153,0.3);
+  transition: transform 0.15s;
+}
+.btn-buy-now:active { transform: scale(0.97); }
+
+.btn-see-more {
+  display: inline-flex; align-items: center; gap: 6px; margin: 16px auto 0 auto;
+  padding: 10px 22px; border-radius: 999px; border: 1.5px solid #38bdf8;
+  background: rgba(56,189,248,0.12); color: #38bdf8; font-weight: 800;
+  font-size: 0.88rem; cursor: pointer; transition: all 0.2s;
+}
+.btn-see-more:hover { background: #38bdf8; color: #0f172a; }
+
+.gbtk-modal-overlay {
+  position: fixed; inset: 0; background: rgba(15,23,42,0.88);
+  backdrop-filter: blur(6px); z-index: 9999; display: none;
+  align-items: center; justify-content: center; padding: 16px;
+}
+.gbtk-modal-box {
+  background: #1e293b; border: 1.5px solid #334155; border-radius: 22px;
+  width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+  padding: 22px 18px; color: #f8fafc; position: relative;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+}
+.gbtk-modal-close {
+  position: absolute; top: 12px; right: 14px; background: #334155;
+  border: none; color: #f8fafc; width: 30px; height: 30px;
+  border-radius: 50%; font-size: 1.1rem; cursor: pointer;
+}
+.pay-opt-btn {
+  width: 100%; display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 14px; margin-bottom: 8px; border-radius: 12px;
+  border: 1.5px solid #334155; background: #0f172a; color: #f8fafc;
+  font-size: 0.88rem; font-weight: 700; cursor: pointer; text-align: left;
+}
+.pay-opt-btn:hover { border-color: #ec4899; background: #1e1b4b; }
+.pay-detail-card {
+  background: #0f172a; border: 1px solid #334155; border-radius: 14px;
+  padding: 14px; margin-top: 10px; font-size: 0.83rem;
+}
+.gbtk-input {
+  width: 100%; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid #475569; background: #1e293b; color: #fff;
+  font-size: 0.84rem; margin: 6px 0 10px 0;
+}
+.copy-pill {
+  background: #334155; color: #fde047; border: none; padding: 6px 10px;
+  border-radius: 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
+}
+.order-item-card {
+  background: #0f172a; border: 1px solid #334155; border-radius: 12px;
+  padding: 12px; margin-bottom: 10px; font-size: 0.82rem;
+}
+.badge-done { background: #059669; color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; }
+.badge-pend { background: #d97706; color: #fff; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; }
+    
     </style>
 </head>
 <body class="bg-[#F8F9FA] text-slate-800 antialiased selection:bg-[#FF500A] selection:text-white">
@@ -4718,5 +4779,220 @@
             alert("✅ Original 6 tools imported successfully!");
         };
     </script>
+    <!-- 1) Unified BUY NOW Payment Modal -->
+<div id="gbtkCheckoutModal" class="gbtk-modal-overlay">
+  <div class="gbtk-modal-box">
+    <button class="gbtk-modal-close" onclick="closeGbtkModal('gbtkCheckoutModal')">×</button>
+    <h3 id="chkTitle" style="color:#f472b6; font-size:1.15rem; margin-bottom:4px;">BUY NOW</h3>
+    <div id="chkSubtitle" style="font-size:0.84rem; color:#cbd5e1; margin-bottom:14px;">Select your preferred payment method:</div>
+
+    <!-- Step 1: Payment Method List -->
+    <div id="chkStepMethods">
+      <button class="pay-opt-btn" onclick="selectPayMethod('usdt')"><span>🪙 USDT (BEP20) — Auto Unlock</span><span>→</span></button>
+      <button class="pay-opt-btn" onclick="selectPayMethod('bnb')"><span>🟡 BNB (BEP20) — Auto Unlock</span><span>→</span></button>
+      <button class="pay-opt-btn" onclick="selectPayMethod('rocketr')"><span>🚀 Rocketr (Card / PayPal)</span><span>→</span></button>
+      <button class="pay-opt-btn" onclick="selectPayMethod('nowpay')"><span>🌐 NOWPayments (Global Crypto)</span><span>→</span></button>
+      <button class="pay-opt-btn" onclick="selectPayMethod('local')"><span>🇲🇲 KBZ Pay / Wave Money (Local)</span><span>→</span></button>
+    </div>
+
+    <!-- Step 2: Payment Details -->
+    <div id="chkStepDetails" style="display:none;">
+      <div id="chkDetailBody"></div>
+      <button type="button" onclick="backToPayMethods()" style="width:100%; background:none; border:none; color:#94a3b8; font-size:0.8rem; margin-top:12px; cursor:pointer;">← Choose another payment method</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2) Customer Order History Modal (Guest + Email/TxID Lookup) -->
+<div id="gbtkOrdersModal" class="gbtk-modal-overlay">
+  <div class="gbtk-modal-box">
+    <button class="gbtk-modal-close" onclick="closeGbtkModal('gbtkOrdersModal')">×</button>
+    <h3 style="color:#38bdf8; font-size:1.15rem; margin-bottom:6px;">📦 My Orders History</h3>
+    <p style="font-size:0.78rem; color:#94a3b8; margin-bottom:10px;">View orders saved on this device, or search by Email / TxID:</p>
+    <div style="display:flex; gap:6px; margin-bottom:12px;">
+      <input type="text" id="orderLookupInput" class="gbtk-input" style="margin:0;" placeholder="Enter Email or TxID...">
+      <button type="button" onclick="lookupOrders()" style="background:#38bdf8; color:#0f172a; border:none; border-radius:10px; padding:0 14px; font-weight:800; cursor:pointer;">Find</button>
+    </div>
+    <div id="gbtkOrdersList"></div>
+  </div>
+</div>
+
+<!-- 3) All Free Books Modal / Dedicated View (#free-books) -->
+<div id="gbtkFreeBooksModal" class="gbtk-modal-overlay">
+  <div class="gbtk-modal-box" style="max-width:780px;">
+    <button class="gbtk-modal-close" onclick="closeGbtkModal('gbtkFreeBooksModal')">×</button>
+    <h3 style="color:#34d399; font-size:1.25rem; margin-bottom:4px;">🎁 All Free Printables & Coloring Books</h3>
+    <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:14px;">Instant free PDF downloads from GBTK STUDIO.</p>
+    <div id="allFreeBooksGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:12px;"></div>
+  </div>
+</div>
+             <script>
+  // === GBTK Checkout, Auto Unique Amount, Order History & Free Books ===
+  const GBTK_WALLETS = {
+    usdt: "0x0ed6952e661723008713B2729A8AaADFfcF64dc1",
+    bnb:  "0x0ed6952e661723008713B2729A8AaADFfcF64dc1",
+    mmPay: "09250534088 (KBZ Pay / Wave Money)",
+    rocketr: "https://rocketr.net/buy/",
+    nowpay: "https://nowpayments.io/payment/?iid=4392559834",
+    telegram: "https://t.me/tharlin29"
+  };
+
+  let activeProduct = null;
+  let activeUniqueAmount = "0.0000";
+
+  // 1) Open BUY NOW Checkout Modal
+  window.openGbtkCheckout = function(title, price, downloadUrl) {
+    activeProduct = { title, price: parseFloat(price), downloadUrl: downloadUrl || "" };
+    document.getElementById('chkTitle').innerText = title;
+    document.getElementById('chkSubtitle').innerText = `Price: $${activeProduct.price.toFixed(2)} — Select payment method:`;
+    document.getElementById('chkStepMethods').style.display = 'block';
+    document.getElementById('chkStepDetails').style.display = 'none';
+    document.getElementById('gbtkCheckoutModal').style.display = 'flex';
+  };
+
+  window.closeGbtkModal = function(id) {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  };
+
+  window.backToPayMethods = function() {
+    document.getElementById('chkStepMethods').style.display = 'block';
+    document.getElementById('chkStepDetails').style.display = 'none';
+  };
+
+  // 2) Auto Unique Amount Generator (No manual price editing needed)
+  function generateUniqueCryptoAmount(basePrice) {
+    const offset = (Math.floor(Math.random() * 99) + 1) / 10000;
+    return (parseFloat(basePrice) + offset).toFixed(4);
+  }
+
+  window.selectPayMethod = function(method) {
+    document.getElementById('chkStepMethods').style.display = 'none';
+    document.getElementById('chkStepDetails').style.display = 'block';
+    const body = document.getElementById('chkDetailBody');
+
+    if (method === 'usdt' || method === 'bnb') {
+      const coin = method === 'usdt' ? 'USDT (BEP20)' : 'BNB (BEP20)';
+      activeUniqueAmount = generateUniqueCryptoAmount(activeProduct.price);
+      const addr = GBTK_WALLETS[method];
+      body.innerHTML = `
+        <div class="pay-detail-card">
+          <div style="color:#34d399; font-weight:800; margin-bottom:6px;">Send EXACT ${coin} Amount:</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:8px 10px; border-radius:8px; margin-bottom:8px;">
+            <strong style="color:#fde047; font-size:1.05rem;">${activeUniqueAmount} ${coin}</strong>
+            <button type="button" class="copy-pill" onclick="navigator.clipboard?.writeText('${activeUniqueAmount}'); alert('Copied amount!')">Copy</button>
+          </div>
+          <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:4px;">Wallet Address (BEP20):</div>
+          <div style="display:flex; gap:6px; align-items:center; margin-bottom:10px;">
+            <input type="text" readonly value="${addr}" class="gbtk-input" style="margin:0; font-size:0.72rem; color:#fde047;">
+            <button type="button" class="copy-pill" onclick="navigator.clipboard?.writeText('${addr}'); alert('Copied address!')">Copy</button>
+          </div>
+          <label style="font-size:0.75rem; color:#cbd5e1;">Your Email (for Order History lookup):</label>
+          <input type="email" id="chkEmail" class="gbtk-input" placeholder="you@example.com">
+          <label style="font-size:0.75rem; color:#cbd5e1;">Transaction Hash (TxID) after sending:</label>
+          <input type="text" id="chkTxHash" class="gbtk-input" placeholder="0x...">
+          <button type="button" class="btn-buy-now" onclick="submitCryptoOrder('${method}')">✅ Verify & Unlock Download</button>
+        </div>
+      `;
+    } else if (method === 'rocketr') {
+      body.innerHTML = `
+        <div class="pay-detail-card" style="text-align:center;">
+          <p style="margin-bottom:10px;">Complete your $${activeProduct.price.toFixed(2)} order securely via Rocketr:</p>
+          <a href="${GBTK_WALLETS.rocketr}" target="_blank" class="btn-buy-now" style="display:block; text-decoration:none;">🚀 Proceed to Rocketr →</a>
+        </div>`;
+    } else if (method === 'nowpay') {
+      body.innerHTML = `
+        <div class="pay-detail-card" style="text-align:center;">
+          <p style="margin-bottom:10px;">Pay $${activeProduct.price.toFixed(2)} with global crypto via NOWPayments:</p>
+          <a href="${GBTK_WALLETS.nowpay}" target="_blank" class="btn-buy-now" style="display:block; text-decoration:none;">🌐 Proceed to NOWPayments →</a>
+        </div>`;
+    } else if (method === 'local') {
+      body.innerHTML = `
+        <div class="pay-detail-card">
+          <div style="color:#38bdf8; font-weight:800; margin-bottom:6px;">🇲🇲 KBZ Pay / Wave Money (Local)</div>
+          <div style="margin-bottom:6px;">Account / Phone: <strong>${GBTK_WALLETS.mmPay}</strong></div>
+          <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:12px;">ငွေလွှဲပြီး screenshot ကို Telegram မှတစ်ဆင့် ပို့ပေးပါ။</div>
+          <a href="${GBTK_WALLETS.telegram}" target="_blank" class="btn-buy-now" style="display:block; text-align:center; text-decoration:none; background:#0284c7;">✈️ Send Receipt on Telegram</a>
+        </div>`;
+    }
+  };
+
+  // 3) Save Guest Order to localStorage + Firestore
+  window.submitCryptoOrder = async function(method) {
+    const email = (document.getElementById('chkEmail')?.value || '').trim();
+    const txHash = (document.getElementById('chkTxHash')?.value || '').trim();
+    if (!txHash || txHash.length < 10) return alert('Please paste your valid Transaction Hash (TxID).');
+
+    const order = {
+      orderId: 'GBTK-' + Date.now().toString().slice(-6),
+      productName: activeProduct.title,
+      amount: activeUniqueAmount,
+      currency: method.toUpperCase() + '_BEP20',
+      email: email,
+      txHash: txHash,
+      status: 'pending',
+      downloadUrl: activeProduct.downloadUrl,
+      createdAt: new Date().toISOString()
+    };
+
+    // Save locally for Guest Order History
+    const localOrders = JSON.parse(localStorage.getItem('gbtk_guest_orders') || '[]');
+    localOrders.unshift(order);
+    localStorage.setItem('gbtk_guest_orders', JSON.stringify(localOrders));
+
+    // Save to Firestore if available
+    try {
+      if (typeof db !== 'undefined') await db.collection('orders').doc(order.orderId).set(order);
+    } catch (e) {}
+
+    alert(`✅ Order ${order.orderId} submitted!\nYou can view & check status anytime in "My Orders".`);
+    closeGbtkModal('gbtkCheckoutModal');
+    openMyOrders();
+  };
+
+  // 4) Customer Order History (localStorage + Email/TxID Lookup)
+  window.openMyOrders = function() {
+    document.getElementById('gbtkOrdersModal').style.display = 'flex';
+    const localOrders = JSON.parse(localStorage.getItem('gbtk_guest_orders') || '[]');
+    renderOrdersList(localOrders);
+  };
+
+  window.lookupOrders = async function() {
+    const q = (document.getElementById('orderLookupInput')?.value || '').trim().toLowerCase();
+    if (!q) return openMyOrders();
+    const localOrders = JSON.parse(localStorage.getItem('gbtk_guest_orders') || '[]');
+    const matched = localOrders.filter(o =>
+      (o.email && o.email.toLowerCase() === q) ||
+      (o.txHash && o.txHash.toLowerCase().includes(q)) ||
+      (o.orderId && o.orderId.toLowerCase() === q)
+    );
+    renderOrdersList(matched);
+  };
+
+  function renderOrdersList(list) {
+    const box = document.getElementById('gbtkOrdersList');
+    if (!box) return;
+    if (!list.length) {
+      box.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:16px; font-size:0.82rem;">No orders found yet.</div>`;
+      return;
+    }
+    box.innerHTML = list.map(o => `
+      <div class="order-item-card">
+        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+          <strong style="color:#f8fafc;">${o.productName}</strong>
+          <span class="${o.status === 'completed' ? 'badge-done' : 'badge-pend'}">${o.status.toUpperCase()}</span>
+        </div>
+        <div style="color:#94a3b8; font-size:0.75rem;">ID: ${o.orderId} • ${o.amount} ${o.currency}</div>
+        ${o.status === 'completed' && o.downloadUrl ? `<a href="${o.downloadUrl}" target="_blank" style="display:inline-block; margin-top:6px; color:#34d399; font-weight:700; text-decoration:none;">⬇️ Download PDF</a>` : ''}
+      </div>
+    `).join('');
+  }
+
+  // 5) Free Books View (All Free Books Modal)
+  window.openAllFreeBooks = function() {
+    document.getElementById('gbtkFreeBooksModal').style.display = 'flex';
+  };
+             </script>
+                    
 </body>
 </html>
