@@ -4,12 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GBTK STUDIO PRO - 2027 Custom Photo & 3D Calendar Maker</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Fredoka:wght@600;700&family=Great+Vibes&family=Montserrat:wght@600;700;800&family=Playfair+Display:wght@700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Fredoka:wght@600;700&family=Great+Vibes&family=Montserrat:wght@600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-  
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyBS6G-mexA_toDRo9RAAFDm1_ExtZj_PMc",
@@ -21,6 +20,7 @@
     };
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
+    const auth = firebase.auth();
   </script>
   <style>
     :root {
@@ -37,9 +37,8 @@
       background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 100%);
       color: var(--text);
       padding: 16px;
+      min-height: 100vh;
     }
-
-    /* Top Bar */
     .top-bar {
       max-width: 1260px; margin: 0 auto 16px auto;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
@@ -54,14 +53,11 @@
     }
     .status-free { background: rgba(245, 158, 11, 0.16); border: 1px solid #f59e0b; color: #fde68a; cursor: pointer; }
     .status-pro { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
-
-    /* Workspace */
     .workspace {
       max-width: 1260px; margin: 0 auto;
-      display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 26px; align-items: start;
+      display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 26px; align-items: start;
     }
     @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } }
-
     .controls {
       background: var(--panel); padding: 20px; border-radius: 22px;
       border: 1px solid var(--border); box-shadow: 0 15px 40px rgba(0,0,0,0.4);
@@ -81,8 +77,6 @@
     .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
     input[type="color"] { width: 100%; height: 35px; border: none; border-radius: 8px; cursor: pointer; background: transparent; }
     input[type="range"] { width: 100%; accent-color: #ec4899; cursor: pointer; }
-
-    /* Export Buttons */
     .btn-actions { display: flex; flex-direction: column; gap: 9px; margin-top: 18px; }
     .btn-pro-dl {
       padding: 13px; border: none; border-radius: 12px;
@@ -94,25 +88,20 @@
       background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
       color: #fff; font-family: 'Fredoka', sans-serif; font-size: 0.9rem; cursor: pointer;
     }
-
-    /* 8.5x11 Printable Calendar Sheet */
-    .preview-area { display: flex; flex-direction: column; align-items: center; position: sticky; top: 16px; }
+    .preview-area { display: flex; flex-direction: column; align-items: center; position: sticky; top: 16px; width: 100%; }
+    /* === 1. Monthly Calendar Sheet (8.5x11) === */
     #calendar-sheet {
       width: 100%; max-width: 440px; aspect-ratio: 8.5 / 11;
       background: #ffffff; border-radius: 14px; position: relative; overflow: hidden;
       display: flex; flex-direction: column; border: 6px solid #ffffff;
       box-shadow: 0 22px 55px rgba(0,0,0,0.6);
     }
-
-    /* Top Artwork & Photo Banner (42% height) */
     .cal-hero {
       position: relative; width: 100%; height: 42%; overflow: hidden;
       background: linear-gradient(135deg, #fbcfe8 0%, #ddd6fe 50%, #bae6fd 100%);
       display: flex; align-items: center; justify-content: center;
     }
-    #hero-bg-img {
-      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; display: none;
-    }
+    #hero-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; display: none; }
     #cal-photo-wrap {
       position: relative; z-index: 3; width: 118px; height: 118px;
       border-radius: 50%; border: 4px solid #ffffff; box-shadow: 0 8px 20px rgba(0,0,0,0.18);
@@ -127,75 +116,57 @@
     #cal-photo-wrap.shape-square { border-radius: 16px !important; }
     #cal-photo-wrap.shape-arch { border-radius: 75px 75px 12px 12px !important; }
     #cal-photo-wrap.shape-heart {
-      border: none !important;
-      border-radius: 0 !important;
+      border: none !important; border-radius: 0 !important;
       clip-path: path('M59,110 C59,110 6,74 6,36 C6,17 21,5 37,5 C47,5 54,10 59,18 C64,10 71,5 81,5 C97,5 112,17 112,36 C112,74 59,110 59,110 Z');
     }
     #cal-photo-wrap.shape-full {
-      position: absolute !important;
-      inset: 0 !important;
-      width: 100% !important;
-      height: 100% !important;
-      border: none !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-      transform: none !important;
-      z-index: 2 !important;
+      position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+      border: none !important; border-radius: 0 !important; box-shadow: none !important;
+      transform: none !important; z-index: 2 !important;
     }
-    
     .hero-badge {
       position: absolute; bottom: 10px; right: 12px; z-index: 4;
       background: rgba(255,255,255,0.88); color: #1e293b;
       padding: 4px 12px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
       box-shadow: 0 3px 10px rgba(0,0,0,0.1);
     }
-
-    /* Bottom Calendar Grid Area (58% height) */
-    .cal-body {
-      flex: 1; padding: 12px 16px 14px 16px; display: flex; flex-direction: column;
-      background: #ffffff; position: relative; z-index: 2;
-    }
-    .cal-header-row {
-      display: flex; justify-content: space-between; align-items: baseline;
-      margin-bottom: 8px; border-bottom: 2px solid #f1f5f9; padding-bottom: 5px;
-    }
-    .cal-month-title {
-      font-family: 'Fredoka', sans-serif; font-size: 1.55rem; color: #ec4899; line-height: 1;
-    }
-    .cal-year-title {
-      font-family: 'Montserrat', sans-serif; font-size: 1.15rem; font-weight: 800; color: #64748b;
-    }
-    .cal-weekdays {
-      display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
-      text-align: center; font-size: 0.65rem; font-weight: 800; color: #64748b;
-      text-transform: uppercase; margin-bottom: 4px;
-    }
-    .cal-grid {
-      flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
-    }
-    .cal-cell {
-      border: 1px solid #e2e8f0; border-radius: 6px; padding: 3px 4px;
-      display: flex; flex-direction: column; justify-content: space-between;
-      background: #ffffff; cursor: pointer; position: relative; min-height: 34px;
-      transition: background 0.15s;
-    }
+    .cal-body { flex: 1; padding: 12px 16px 14px 16px; display: flex; flex-direction: column; background: #ffffff; position: relative; z-index: 2; }
+    .cal-header-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; border-bottom: 2px solid #f1f5f9; padding-bottom: 5px; }
+    .cal-month-title { font-family: 'Fredoka', sans-serif; font-size: 1.55rem; color: #ec4899; line-height: 1; }
+    .cal-year-title { font-family: 'Montserrat', sans-serif; font-size: 1.15rem; font-weight: 800; color: #64748b; }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 0.65rem; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 4px; }
+    .cal-grid { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+    .cal-cell { border: 1px solid #e2e8f0; border-radius: 6px; padding: 3px 4px; display: flex; flex-direction: column; justify-content: space-between; background: #ffffff; cursor: pointer; min-height: 34px; transition: background 0.15s; }
     .cal-cell:hover { background: #fdf2f8; border-color: #f472b6; }
     .cal-cell.empty { background: #f8fafc; border-color: transparent; cursor: default; }
     .cal-cell.weekend { background: #fff8fb; }
     .day-num { font-size: 0.72rem; font-weight: 800; color: #1e293b; line-height: 1; text-align: left; }
     .cal-cell.weekend .day-num { color: #ec4899; }
-    .day-note {
-      font-size: 0.52rem; font-weight: 700; color: #be185d; background: #fce7f3;
-      border-radius: 4px; padding: 1px 3px; line-height: 1.1;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center;
-    }
-    .cal-footer {
-      margin-top: 6px; text-align: center; font-size: 0.62rem; font-weight: 700;
-      color: #94a3b8; letter-spacing: 0.5px;
-    }
+    .day-note { font-size: 0.52rem; font-weight: 700; color: #be185d; background: #fce7f3; border-radius: 4px; padding: 1px 3px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+    .cal-footer { margin-top: 6px; text-align: center; font-size: 0.62rem; font-weight: 700; color: #94a3b8; letter-spacing: 0.5px; }
 
-    /* Watermark */
-    #watermark-layer {
+    /* === 2. Desk Split Calendar Sheet (Standalone) === */
+    #desk-split-sheet {
+      display: none; width: 100%; max-width: 680px; aspect-ratio: 680 / 440;
+      background: #ffffff; border-radius: 14px; overflow: hidden; position: relative;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.55); border: 4px solid #ffffff;
+    }
+    .desk-split-inner { width: 100%; height: 100%; display: grid; grid-template-columns: 46% 54%; background: #ffffff; }
+    .desk-left-panel { padding: 20px 16px; display: flex; flex-direction: column; justify-content: space-between; background: #ffffff; }
+    .desk-month-header { display: flex; align-items: baseline; gap: 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    .desk-month-num { font-size: 32px; font-weight: 800; color: #cbd5e1; line-height: 1; font-family: 'Montserrat', sans-serif; }
+    .desk-month-name { font-family: 'Playfair Display', serif; font-size: 22px; font-style: italic; color: #1e293b; }
+    .desk-year-tag { font-size: 11px; color: #64748b; margin-left: auto; letter-spacing: 1.5px; font-weight: 700; }
+    .desk-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px 2px; text-align: center; margin: 10px 0; }
+    .desk-cal-grid .day-head { font-weight: 800; color: #0f172a; font-size: 10px; padding-bottom: 4px; }
+    .desk-cal-grid .day-val { padding: 2px 0; font-size: 11px; color: #334155; font-weight: 600; }
+    .desk-notes-box { border-top: 1px solid #e2e8f0; padding-top: 6px; }
+    .desk-notes-label { font-size: 9px; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 4px; letter-spacing: 1px; }
+    .desk-note-line { border-bottom: 1px dashed #cbd5e1; height: 15px; }
+    .desk-right-photo { width: 100%; height: 100%; background: #f1f5f9; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+    .desk-right-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        /* === 3. Watermark (Shared) === */
+    .watermark-layer {
       position: absolute; inset: 0; z-index: 9; pointer-events: none;
       display: flex; flex-direction: column; justify-content: space-around; align-items: center; overflow: hidden;
     }
@@ -204,7 +175,55 @@
       color: rgba(15, 23, 42, 0.2); transform: rotate(-28deg); white-space: nowrap; user-select: none;
     }
 
-    /* Modal & Admin */
+    /* === 4. 2027 Full-Year Poster Sheet === */
+    #full-year-sheet {
+      display: none; position: relative; width: 100%; max-width: 680px; background: #ffffff;
+      border-radius: 12px; box-shadow: 0 22px 55px rgba(0,0,0,0.45);
+      padding: 18px; box-sizing: border-box; color: #1e293b; overflow: hidden;
+    }
+    #full-year-sheet.fy-gold {
+      border: 12px solid transparent;
+      border-image: repeating-linear-gradient(45deg, #d97706 0%, #fde047 15%, #b45309 30%, #fef08a 45%, #d97706 60%) 30;
+      background: #fffbeb;
+    }
+    #full-year-sheet.fy-navy {
+      background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc; border: 8px solid #d97706;
+    }
+    #full-year-sheet.fy-blush {
+      background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%);
+      border: 8px solid #fda4af;
+    }
+    .fy-inner.fy-landscape { display: grid; grid-template-columns: 36% 64%; gap: 14px; align-items: center; }
+    .fy-inner.fy-portrait { display: flex; flex-direction: column; gap: 12px; }
+    .fy-photos-box { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .fy-photos-box.two-photos { grid-template-columns: 1fr 1fr; }
+    .fy-photo-slot {
+      width: 100%; aspect-ratio: 4/3; border-radius: 14px; overflow: hidden;
+      background: #f1f5f9; border: 2px solid rgba(217,119,6,0.35);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .fy-photo-slot img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .fy-text-block { text-align: center; padding: 4px 2px; }
+    .fy-greeting { font-family: 'Great Vibes', 'Fredoka', cursive, sans-serif; font-size: 1.6rem; color: #b45309; line-height: 1.2; }
+    .fy-navy .fy-greeting { color: #fde047; }
+    .fy-blush .fy-greeting { color: #e11d48; }
+    .fy-year-big { font-size: 1.75rem; font-weight: 900; letter-spacing: 2px; color: #92400e; margin: 2px 0; }
+    .fy-navy .fy-year-big { color: #fef08a; }
+    .fy-blush .fy-year-big { color: #be123c; }
+    .fy-family-name { font-size: 0.78rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+    .fy-members-list { font-size: 0.68rem; opacity: 0.85; margin-top: 4px; line-height: 1.35; }
+    .fy-months-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .fy-portrait .fy-months-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .fy-mini-month { background: rgba(255,255,255,0.88); border-radius: 8px; padding: 5px; border: 1px solid rgba(148,163,184,0.28); }
+    .fy-navy .fy-mini-month { background: rgba(30,41,59,0.85); border-color: rgba(253,224,71,0.25); }
+    .fy-mini-mtitle { font-size: 0.65rem; font-weight: 800; text-align: center; padding: 2px 4px; border-radius: 5px; margin-bottom: 3px; color: #1e293b; }
+    .fy-navy .fy-mini-mtitle { color: #fde047; }
+    .fy-rainbow .fy-mini-mtitle { color: #ffffff !important; }
+    .fy-mini-days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 0.48rem; line-height: 1.35; font-weight: 600; }
+    .fy-mini-days span.wk-hdr { opacity: 0.6; font-weight: 800; }
+
+    /* === 5. Modal & Admin === */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88);
       backdrop-filter: blur(6px); z-index: 9999;
@@ -214,14 +233,8 @@
       background: #1e293b; border: 2px solid #f59e0b; border-radius: 24px;
       padding: 24px 20px; max-width: 440px; width: 100%; text-align: center; position: relative;
     }
-    .modal-close {
-      position: absolute; top: 12px; right: 16px; background: none; border: none;
-      color: #94a3b8; font-size: 1.4rem; cursor: pointer;
-    }
-    .plan-box {
-      background: rgba(245, 158, 11, 0.12); border: 1.5px solid #f59e0b;
-      border-radius: 16px; padding: 14px; margin: 14px 0; text-align: left;
-    }
+    .modal-close { position: absolute; top: 12px; right: 16px; background: none; border: none; color: #94a3b8; font-size: 1.4rem; cursor: pointer; }
+    .plan-box { background: rgba(245, 158, 11, 0.12); border: 1.5px solid #f59e0b; border-radius: 16px; padding: 14px; margin: 14px 0; text-align: left; }
     .plan-box ul { list-style: none; font-size: 0.82rem; color: #fef3c7; line-height: 1.65; }
     .btn-buy-pass {
       display: block; width: 100%; padding: 13px; border-radius: 12px; border: none; cursor: pointer;
@@ -237,132 +250,14 @@
       background: #1e293b; border: 2px dashed #10b981; border-radius: 16px;
       padding: 16px; display: none;
     }
-        /* === 2027 FULL-YEAR POSTER MODE === */
-    .layout-switch-bar {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: #0f172a; padding: 5px; border-radius: 12px; margin-bottom: 12px;
-      border: 1px solid #334155;
-    }
-    .layout-tab-btn {
-      padding: 8px 6px; border: none; border-radius: 9px; font-size: 0.76rem;
-      font-weight: 800; cursor: pointer; background: transparent; color: #94a3b8;
-      transition: all 0.2s;
-    }
-    .layout-tab-btn.active {
-      background: linear-gradient(135deg, #ec4899, #8b5cf6); color: #ffffff;
-      box-shadow: 0 4px 12px rgba(236,72,153,0.35);
-    }
-
-    #full-year-sheet {
-      display: none; position: relative; width: 100%; background: #ffffff;
-      border-radius: 10px; box-shadow: 0 12px 35px rgba(0,0,0,0.28);
-      padding: 18px; box-sizing: border-box; color: #1e293b; overflow: hidden;
-    }
-    /* Gold Glitter Frame Style */
-    #full-year-sheet.fy-gold {
-      border: 12px solid transparent;
-      border-image: repeating-linear-gradient(45deg, #d97706 0%, #fde047 15%, #b45309 30%, #fef08a 45%, #d97706 60%) 30;
-      background: #fffbeb;
-    }
-    #full-year-sheet.fy-navy {
-      background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
-      color: #f8fafc; border: 8px solid #d97706;
-    }
-    #full-year-sheet.fy-blush {
-      background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%);
-      border: 8px solid #fda4af;
-    }
-
-    /* Landscape vs Portrait Layout inside Full-Year */
-    .fy-inner.fy-landscape {
-      display: grid; grid-template-columns: 36% 64%; gap: 14px; align-items: center;
-    }
-    .fy-inner.fy-portrait {
-      display: flex; flex-direction: column; gap: 12px;
-    }
-    .fy-photos-box {
-      display: grid; grid-template-columns: 1fr; gap: 8px;
-    }
-    .fy-photos-box.two-photos {
-      grid-template-columns: 1fr 1fr;
-    }
-    .fy-photo-slot {
-      width: 100%; aspect-ratio: 4/3; border-radius: 14px; overflow: hidden;
-      background: #f1f5f9; border: 2px solid rgba(217,119,6,0.35);
-    }
-    .fy-photo-slot img {
-      width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;
-    }
-    .fy-text-block { text-align: center; padding: 4px 2px; }
-    .fy-greeting {
-      font-family: 'Pacifico', 'Fredoka', cursive, sans-serif;
-      font-size: 1.25rem; color: #b45309; line-height: 1.2;
-    }
-    .fy-navy .fy-greeting { color: #fde047; }
-    .fy-blush .fy-greeting { color: #e11d48; }
-    .fy-year-big {
-      font-size: 1.75rem; font-weight: 900; letter-spacing: 2px; color: #92400e; margin: 2px 0;
-    }
-    .fy-navy .fy-year-big { color: #fef08a; }
-    .fy-blush .fy-year-big { color: #be123c; }
-    .fy-family-name {
-      font-size: 0.78rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
-    }
-    .fy-members-list {
-      font-size: 0.68rem; opacity: 0.85; margin-top: 4px; line-height: 1.35;
-    }
-
-    /* 12-Month Mini Grid */
-    .fy-months-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-    }
-    .fy-portrait .fy-months-grid {
-      grid-template-columns: repeat(4, 1fr); gap: 6px;
-    }
-    .fy-mini-month {
-      background: rgba(255,255,255,0.88); border-radius: 8px; padding: 5px;
-      border: 1px solid rgba(148,163,184,0.28);
-    }
-    .fy-navy .fy-mini-month {
-      background: rgba(30,41,59,0.85); border-color: rgba(253,224,71,0.25);
-    }
-    .fy-mini-mtitle {
-      font-size: 0.65rem; font-weight: 800; text-align: center; padding: 2px 4px;
-      border-radius: 5px; margin-bottom: 3px; color: #1e293b;
-    }
-    .fy-navy .fy-mini-mtitle { color: #fde047; }
-    .fy-rainbow .fy-mini-mtitle { color: #ffffff !important; }
-    .fy-mini-days {
-      display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;
-      font-size: 0.48rem; line-height: 1.35; font-weight: 600;
-    }
-    .fy-mini-days span.wk-hdr { opacity: 0.6; font-weight: 800; }
-
   </style>
 </head>
 <body>
-  <!-- Admin Gmail Login Modal (Opens via ?admin=1) -->
+  <!-- Admin Gmail Login Modal -->
   <div id="admin-login-modal" style="max-width:420px; margin:0 auto 16px auto; background:#1e293b; border:2px solid #f59e0b; border-radius:18px; padding:20px; display:none; box-shadow:0 15px 35px rgba(0,0,0,0.5);">
     <div style="text-align:center; margin-bottom:12px;">
       <strong style="color:#fbbf24; font-size:1.1rem;">🔐 GBTK Admin Gmail Login</strong>
-      <p style="font-size:0.78rem; color:#94a3b8; margin-top:4px;">Admin Panel ဖွင့်ရန် Admin Gmail နှင့် Password ထည့်ပါ</p>
-    </div>
-    <div style="margin-bottom:10px;">
-      <input type="email" id="admLoginEmail" placeholder="Admin Gmail" style="width:100%; padding:10px 12px; border-radius:10px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.85rem;">
-    </div>
-    <div style="margin-bottom:12px;">
-      <input type="password" id="admLoginPass" placeholder="Password" style="width:100%; padding:10px 12px; border-radius:10px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.85rem;">
-    </div>
-    <button type="button" id="btnAdmLogin" onclick="loginAdminWithGmail()" style="width:100%; background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:none; padding:11px; border-radius:10px; font-weight:800; font-size:0.9rem; cursor:pointer;">
-      🔓 Sign In to Admin Panel
-    </button>
-    <div id="admLoginErr" style="color:#f87171; font-size:0.78rem; margin-top:8px; text-align:center; display:none;"></div>
-    </div>
-          <!-- Admin Gmail Login Modal (Opens via ?admin=1) -->
-  <div id="admin-login-modal" style="max-width:420px; margin:0 auto 16px auto; background:#1e293b; border:2px solid #f59e0b; border-radius:18px; padding:20px; display:none; box-shadow:0 15px 35px rgba(0,0,0,0.5);">
-    <div style="text-align:center; margin-bottom:12px;">
-      <strong style="color:#fbbf24; font-size:1.1rem;">🔐 GBTK Admin Gmail Login</strong>
-      <p style="font-size:0.78rem; color:#94a3b8; margin-top:4px;">Admin Panel ဖွင့်ရန် Admin Gmail နှင့် Password ထည့်ပါ</p>
+      <p style="font-size:0.78rem; color:#94a3b8; margin-top:4px;">Sign in with your Admin Gmail and Password</p>
     </div>
     <div style="margin-bottom:10px;">
       <input type="email" id="admLoginEmail" placeholder="Admin Gmail" style="width:100%; padding:10px 12px; border-radius:10px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.85rem;">
@@ -375,21 +270,18 @@
     </button>
     <div id="admLoginErr" style="color:#f87171; font-size:0.78rem; margin-top:8px; text-align:center; display:none;"></div>
   </div>
-  
-  <!-- Admin Control Center (?admin=1) -->
+
+  <!-- Admin Control Center -->
   <div id="admin-pass-panel">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; border-bottom:1px solid #334155; padding-bottom:10px;">
       <div>
         <strong style="color:#34d399; font-size:1.05rem;">📅 GBTK 2027 Calendar Admin Panel</strong>
         <p style="font-size:0.8rem; color:#cbd5e1;">Manage live pricing, payment addresses & 3D Calendar Themes.</p>
       </div>
-      <button onclick="generateSevenDayLink()" style="background:#10b981; color:#fff; border:none; padding:9px 14px; border-radius:10px; font-weight:700; cursor:pointer;">
-        ⚡ Generate 7-Day Pass Link
-      </button>
-            <button type="button" onclick="logoutAdmin()" style="background:#ef4444; color:#fff; border:none; padding:9px 14px; border-radius:10px; font-weight:700; cursor:pointer; margin-left:6px;">
-        🚪 Logout
-            </button>
-      
+      <div>
+        <button onclick="generateSevenDayLink()" style="background:#10b981; color:#fff; border:none; padding:9px 14px; border-radius:10px; font-weight:700; cursor:pointer;">⚡ Generate 7-Day Pass Link</button>
+        <button type="button" onclick="logoutAdmin()" style="background:#ef4444; color:#fff; border:none; padding:9px 14px; border-radius:10px; font-weight:700; cursor:pointer; margin-left:6px;">🚪 Logout</button>
+      </div>
     </div>
 
     <div id="generated-link-box" style="margin-bottom:12px; display:none;">
@@ -439,55 +331,36 @@
       </div>
       <div id="adminDesignList" style="display:flex; flex-direction:column; gap:5px; max-height:150px; overflow-y:auto;"></div>
     </div>
-    <!-- NEW: Admin Calendar Style & Color Template Creator -->
+
     <div style="background:#0f172a; border:1.5px solid #ec4899; border-radius:12px; padding:12px; margin-bottom:12px;">
-      <div style="font-weight:800; color:#f472b6; font-size:0.88rem; margin-bottom:8px;">
-        🗓️ Add / Edit Styled Calendar Templates (Monthly & Full-Year)
-      </div>
+      <div style="font-weight:800; color:#f472b6; font-size:0.88rem; margin-bottom:8px;">🗓️ Add / Edit Styled Calendar Templates</div>
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-bottom:8px;">
         <input type="text" id="calTplName" placeholder="Template Name (e.g. 🌸 Pastel Floral)" style="padding:8px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.8rem;">
         <input type="text" id="calTplImg" placeholder="Optional BG Image URL (https://...)" style="padding:8px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.8rem;">
         <select id="calTplMode" style="padding:8px; border-radius:8px; background:#1e293b; color:#fde047; border:1px solid #475569; font-size:0.8rem; font-weight:700;">
           <option value="monthly">📅 Default: Monthly View</option>
           <option value="fullyear">🗓️ Default: 12-Month Poster</option>
+          <option value="desk-split">🗂️ Default: Desk Calendar</option>
         </select>
       </div>
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap:8px; margin-bottom:8px; align-items:center;">
-        <div style="display:flex; align-items:center; gap:5px;">
-          <span style="font-size:0.72rem; color:#94a3b8;">BG Top:</span>
-          <input type="color" id="calTplBg1" value="#fff1f2" style="height:30px; width:40px;">
-        </div>
-        <div style="display:flex; align-items:center; gap:5px;">
-          <span style="font-size:0.72rem; color:#94a3b8;">BG Bottom:</span>
-          <input type="color" id="calTplBg2" value="#fce7f3" style="height:30px; width:40px;">
-        </div>
-        <div style="display:flex; align-items:center; gap:5px;">
-          <span style="font-size:0.72rem; color:#94a3b8;">Header/Accent:</span>
-          <input type="color" id="calTplAccent" value="#db2777" style="height:30px; width:40px;">
-        </div>
-        <div style="display:flex; align-items:center; gap:5px;">
-          <span style="font-size:0.72rem; color:#94a3b8;">Grid Text:</span>
-          <input type="color" id="calTplText" value="#1e293b" style="height:30px; width:40px;">
-        </div>
-        <button type="button" id="btnSaveCalTpl" onclick="addOrUpdateCalTemplate()" style="background:#ec4899; color:#fff; border:none; padding:8px 12px; border-radius:8px; font-weight:800; font-size:0.8rem; cursor:pointer;">
-          + Add Template
-        </button>
+        <div style="display:flex; align-items:center; gap:5px;"><span style="font-size:0.72rem; color:#94a3b8;">BG Top:</span><input type="color" id="calTplBg1" value="#fff1f2" style="height:30px; width:40px;"></div>
+        <div style="display:flex; align-items:center; gap:5px;"><span style="font-size:0.72rem; color:#94a3b8;">BG Bottom:</span><input type="color" id="calTplBg2" value="#fce7f3" style="height:30px; width:40px;"></div>
+        <div style="display:flex; align-items:center; gap:5px;"><span style="font-size:0.72rem; color:#94a3b8;">Accent:</span><input type="color" id="calTplAccent" value="#db2777" style="height:30px; width:40px;"></div>
+        <div style="display:flex; align-items:center; gap:5px;"><span style="font-size:0.72rem; color:#94a3b8;">Grid Text:</span><input type="color" id="calTplText" value="#1e293b" style="height:30px; width:40px;"></div>
+        <button type="button" id="btnSaveCalTpl" onclick="addOrUpdateCalTemplate()" style="background:#ec4899; color:#fff; border:none; padding:8px 12px; border-radius:8px; font-weight:800; font-size:0.8rem; cursor:pointer;">+ Add Template</button>
       </div>
       <input type="hidden" id="editCalTplIndex" value="-1">
       <div id="adminCalTplList" style="display:flex; flex-direction:column; gap:6px; max-height:160px; overflow-y:auto;"></div>
     </div>
-    
-    <button onclick="saveAdminPromoSettings()" style="width:100%; background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:none; padding:11px; border-radius:10px; font-weight:800; cursor:pointer;">
-      💾 Save & Publish Live Calendar Settings
-    </button>
+
+    <button onclick="saveAdminPromoSettings()" style="width:100%; background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:none; padding:11px; border-radius:10px; font-weight:800; cursor:pointer;">💾 Save & Publish Live Calendar Settings</button>
     <div id="admSaveMsg" style="color:#34d399; font-size:0.82rem; margin-top:6px; text-align:center; display:none;">✅ Saved! Live settings updated.</div>
   </div>
     <!-- Top Bar -->
   <div class="top-bar">
     <a href="index.html" class="back-btn">← Back to GBTK STUDIO</a>
-       <button type="button" onclick="document.getElementById('admin-login-modal').style.display='block'" style="background:#1e293b; color:#fbbf24; border:1px solid #f59e0b; padding:7px 12px; border-radius:999px; font-size:0.78rem; font-weight:700; cursor:pointer;">
-     🔐 Admin
-       </button>
+    <button type="button" onclick="document.getElementById('admin-login-modal').style.display='block'" style="background:#1e293b; color:#fbbf24; border:1px solid #f59e0b; padding:7px 12px; border-radius:999px; font-size:0.78rem; font-weight:700; cursor:pointer;">🔐 Admin</button>
     <div id="passStatusBadge" class="status-pill status-free" onclick="openUpgradeModal('single')">
       📅 Free Preview — Remove Watermark ($3.00 / 7-Day Pass)
     </div>
@@ -497,82 +370,78 @@
     <!-- Left Controls -->
     <div class="controls">
       <div class="section-title">1. 2027 Month & Artwork Theme</div>
-             <!-- Layout Mode Switcher -->
-        <div class="form-group" style="margin-bottom: 12px;">
-  <label style="display:block; font-weight:700; margin-bottom:6px;">Calendar Type or Style</label>
-  <select id="calendarStyleSelect" onchange="switchCalendarStyle(this.value)" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; font-weight:600; font-size:0.9rem;">
-    <option value="monthly">📅 Monthly Page</option>
-    <option value="fullyear">🗓️ 2027 12-Month Poster</option>
-    <option value="desk-split">🗂️ Desk Calendar (Split 01–12)</option>
-  </select>
-</div>
-        <!-- Full-Year Poster Options (Shown when 12-Month Poster is selected) -->
-        <div id="fullYearControls" style="display:none; background:rgba(15,23,42,0.55); border:1px solid #334155; border-radius:12px; padding:10px; margin-bottom:10px;">
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-            <div>
-              <label style="font-size:0.72rem; color:#cbd5e1; display:block; margin-bottom:3px;">Poster Style Theme</label>
-              <select id="fyThemeSelect" onchange="renderFullYear2027()" style="width:100%; padding:7px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.78rem;">
-                <option value="fy-gold">✨ Gold Glitter Border</option>
-                <option value="fy-rainbow">🌈 Colorful Rainbow 12-Mo</option>
-                <option value="fy-blush">🌸 Modern Blush & Rose</option>
-                <option value="fy-navy">🌌 Midnight Navy & Gold</option>
-              </select>
-            </div>
-            <div>
-              <label style="font-size:0.72rem; color:#cbd5e1; display:block; margin-bottom:3px;">Card Orientation</label>
-              <select id="fyOrientSelect" onchange="renderFullYear2027()" style="width:100%; padding:7px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.78rem;">
-                <option value="fy-landscape">🖼️ Landscape (Side-by-Side)</option>
-                <option value="fy-portrait">📄 Portrait (Top Photos + Grid)</option>
-              </select>
-            </div>
-          </div>
 
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
-            <div>
-              <label style="font-size:0.72rem; color:#cbd5e1; display:block; margin-bottom:3px;">Greeting Title</label>
-              <input type="text" id="fyGreetingInput" value="Happy New Year" oninput="renderFullYear2027()" style="width:100%; padding:7px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.78rem;">
-            </div>
-            <div>
-              <label style="font-size:0.72rem; color:#cbd5e1; display:block; margin-bottom:3px;">Photo Count</label>
-              <select id="fyPhotoCount" onchange="renderFullYear2027()" style="width:100%; padding:7px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.78rem;">
-                <option value="1">1 Family Photo</option>
-                <option value="2">2-Photo Collage</option>
-              </select>
-            </div>
-          </div>
+      <!-- Calendar Type or Style Dropdown -->
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label style="display:block; font-weight:700; margin-bottom:6px; color:#fde047;">Calendar Type or Style</label>
+        <select id="calendarStyleSelect" onchange="switchCalendarStyle(this.value)" style="width:100%; padding:10px 12px; border-radius:10px; border:1.5px solid #ec4899; background:#0f172a; color:#fff; font-weight:700; font-size:0.9rem;">
+          <option value="monthly">📅 Monthly Page (8.5" x 11")</option>
+          <option value="fullyear">🗓️ 2027 12-Month Poster</option>
+          <option value="desk-split">🗂️ Desk Calendar (Split 01–12)</option>
+        </select>
+      </div>
 
-          <div style="margin-bottom:8px;">
-            <label style="font-size:0.72rem; color:#cbd5e1; display:block; margin-bottom:3px;">Family Members / Subtitle</label>
-            <input type="text" id="fyMembersInput" value="Kevin, Emma, David, Mike & pets" oninput="renderFullYear2027()" style="width:100%; padding:7px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.78rem;">
-          </div>
+      <!-- Custom Admin Templates Bar -->
+      <div id="customCalTemplateBar" style="display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 12px 0;"></div>
 
-          <div id="fySecondPhotoRow" style="display:none;">
-            <label style="font-size:0.72rem; color:#fde047; display:block; margin-bottom:3px;">📸 Upload 2nd Family Photo (For Collage)</label>
-            <input type="file" accept="image/*" onchange="uploadSecondCalPhoto(event)" style="width:100%; font-size:0.75rem; color:#cbd5e1;">
+      <!-- Full-Year Poster Options -->
+      <div id="fullYearControls" style="display:none; background:rgba(15,23,42,0.65); border:1px solid #334155; border-radius:12px; padding:10px; margin-bottom:12px;">
+        <div class="row-2" style="margin-bottom:8px;">
+          <div>
+            <label style="font-size:0.72rem; color:#cbd5e1; display:block; margin-bottom:3px;">Poster Style Theme</label>
+            <select id="fyThemeSelect" onchange="renderFullYear2027()">
+              <option value="fy-gold">✨ Gold Glitter Border</option>
+              <option value="fy-rainbow">🌈 Colorful Rainbow 12-Mo</option>
+              <option value="fy-blush">🌸 Modern Blush & Rose</option>
+              <option value="fy-navy">🌌 Midnight Navy & Gold</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.72rem; color:#cbd5e1; display:block; margin-bottom:3px;">Card Orientation</label>
+            <select id="fyOrientSelect" onchange="renderFullYear2027()">
+              <option value="fy-landscape">🖼️ Landscape (Side-by-Side)</option>
+              <option value="fy-portrait">📄 Portrait (Top Photos + Grid)</option>
+            </select>
           </div>
         </div>
+        <div class="row-2" style="margin-bottom:8px;">
+          <div>
+            <label style="font-size:0.72rem; color:#cbd5e1; display:block; margin-bottom:3px;">Greeting Title</label>
+            <input type="text" id="fyGreetingInput" value="Happy New Year" oninput="renderFullYear2027()">
+          </div>
+          <div>
+            <label style="font-size:0.72rem; color:#cbd5e1; display:block; margin-bottom:3px;">Photo Count</label>
+            <select id="fyPhotoCount" onchange="renderFullYear2027()">
+              <option value="1">1 Family Photo</option>
+              <option value="2">2-Photo Collage</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label style="font-size:0.72rem; color:#cbd5e1; display:block; margin-bottom:3px;">Family Members / Subtitle</label>
+          <input type="text" id="fyMembersInput" value="Kevin, Emma, David, Mike & pets" oninput="renderFullYear2027()">
+        </div>
+        <div id="fySecondPhotoRow" style="display:none;">
+          <label style="font-size:0.72rem; color:#fde047; display:block; margin-bottom:3px;">📸 Upload 2nd Family Photo (For Collage)</label>
+          <input type="file" accept="image/*" onchange="uploadSecondCalPhoto(event)">
+        </div>
+      </div>
 
       <div class="row-2">
         <div class="form-group">
           <label>Select 2027 Month</label>
-          <select id="monthSelect" onchange="renderCalendar()">
-            <option value="0">January 2027</option>
-            <option value="1">February 2027</option>
-            <option value="2">March 2027</option>
-            <option value="3">April 2027</option>
-            <option value="4">May 2027</option>
-            <option value="5">June 2027</option>
-            <option value="6">July 2027</option>
-            <option value="7">August 2027</option>
-            <option value="8">September 2027</option>
-            <option value="9">October 2027</option>
-            <option value="10">November 2027</option>
-            <option value="11">December 2027</option>
+          <select id="monthSelect" onchange="renderAllActive()">
+            <option value="0">January 2027</option><option value="1">February 2027</option>
+            <option value="2">March 2027</option><option value="3">April 2027</option>
+            <option value="4">May 2027</option><option value="5">June 2027</option>
+            <option value="6">July 2027</option><option value="7">August 2027</option>
+            <option value="8">September 2027</option><option value="9">October 2027</option>
+            <option value="10">November 2027</option><option value="11">December 2027</option>
           </select>
         </div>
         <div class="form-group">
           <label>Week Starts On</label>
-          <select id="weekStart" onchange="renderCalendar()">
+          <select id="weekStart" onchange="renderAllActive()">
             <option value="sun">Sunday First (US)</option>
             <option value="mon">Monday First (UK/EU)</option>
           </select>
@@ -580,14 +449,13 @@
       </div>
 
       <div class="form-group">
-        <label>Header Artwork Theme</label>
+        <label>Header Artwork Theme (Monthly View)</label>
         <select id="themeSelect" onchange="applyTheme(this.value)">
           <option value="pastel">🦄 Pastel Rainbow & Clouds</option>
           <option value="gold">✨ Luxury Gold & Champagne</option>
           <option value="botanical">🌿 Sage Botanical Minimal</option>
           <option value="ocean">🌊 Soft Ocean & Sky</option>
           <option value="berry">🍓 Strawberry Cream Pink</option>
-    
         </select>
       </div>
 
@@ -602,12 +470,10 @@
         </div>
       </div>
 
-            <div class="row-3" style="align-items:end; margin-bottom:8px;">
+      <div class="row-3" style="align-items:end; margin-bottom:8px;">
         <div class="form-group">
           <label>AI Cutout</label>
-          <button type="button" id="btnRemoveCalBg" onclick="removeCalPhotoBackground()" style="width:100%; background:linear-gradient(135deg,#ec4899,#8b5cf6); color:#fff; border:none; padding:9px 6px; border-radius:10px; font-weight:700; font-size:0.78rem; cursor:pointer;">
-            ✂️ Remove BG
-          </button>
+          <button type="button" id="btnRemoveCalBg" onclick="removeCalPhotoBackground()" style="width:100%; background:linear-gradient(135deg,#ec4899,#8b5cf6); color:#fff; border:none; padding:9px 6px; border-radius:10px; font-weight:700; font-size:0.78rem; cursor:pointer;">✂️ Remove BG</button>
         </div>
         <div class="form-group">
           <label>Photo Style</label>
@@ -625,44 +491,25 @@
           <input type="range" id="photoSize" min="75" max="175" value="118" oninput="updateCalStyles()">
         </div>
       </div>
-
       <div id="bgRemoveStatus" style="font-size:0.75rem; color:#38bdf8; margin-bottom:8px; display:none;"></div>
 
       <div class="row-2">
-        <div class="form-group">
-          <label>Photo Left / Right (X)</label>
-          <input type="range" id="photoPosX" min="-140" max="140" value="0" oninput="updatePhotoPosition()">
-        </div>
-        <div class="form-group">
-          <label>Photo Up / Down (Y)</label>
-          <input type="range" id="photoPosY" min="-90" max="90" value="0" oninput="updatePhotoPosition()">
-        </div>
+        <div class="form-group"><label>Photo Left / Right (X)</label><input type="range" id="photoPosX" min="-140" max="140" value="0" oninput="updatePhotoPosition()"></div>
+        <div class="form-group"><label>Photo Up / Down (Y)</label><input type="range" id="photoPosY" min="-90" max="90" value="0" oninput="updatePhotoPosition()"></div>
       </div>
 
       <div class="section-title">2. Custom Family Text & Birthday Notes</div>
       <div class="row-2">
-        <div class="form-group">
-          <label>Top Corner Caption Badge</label>
-          <input type="text" id="inBadge" value="THE MILLER FAMILY • 2027" oninput="updateText()">
-        </div>
-        <div class="form-group">
-          <label>Bottom Footer Note</label>
-          <input type="text" id="inFooter" value="Tap any date on the calendar to add birthdays or events!" oninput="updateText()">
-        </div>
+        <div class="form-group"><label>Top Corner Caption Badge</label><input type="text" id="inBadge" value="THE MILLER FAMILY • 2027" oninput="updateText()"></div>
+        <div class="form-group"><label>Bottom Footer Note</label><input type="text" id="inFooter" value="Tap any date on the calendar to add birthdays or events!" oninput="updateText()"></div>
       </div>
-
       <div class="row-2" style="margin-bottom:8px;">
         <div class="form-group">
           <label>US Holidays (2027)</label>
-          <select id="showHolidays" onchange="renderCalendar()">
-            <option value="yes">Show 2027 Holidays</option>
-            <option value="no">Blank Dates Only</option>
-          </select>
+          <select id="showHolidays" onchange="renderCalendar()"><option value="yes">Show 2027 Holidays</option><option value="no">Blank Dates Only</option></select>
         </div>
         <div class="form-group">
-          <button type="button" onclick="clearMonthNotes()" style="width:100%; margin-top:18px; background:#334155; color:#f8fafc; border:none; padding:9px; border-radius:10px; font-weight:700; font-size:0.8rem; cursor:pointer;">
-            🗑️ Clear This Month's Notes
-          </button>
+          <button type="button" onclick="clearMonthNotes()" style="width:100%; margin-top:18px; background:#334155; color:#f8fafc; border:none; padding:9px; border-radius:10px; font-weight:700; font-size:0.8rem; cursor:pointer;">🗑️ Clear This Month's Notes</button>
         </div>
       </div>
 
@@ -678,39 +525,29 @@
             <option value="'Montserrat', sans-serif">Montserrat (Modern)</option>
           </select>
         </div>
-        <div class="form-group">
-          <label>Accent Color</label>
-          <input type="color" id="accentColor" value="#ec4899" oninput="updateCalStyles()">
-        </div>
-        <div class="form-group">
-          <label>Year & Header Color</label>
-          <input type="color" id="yearColor" value="#64748b" oninput="updateCalStyles()">
-        </div>
+        <div class="form-group"><label>Accent Color</label><input type="color" id="accentColor" value="#ec4899" oninput="updateCalStyles()"></div>
+        <div class="form-group"><label>Year & Header Color</label><input type="color" id="yearColor" value="#64748b" oninput="updateCalStyles()"></div>
       </div>
 
       <div class="btn-actions">
-        <button class="btn-pro-dl" onclick="handleExport('single')">⬇️ Download 8.5"x11" Printable Calendar (300 DPI)</button>
+        <button class="btn-pro-dl" onclick="handleExport('single')">⬇️ Download Printable Calendar (300 DPI)</button>
         <button class="btn-wall-dl" onclick="handleExport('wallpaper')">📱 Download Phone Lock-Screen Wallpaper (9:16)</button>
       </div>
     </div>
-
-    <!-- Right Preview -->
+        <!-- Right Preview Area -->
     <div class="preview-area">
+      <!-- 1. Monthly Page Sheet -->
       <div id="calendar-sheet">
-        <div id="watermark-layer">
+        <div id="watermark-layer" class="watermark-layer">
           <div class="wm-line">GBTK STUDIO PREVIEW</div>
           <div class="wm-line">GBTK STUDIO PREVIEW</div>
           <div class="wm-line">GBTK STUDIO PREVIEW</div>
         </div>
-
         <div class="cal-hero" id="calHero">
           <img id="hero-bg-img" crossorigin="anonymous" src="" alt="Calendar Art">
-          <div id="cal-photo-wrap">
-            <img id="cal-img" src="" alt="Family Photo">
-          </div>
+          <div id="cal-photo-wrap"><img id="cal-img" src="" alt="Family Photo"></div>
           <div class="hero-badge" id="outBadge">THE MILLER FAMILY • 2027</div>
         </div>
-
         <div class="cal-body">
           <div class="cal-header-row">
             <div class="cal-month-title" id="outMonth">January</div>
@@ -721,40 +558,73 @@
           <div class="cal-footer" id="outFooter">Tap any date on the calendar to add birthdays or events!</div>
         </div>
       </div>
-    </div>
-            <!-- 2027 Full-Year 12-Month Poster Sheet -->
-        <div id="full-year-sheet" class="fy-gold">
-                    <img id="fyBgImg" crossorigin="anonymous" src="" alt="" style="display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.35; pointer-events:none; z-index:0;">
-          
-          <div id="fyInnerContainer" class="fy-inner fy-landscape" style="position:relative; z-index:1;">
-            <div>
-              <div id="fyPhotosBox" class="fy-photos-box">
-                <div class="fy-photo-slot">
-                  <img id="fyPhoto1" src="" alt="Family Photo 1">
-                </div>
-                <div id="fyPhoto2Slot" class="fy-photo-slot" style="display:none;">
-                  <img id="fyPhoto2" src="" alt="Family Photo 2">
-                </div>
-              </div>
-              <div class="fy-text-block">
-                <div id="outFyGreeting" class="fy-greeting">Happy New Year</div>
-                <div class="fy-year-big">2027</div>
-                <div id="outFyFamily" class="fy-family-name">THE MILLER FAMILY</div>
-                <div id="outFyMembers" class="fy-members-list">Kevin, Emma, David, Mike & pets</div>
-              </div>
+
+      <!-- 2. Desk Calendar Split Sheet (Standalone) -->
+      <div id="desk-split-sheet">
+        <div id="desk-watermark-layer" class="watermark-layer">
+          <div class="wm-line">GBTK STUDIO PREVIEW</div>
+          <div class="wm-line">GBTK STUDIO PREVIEW</div>
+        </div>
+        <div class="desk-split-inner">
+          <div class="desk-left-panel">
+            <div class="desk-month-header">
+              <span class="desk-month-num" id="deskMonthNum">01</span>
+              <span class="desk-month-name" id="deskMonthName">January</span>
+              <span class="desk-year-tag">2027</span>
             </div>
-            <div id="fyMonthsGrid" class="fy-months-grid"></div>
+            <div class="desk-cal-grid" id="deskCalGrid"></div>
+            <div class="desk-notes-box">
+              <div class="desk-notes-label">Notes</div>
+              <div class="desk-note-line"></div>
+              <div class="desk-note-line"></div>
+              <div class="desk-note-line"></div>
+            </div>
+          </div>
+          <div class="desk-right-photo" id="deskRightPhoto">
+            <img id="deskPhotoImg" src="" alt="Desk Calendar Photo" style="display:none;">
+            <span id="deskPhotoPlaceholder" style="color:#94a3b8; font-size:12px; font-weight:700;">Upload Photo</span>
           </div>
         </div>
-    
+      </div>
+
+      <!-- 3. 2027 Full-Year 12-Month Poster Sheet -->
+      <div id="full-year-sheet" class="fy-gold">
+        <div id="fy-watermark-layer" class="watermark-layer">
+          <div class="wm-line">GBTK STUDIO PREVIEW</div>
+          <div class="wm-line">GBTK STUDIO PREVIEW</div>
+        </div>
+        <img id="fyBgImg" crossorigin="anonymous" src="" alt="" style="display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.35; pointer-events:none; z-index:0;">
+        <div id="fyInnerContainer" class="fy-inner fy-landscape" style="position:relative; z-index:1;">
+          <div>
+            <div id="fyPhotosBox" class="fy-photos-box">
+              <div class="fy-photo-slot">
+                <img id="fyPhoto1" src="" alt="Family Photo 1" style="display:none;">
+                <span id="fyPhoto1Placeholder" style="color:#94a3b8; font-size:11px; font-weight:700;">Upload Photo 1</span>
+              </div>
+              <div id="fyPhoto2Slot" class="fy-photo-slot" style="display:none;">
+                <img id="fyPhoto2" src="" alt="Family Photo 2" style="display:none;">
+                <span id="fyPhoto2Placeholder" style="color:#94a3b8; font-size:11px; font-weight:700;">Upload Photo 2</span>
+              </div>
+            </div>
+            <div class="fy-text-block">
+              <div id="outFyGreeting" class="fy-greeting">Happy New Year</div>
+              <div class="fy-year-big">2027</div>
+              <div id="outFyFamily" class="fy-family-name">THE MILLER FAMILY</div>
+              <div id="outFyMembers" class="fy-members-list">Kevin, Emma, David, Mike & pets</div>
+            </div>
+          </div>
+          <div id="fyMonthsGrid" class="fy-months-grid"></div>
+        </div>
+      </div>
+    </div>
   </div>
+
   <!-- Upgrade Modal ($3.00 / 7-Day Pass) -->
   <div id="upgradeModal" class="modal-backdrop">
     <div class="modal-card" style="max-height:92vh; overflow-y:auto;">
       <button class="modal-close" onclick="closeUpgradeModal()">×</button>
       <h3 style="font-family:'Fredoka',sans-serif; color:#fbbf24; font-size:1.35rem; margin-bottom:6px;">📅 Your 2027 Calendar Looks Amazing!</h3>
       <p style="font-size:0.85rem; color:#cbd5e1;">Unlock <strong>Zero Watermark</strong> 300 DPI printable calendars for all 12 months ($3.00 one-time):</p>
-
       <div id="step-plan-info">
         <div class="plan-box">
           <div style="font-weight:800; color:#fbbf24; font-size:0.95rem; margin-bottom:6px;">📅 7-Day Calendar Pass — $3.00 (One-Time)</div>
@@ -764,16 +634,9 @@
             <li>✅ Unlimited edits & AI photo cutouts for <strong>7 Full Days</strong></li>
           </ul>
         </div>
-
-        <button type="button" class="btn-buy-pass" onclick="document.getElementById('step-plan-info').style.display='none'; document.getElementById('step-payment-box').style.display='block';">
-          💳 Proceed to Payment ($3.00) →
-        </button>
-
-        <button type="button" class="btn-free-wm" onclick="exportWithWatermark()">
-          Download Free Preview (With Watermark)
-        </button>
+        <button type="button" class="btn-buy-pass" onclick="document.getElementById('step-plan-info').style.display='none'; document.getElementById('step-payment-box').style.display='block';">💳 Proceed to Payment ($3.00) →</button>
+        <button type="button" class="btn-free-wm" onclick="exportWithWatermark()">Download Free Preview (With Watermark)</button>
       </div>
-
       <div id="step-payment-box" style="display:none; text-align:left;">
         <label style="font-size:0.82rem; font-weight:700; color:#fde68a; display:block; margin-bottom:6px;">Select Payment Method ($3.00 / 15,000 MMK):</label>
         <select id="modalPayMethod" onchange="switchModalPay(this.value)" style="width:100%; padding:10px; border-radius:10px; background:#0f172a; color:#fff; border:1.5px solid #f59e0b; font-weight:700; margin-bottom:12px;">
@@ -781,60 +644,47 @@
           <option value="mm_qr">🇲🇲 KBZ Pay / Wave Money (Myanmar)</option>
           <option value="gateway">💳 Card / Global Crypto (NOWPayments)</option>
         </select>
-
         <div id="pay-crypto_direct" style="background:#0f172a; padding:12px; border-radius:12px; border:1px solid #334155; font-size:0.82rem; margin-bottom:12px;">
           <div style="color:#34d399; font-weight:700; margin-bottom:4px;">Send $3.00 USDT (BEP20) or BNB:</div>
           <input type="text" readonly value="0x0ed6952e661723008713B2729A8AaADFfcF64dc1" onclick="this.select(); navigator.clipboard?.writeText(this.value);" style="width:100%; padding:8px; border-radius:8px; background:#1e293b; color:#fde047; border:1px solid #475569; font-size:0.78rem; margin-bottom:6px;">
           <div style="color:#94a3b8; font-size:0.75rem;">Tap address to copy. Send receipt to Telegram below for your instant 7-Day Pass Link!</div>
         </div>
-
         <div id="pay-mm_qr" style="display:none; background:#0f172a; padding:12px; border-radius:12px; border:1px solid #334155; font-size:0.82rem; margin-bottom:12px;">
           <div style="color:#38bdf8; font-weight:700; margin-bottom:4px;">KBZ Pay / Wave Money — 15,000 MMK:</div>
           <div style="color:#f8fafc; margin-bottom:4px;">Account / Phone: <strong>09250534088</strong></div>
           <div style="color:#94a3b8; font-size:0.75rem;">Send transfer screenshot via Telegram below for instant activation.</div>
         </div>
-
         <div id="pay-gateway" style="display:none; background:#0f172a; padding:12px; border-radius:12px; border:1px solid #334155; font-size:0.82rem; margin-bottom:12px;">
-          <a href="https://nowpayments.io/payment/?iid=4392559834" target="_blank" style="display:block; text-align:center; background:#ec4899; color:#fff; padding:10px; border-radius:10px; text-decoration:none; font-weight:700;">
-            🌐 Pay $3.00 Online Now →
-          </a>
+          <a href="https://nowpayments.io/payment/?iid=4392559834" target="_blank" style="display:block; text-align:center; background:#ec4899; color:#fff; padding:10px; border-radius:10px; text-decoration:none; font-weight:700;">🌐 Pay $3.00 Online Now →</a>
         </div>
-
-        <a href="https://t.me/tharlin29" target="_blank" style="display:block; text-align:center; background:#0284c7; color:#fff; padding:11px; border-radius:12px; text-decoration:none; font-weight:700; font-size:0.9rem; margin-bottom:8px;">
-          ✈️ Send Receipt on Telegram (Get Instant Pass Link)
-        </a>
-
-        <button type="button" onclick="document.getElementById('step-payment-box').style.display='none'; document.getElementById('step-plan-info').style.display='block';" style="width:100%; background:none; border:none; color:#94a3b8; font-size:0.8rem; cursor:pointer;">
-          ← Back
-        </button>
+        <a href="https://t.me/tharlin29" target="_blank" style="display:block; text-align:center; background:#0284c7; color:#fff; padding:11px; border-radius:12px; text-decoration:none; font-weight:700; font-size:0.9rem; margin-bottom:8px;">✈️ Send Receipt on Telegram (Get Instant Pass Link)</a>
+        <button type="button" onclick="document.getElementById('step-payment-box').style.display='none'; document.getElementById('step-plan-info').style.display='block';" style="width:100%; background:none; border:none; color:#94a3b8; font-size:0.8rem; cursor:pointer;">← Back</button>
       </div>
     </div>
   </div>
-
-  <script>
+    <script>
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
     let isPassActive = false;
     let pendingExportType = 'single';
+    let currentStyle = 'monthly';
     let customNotes = JSON.parse(localStorage.getItem('gbtk_cal_2027_notes') || '{}');
     let customDesigns = [];
+    let customCalTemplates = [];
+    let mainUploadedPhoto = '';
+    let secondUploadedPhoto = '';
 
     const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const RAINBOW_MONTH_COLORS = [
+      '#f59e0b', '#65a30d', '#14b8a6', '#c084fc',
+      '#f43f5e', '#f97316', '#16a34a', '#0284c7',
+      '#7e22ce', '#dc2626', '#1e3a8a', '#6b21a8'
+    ];
     const HOLIDAYS_2027 = {
-      '0-1': "New Year's Day",
-      '0-18': "MLK Jr. Day",
-      '1-14': "Valentine's Day ♥",
-      '1-15': "Presidents' Day",
-      '2-17': "St. Patrick's Day",
-      '2-28': "Easter Sunday",
-      '4-9': "Mother's Day",
-      '4-31': "Memorial Day",
-      '5-20': "Father's Day",
-      '6-4': "Independence Day",
-      '8-6': "Labor Day",
-      '9-31': "Halloween 🎃",
-      '10-11': "Veterans Day",
-      '10-25': "Thanksgiving",
-      '11-25': "Christmas Day 🎄",
+      '0-1': "New Year's Day", '0-18': "MLK Jr. Day", '1-14': "Valentine's Day ♥",
+      '1-15': "Presidents' Day", '2-17': "St. Patrick's Day", '2-28': "Easter Sunday",
+      '4-9': "Mother's Day", '4-31': "Memorial Day", '5-20': "Father's Day",
+      '6-4': "Independence Day", '8-6': "Labor Day", '9-31': "Halloween 🎃",
+      '10-11': "Veterans Day", '10-25': "Thanksgiving", '11-25': "Christmas Day 🎄",
       '11-31': "New Year's Eve"
     };
 
@@ -846,7 +696,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
-            const passParam = params.get('pass');
+      const passParam = params.get('pass');
       if (passParam) {
         const exp = validatePassToken(passParam);
         if (exp && exp > Date.now()) {
@@ -856,7 +706,8 @@
       }
       const savedExp = parseInt(localStorage.getItem('gbtk_cal_pass_exp') || '0', 10);
       if (savedExp > Date.now()) activateSevenDayPass(savedExp);
-      renderCalendar();
+
+      renderAllActive();
       loadLivePromoSettings();
     });
 
@@ -885,7 +736,7 @@
 
     function activateSevenDayPass(exp) {
       isPassActive = true;
-      document.getElementById('watermark-layer').style.display = 'none';
+      document.querySelectorAll('.watermark-layer').forEach(el => el.style.display = 'none');
       const rem = exp - Date.now();
       const d = Math.floor(rem / 86400000);
       const h = Math.floor((rem / 3600000) % 24);
@@ -893,6 +744,30 @@
       badge.className = 'status-pill status-pro';
       badge.onclick = null;
       badge.innerText = `📅 7-Day Calendar Pass Active (${d}d ${h}h left)`;
+    }
+
+    function switchCalendarStyle(mode) {
+      currentStyle = mode;
+      const sel = document.getElementById('calendarStyleSelect');
+      if (sel && sel.value !== mode) sel.value = mode;
+
+      const mSheet = document.getElementById('calendar-sheet');
+      const dSheet = document.getElementById('desk-split-sheet');
+      const fySheet = document.getElementById('full-year-sheet');
+      const fyCtrl = document.getElementById('fullYearControls');
+
+      mSheet.style.display = (mode === 'monthly') ? 'flex' : 'none';
+      dSheet.style.display = (mode === 'desk-split') ? 'block' : 'none';
+      fySheet.style.display = (mode === 'fullyear') ? 'block' : 'none';
+      fyCtrl.style.display = (mode === 'fullyear') ? 'block' : 'none';
+
+      renderAllActive();
+    }
+
+    function renderAllActive() {
+      renderCalendar();
+      renderDeskSplit();
+      renderFullYear2027();
     }
 
     function renderCalendar() {
@@ -909,22 +784,126 @@
       const daysInMonth = new Date(2027, m + 1, 0).getDate();
 
       let html = '';
-      for (let i = 0; i < offset; i++) {
-        html += `<div class="cal-cell empty"></div>`;
-      }
+      for (let i = 0; i < offset; i++) html += `<div class="cal-cell empty"></div>`;
       for (let d = 1; d <= daysInMonth; d++) {
         const dow = new Date(2027, m, d).getDay();
         const isWeekend = (dow === 0 || dow === 6);
         const key = `${m}-${d}`;
         const note = customNotes[key] !== undefined ? customNotes[key] : (showHol && HOLIDAYS_2027[key] ? HOLIDAYS_2027[key] : '');
-        html += `
-          <div class="cal-cell ${isWeekend ? 'weekend' : ''}" onclick="editDateNote(${m}, ${d})">
-            <div class="day-num">${d}</div>
-            ${note ? `<div class="day-note">${note}</div>` : ''}
-          </div>`;
+        html += `<div class="cal-cell ${isWeekend ? 'weekend' : ''}" onclick="editDateNote(${m}, ${d})"><div class="day-num">${d}</div>${note ? `<div class="day-note">${note}</div>` : ''}</div>`;
       }
       document.getElementById('calGrid').innerHTML = html;
       updateCalStyles();
+    }
+    function renderDeskSplit() {
+      const m = parseInt(document.getElementById('monthSelect').value, 10);
+      const startMon = document.getElementById('weekStart').value === 'mon';
+      document.getElementById('deskMonthNum').innerText = String(m + 1).padStart(2, '0');
+      document.getElementById('deskMonthName').innerText = MONTHS[m];
+
+      const daysHeader = startMon ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+      const firstDay = new Date(2027, m, 1).getDay();
+      const offset = startMon ? (firstDay === 0 ? 6 : firstDay - 1) : firstDay;
+      const daysInMonth = new Date(2027, m + 1, 0).getDate();
+
+      let gridHtml = daysHeader.map(d => `<div class="day-head">${d}</div>`).join('');
+      for (let i = 0; i < offset; i++) gridHtml += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) gridHtml += `<div class="day-val">${d}</div>`;
+      document.getElementById('deskCalGrid').innerHTML = gridHtml;
+
+      const dImg = document.getElementById('deskPhotoImg');
+      const dPh = document.getElementById('deskPhotoPlaceholder');
+      if (mainUploadedPhoto) {
+        dImg.src = mainUploadedPhoto;
+        dImg.style.display = 'block';
+        dPh.style.display = 'none';
+      } else {
+        dImg.style.display = 'none';
+        dPh.style.display = 'block';
+      }
+    }
+
+    function renderFullYear2027() {
+      const sheet = document.getElementById('full-year-sheet');
+      const inner = document.getElementById('fyInnerContainer');
+      const theme = document.getElementById('fyThemeSelect').value;
+      const orient = document.getElementById('fyOrientSelect').value;
+      const photoCount = document.getElementById('fyPhotoCount').value;
+
+      sheet.className = theme;
+      inner.className = 'fy-inner ' + orient;
+
+      const heroBg = document.getElementById('hero-bg-img');
+      const fyBg = document.getElementById('fyBgImg');
+      if (heroBg && fyBg) {
+        if (heroBg.style.display !== 'none' && heroBg.src && !heroBg.src.endsWith('.html')) {
+          fyBg.src = heroBg.src;
+          fyBg.style.display = 'block';
+        } else {
+          fyBg.style.display = 'none';
+        }
+      }
+
+      // Auto-sync main & second photos
+      const p1 = document.getElementById('fyPhoto1');
+      const p1Ph = document.getElementById('fyPhoto1Placeholder');
+      if (mainUploadedPhoto) {
+        p1.src = mainUploadedPhoto;
+        p1.style.display = 'block';
+        if (p1Ph) p1Ph.style.display = 'none';
+      } else {
+        p1.style.display = 'none';
+        if (p1Ph) p1Ph.style.display = 'block';
+      }
+
+      const p2 = document.getElementById('fyPhoto2');
+      const p2Ph = document.getElementById('fyPhoto2Placeholder');
+      const activeP2 = secondUploadedPhoto || mainUploadedPhoto;
+      if (activeP2) {
+        p2.src = activeP2;
+        p2.style.display = 'block';
+        if (p2Ph) p2Ph.style.display = 'none';
+      } else {
+        p2.style.display = 'none';
+        if (p2Ph) p2Ph.style.display = 'block';
+      }
+
+      const photosBox = document.getElementById('fyPhotosBox');
+      const p2Slot = document.getElementById('fyPhoto2Slot');
+      const p2Row = document.getElementById('fySecondPhotoRow');
+      if (photoCount === '2') {
+        photosBox.classList.add('two-photos');
+        p2Slot.style.display = 'flex';
+        p2Row.style.display = 'block';
+      } else {
+        photosBox.classList.remove('two-photos');
+        p2Slot.style.display = 'none';
+        p2Row.style.display = 'none';
+      }
+
+      // Fixed ID: inBadge instead of captionBadge
+      document.getElementById('outFyGreeting').innerText = document.getElementById('fyGreetingInput').value || 'Happy New Year';
+      const badgeInput = document.getElementById('inBadge');
+      const famRaw = badgeInput ? badgeInput.value.replace(/•\s*2027/i, '').trim() : 'THE MILLER FAMILY';
+      document.getElementById('outFyFamily').innerText = famRaw || 'THE MILLER FAMILY';
+      document.getElementById('outFyMembers').innerText = document.getElementById('fyMembersInput').value || '';
+
+      // Fixed: weekStart value check ('mon' instead of '1')
+      const startMon = document.getElementById('weekStart').value === 'mon';
+      const dayHdrs = startMon ? ['M','T','W','T','F','S','S'] : ['S','M','T','W','T','F','S'];
+      let allHtml = '';
+
+      for (let m = 0; m < 12; m++) {
+        const hdrBg = theme === 'fy-rainbow' ? `background:${RAINBOW_MONTH_COLORS[m]};` : '';
+        const firstDay = new Date(2027, m, 1).getDay();
+        const offset = startMon ? (firstDay === 0 ? 6 : firstDay - 1) : firstDay;
+        const daysInMonth = new Date(2027, m + 1, 0).getDate();
+        let cells = dayHdrs.map(d => `<span class="wk-hdr">${d}</span>`).join('');
+        for (let i = 0; i < offset; i++) cells += '<span></span>';
+        for (let d = 1; d <= daysInMonth; d++) cells += `<span>${d}</span>`;
+        allHtml += `<div class="fy-mini-month"><div class="fy-mini-mtitle" style="${hdrBg}">${MONTHS[m]}</div><div class="fy-mini-days">${cells}</div></div>`;
+      }
+      document.getElementById('fyMonthsGrid').innerHTML = allHtml;
     }
 
     function editDateNote(m, d) {
@@ -932,8 +911,7 @@
       const current = customNotes[key] || HOLIDAYS_2027[key] || '';
       const val = prompt(`Add Birthday or Event for ${MONTHS[m]} ${d}, 2027 (leave blank to clear):`, current);
       if (val === null) return;
-      if (val.trim() === '') customNotes[key] = '';
-      else customNotes[key] = val.trim();
+      customNotes[key] = val.trim();
       localStorage.setItem('gbtk_cal_2027_notes', JSON.stringify(customNotes));
       renderCalendar();
     }
@@ -948,9 +926,9 @@
     function updateText() {
       document.getElementById('outBadge').innerText = document.getElementById('inBadge').value;
       document.getElementById('outFooter').innerText = document.getElementById('inFooter').value;
+      renderFullYear2027();
     }
-
-    function applyTheme(val) {
+        function applyTheme(val) {
       const hero = document.getElementById('calHero');
       const img = document.getElementById('hero-bg-img');
       if (val.startsWith('custom_')) {
@@ -959,7 +937,7 @@
           img.src = item.img;
           img.style.display = 'block';
         }
-        if (typeof renderFullYear2027 === 'function') renderFullYear2027();
+        renderFullYear2027();
         return;
       }
       img.style.display = 'none';
@@ -980,11 +958,10 @@
         document.getElementById('accentColor').value = '#e11d48';
       }
       updateCalStyles();
-        if (typeof renderFullYear2027 === 'function') renderFullYear2027();
-      
+      renderFullYear2027();
     }
 
-        function updateCalStyles() {
+    function updateCalStyles() {
       const accent = document.getElementById('accentColor').value;
       const yearCol = document.getElementById('yearColor').value;
       const mTitle = document.getElementById('outMonth');
@@ -1023,7 +1000,6 @@
       updatePhotoPosition();
     }
 
-
     function updatePhotoPosition() {
       const wrap = document.getElementById('cal-photo-wrap');
       wrap.style.transform = `translate(${document.getElementById('photoPosX').value}px, ${document.getElementById('photoPosY').value}px)`;
@@ -1037,8 +1013,7 @@
         const img = document.getElementById('hero-bg-img');
         img.src = ev.target.result;
         img.style.display = 'block';
-        if (typeof renderFullYear2027 === 'function') renderFullYear2027();
-        
+        renderFullYear2027();
       };
       r.readAsDataURL(file);
     }
@@ -1048,18 +1023,31 @@
       if (!file) return;
       const r = new FileReader();
       r.onload = ev => {
-        document.getElementById('cal-img').src = ev.target.result;
+        mainUploadedPhoto = ev.target.result;
+        const calImg = document.getElementById('cal-img');
+        calImg.src = mainUploadedPhoto;
         const wrap = document.getElementById('cal-photo-wrap');
         wrap.classList.remove('cutout-mode');
         wrap.style.display = 'block';
         updateCalStyles();
-                if (typeof renderFullYear2027 === 'function') renderFullYear2027();
-                                        
+        renderDeskSplit();
+        renderFullYear2027();
       };
       r.readAsDataURL(file);
     }
 
-    /* AI Photo Cutout (384px Mobile-Fast) */
+    function uploadSecondCalPhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        secondUploadedPhoto = ev.target.result;
+        renderFullYear2027();
+      };
+      r.readAsDataURL(file);
+    }
+
+    /* AI Photo Cutout */
     let imglyRemoveBgFn = null;
     function resizeImageForAI(src, maxDim = 384) {
       return new Promise((resolve, reject) => {
@@ -1080,30 +1068,19 @@
         img.src = src;
       });
     }
+
     async function removeCalPhotoBackground() {
       const calImg = document.getElementById('cal-img');
       const btn = document.getElementById('btnRemoveCalBg');
       const status = document.getElementById('bgRemoveStatus');
-      if (!calImg || !calImg.src || !calImg.src.startsWith('data:')) {
-        return alert('Please upload a child or family photo first!');
-      }
-      btn.disabled = true;
-      btn.innerText = '⏳ HD Cutout...';
-      status.style.display = 'block';
-      status.style.color = '#fbbf24';
+      if (!mainUploadedPhoto) return alert('Please upload a child or family photo first!');
+      btn.disabled = true; btn.innerText = '⏳ HD Cutout...';
+      status.style.display = 'block'; status.style.color = '#fbbf24';
       status.innerText = 'Preparing HD image & AI model...';
-
       try {
-        // 1. Load full-resolution original image
         const origImg = new Image();
-        await new Promise((res, rej) => {
-          origImg.onload = res;
-          origImg.onerror = rej;
-          origImg.src = calImg.src;
-        });
-
-        // 2. Run AI at 768px for crisp edge detection
-        const resizedBlob = await resizeImageForAI(calImg.src, 768);
+        await new Promise((res, rej) => { origImg.onload = res; origImg.onerror = rej; origImg.src = mainUploadedPhoto; });
+        const resizedBlob = await resizeImageForAI(mainUploadedPhoto, 768);
         if (!imglyRemoveBgFn) {
           const mod = await import('https://esm.sh/@imgly/background-removal@1.4.5');
           imglyRemoveBgFn = mod.removeBackground || mod.default;
@@ -1111,71 +1088,37 @@
         const blob = await imglyRemoveBgFn(resizedBlob, {
           model: 'medium',
           progress: (key, cur, tot) => {
-            if (tot > 0) {
-              const pct = Math.round((cur / tot) * 100);
-              status.innerText = key.includes('fetch') ? `Downloading AI: ${pct}%` : `Cutting out HD: ${pct}%`;
-            }
+            if (tot > 0) status.innerText = key.includes('fetch') ? `Downloading AI: ${Math.round((cur/tot)*100)}%` : `Cutting out HD: ${Math.round((cur/tot)*100)}%`;
           }
         });
-
-        // 3. Apply clean alpha mask onto FULL-RESOLUTION original photo
         const maskUrl = URL.createObjectURL(blob);
         const maskImg = new Image();
-        await new Promise((res, rej) => {
-          maskImg.onload = res;
-          maskImg.onerror = rej;
-          maskImg.src = maskUrl;
-        });
-
-        const w = origImg.naturalWidth || origImg.width;
-        const h = origImg.naturalHeight || origImg.height;
-
-        const maskCanvas = document.createElement('canvas');
-        maskCanvas.width = w;
-        maskCanvas.height = h;
-        const mCtx = maskCanvas.getContext('2d');
-        mCtx.drawImage(maskImg, 0, 0, w, h);
-
-        // Remove semi-transparent white-clothes haze/speckles
-        const mData = mCtx.getImageData(0, 0, w, h);
-        const px = mData.data;
+        await new Promise((res, rej) => { maskImg.onload = res; maskImg.onerror = rej; maskImg.src = maskUrl; });
+        const w = origImg.naturalWidth || origImg.width, h = origImg.naturalHeight || origImg.height;
+        const maskCanvas = document.createElement('canvas'); maskCanvas.width = w; maskCanvas.height = h;
+        const mCtx = maskCanvas.getContext('2d'); mCtx.drawImage(maskImg, 0, 0, w, h);
+        const mData = mCtx.getImageData(0, 0, w, h), px = mData.data;
         for (let i = 3; i < px.length; i += 4) {
           const a = px[i];
-          if (a < 130) px[i] = 0;
-          else if (a > 215) px[i] = 255;
-          else px[i] = Math.round(((a - 130) / 85) * 255);
+          px[i] = a < 130 ? 0 : a > 215 ? 255 : Math.round(((a - 130) / 85) * 255);
         }
         mCtx.putImageData(mData, 0, 0);
-
-        const outCanvas = document.createElement('canvas');
-        outCanvas.width = w;
-        outCanvas.height = h;
-        const oCtx = outCanvas.getContext('2d');
-        oCtx.drawImage(origImg, 0, 0, w, h);
-        oCtx.globalCompositeOperation = 'destination-in';
-        oCtx.drawImage(maskCanvas, 0, 0, w, h);
-
-        calImg.src = outCanvas.toDataURL('image/png');
+        const outCanvas = document.createElement('canvas'); outCanvas.width = w; outCanvas.height = h;
+        const oCtx = outCanvas.getContext('2d'); oCtx.drawImage(origImg, 0, 0, w, h);
+        oCtx.globalCompositeOperation = 'destination-in'; oCtx.drawImage(maskCanvas, 0, 0, w, h);
+        mainUploadedPhoto = outCanvas.toDataURL('image/png');
+        calImg.src = mainUploadedPhoto;
         URL.revokeObjectURL(maskUrl);
-
-        if (document.getElementById('photoShape')) {
-          document.getElementById('photoShape').value = 'cutout';
-        }
-        updateCalStyles();
-              if (typeof renderFullYear2027 === 'function') renderFullYear2027();
-        status.style.color = '#34d399';
-        status.innerText = '✨ HD Background removed!';
+        if (document.getElementById('photoShape')) document.getElementById('photoShape').value = 'cutout';
+        updateCalStyles(); renderDeskSplit(); renderFullYear2027();
+        status.style.color = '#34d399'; status.innerText = '✨ HD Background removed!';
       } catch (err) {
-        console.error(err);
-        status.style.color = '#f87171';
-        status.innerText = '⚠️ Cutout failed. Please try another photo.';
+        status.style.color = '#f87171'; status.innerText = '⚠️ Cutout failed. Please try another photo.';
       } finally {
-        btn.disabled = false;
-        btn.innerText = '✂️ Remove BG';
+        btn.disabled = false; btn.innerText = '✂️ Remove BG';
       }
     }
-
-    /* Exports */
+        /* Exports */
     function handleExport(type) {
       pendingExportType = type;
       if (isPassActive) runExport(type);
@@ -1188,90 +1131,18 @@
         if (!blob) return alert('Export failed. Please try again.');
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 5000);
       }, 'image/png');
     }
 
     function runExport(type) {
-      const isFullYear = (typeof currentCalLayoutMode !== 'undefined' && currentCalLayoutMode === 'fullyear');
-      const sheet = document.getElementById(isFullYear ? 'full-year-sheet' : 'calendar-sheet');
-      const mName = isFullYear ? 'FullYear-12Month' : MONTHS[parseInt(document.getElementById('monthSelect').value, 10)];
+      const targetId = currentStyle === 'fullyear' ? 'full-year-sheet' : currentStyle === 'desk-split' ? 'desk-split-sheet' : 'calendar-sheet';
+      const sheet = document.getElementById(targetId);
+      const mName = currentStyle === 'fullyear' ? 'FullYear-12Month' : currentStyle === 'desk-split' ? `Desk-${MONTHS[parseInt(document.getElementById('monthSelect').value, 10)]}` : MONTHS[parseInt(document.getElementById('monthSelect').value, 10)];
 
-            html2canvas(sheet, {
-        scale: 3,
-        useCORS: true,
-        allowTaint: true,
-        onclone: (clonedDoc) => {
-          const cWrap = clonedDoc.getElementById('cal-photo-wrap');
-          const cImg = clonedDoc.getElementById('cal-img');
-          const origImg = document.getElementById('cal-img');
-          const shapeEl = document.getElementById('photoShape');
-          const shape = shapeEl ? shapeEl.value : 'circle';
-
-          if (cWrap && cImg && origImg && origImg.naturalWidth > 0 && shape !== 'full' && shape !== 'cutout') {
-                                    const origWrap = document.getElementById('cal-photo-wrap');
-            const parent = origWrap.offsetParent || origWrap.parentElement;
-            const pRect = parent.getBoundingClientRect();
-            const wRect = origWrap.getBoundingClientRect();
-            if (cWrap.parentElement) cWrap.parentElement.style.position = 'relative';
-            cWrap.style.position = 'absolute';
-            cWrap.style.transform = 'none';
-            cWrap.style.margin = '0';
-            cWrap.style.right = 'auto';
-            cWrap.style.bottom = 'auto';
-            cWrap.style.left = (((wRect.left - pRect.left) / pRect.width) * 100) + '%';
-            cWrap.style.top = (((wRect.top - pRect.top) / pRect.height) * 100) + '%';
-            cWrap.style.width = ((wRect.width / pRect.width) * 100) + '%';
-            cWrap.style.height = ((wRect.height / pRect.height) * 100) + '%';
-
-            const size = 600;
-            const tmp = clonedDoc.createElement('canvas');
-            tmp.width = size;
-            tmp.height = size;
-            const ctx = tmp.getContext('2d');
-
-            ctx.save();
-            ctx.beginPath();
-            if (shape === 'square') {
-              ctx.roundRect(0, 0, size, size, 48);
-            } else if (shape === 'arch') {
-              ctx.arc(size / 2, size / 2, size / 2, Math.PI, 0, false);
-              ctx.lineTo(size, size);
-              ctx.lineTo(0, size);
-              ctx.closePath();
-            } else if (shape === 'heart') {
-              const topY = size * 0.28;
-              ctx.moveTo(size / 2, size * 0.92);
-              ctx.bezierCurveTo(size * 0.05, size * 0.62, 0, size * 0.25, size * 0.25, topY * 0.45);
-              ctx.bezierCurveTo(size * 0.4, size * 0.02, size / 2, topY * 0.7, size / 2, topY);
-              ctx.bezierCurveTo(size / 2, topY * 0.7, size * 0.6, size * 0.02, size * 0.75, topY * 0.45);
-              ctx.bezierCurveTo(size, size * 0.25, size * 0.95, size * 0.62, size / 2, size * 0.92);
-              ctx.closePath();
-            } else {
-              ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
-            }
-            ctx.clip();
-
-            const iw = origImg.naturalWidth;
-            const ih = origImg.naturalHeight;
-            const scale = Math.max(size / iw, size / ih);
-            const dw = iw * scale;
-            const dh = ih * scale;
-            ctx.drawImage(origImg, (size - dw) / 2, (size - dh) / 2, dw, dh);
-            ctx.restore();
-
-            cImg.src = tmp.toDataURL('image/png');
-            cImg.style.objectFit = 'fill';
-            cWrap.style.background = 'transparent';
-          }
-        }
-      }).then(canvas => {
-
+      html2canvas(sheet, { scale: 3, useCORS: true, allowTaint: true }).then(canvas => {
         if (type === 'single') {
           const fname = isPassActive ? `GBTK-PRO-2027-${mName}-Calendar.png` : `GBTK-FREE-2027-${mName}-Calendar.png`;
           triggerBlobDownload(canvas, fname);
@@ -1279,12 +1150,9 @@
           const wall = document.createElement('canvas');
           wall.width = 1080; wall.height = 1920;
           const ctx = wall.getContext('2d');
-          ctx.fillStyle = '#fdf2f8';
-          ctx.fillRect(0, 0, 1080, 1920);
-          const maxW = 980, maxH = 1650;
-          const ratio = Math.min(maxW / canvas.width, maxH / canvas.height);
-          const w = Math.round(canvas.width * ratio);
-          const h = Math.round(canvas.height * ratio);
+          ctx.fillStyle = '#fdf2f8'; ctx.fillRect(0, 0, 1080, 1920);
+          const ratio = Math.min(980 / canvas.width, 1650 / canvas.height);
+          const w = Math.round(canvas.width * ratio), h = Math.round(canvas.height * ratio);
           ctx.drawImage(canvas, (1080 - w) / 2, (1920 - h) / 2, w, h);
           const fname = isPassActive ? `GBTK-PRO-2027-${mName}-Wallpaper.png` : `GBTK-FREE-2027-${mName}-Wallpaper.png`;
           triggerBlobDownload(wall, fname);
@@ -1302,12 +1170,7 @@
       document.getElementById('newDesignImg').value = '';
       renderAdminDesigns();
     }
-
-    function deleteCalendarDesign(i) {
-      customDesigns.splice(i, 1);
-      renderAdminDesigns();
-    }
-
+    function deleteCalendarDesign(i) { customDesigns.splice(i, 1); renderAdminDesigns(); }
     function renderAdminDesigns() {
       const list = document.getElementById('adminDesignList');
       const sel = document.getElementById('themeSelect');
@@ -1324,8 +1187,8 @@
           <button type="button" onclick="deleteCalendarDesign(${i})" style="background:#dc2626; color:#fff; border:none; padding:3px 8px; border-radius:5px; cursor:pointer;">Del</button>
         </div>`).join('');
     }
-
-        async function loadLivePromoSettings() {
+        /* Live Settings & Custom Calendar Templates Sync */
+    async function loadLivePromoSettings() {
       try {
         const doc = await db.collection('settings').doc('calendar_pro').get();
         if (doc.exists) {
@@ -1337,7 +1200,10 @@
           if (d.mmPay) document.querySelector('#pay-mm_qr strong').innerText = d.mmPay;
           if (d.gatewayUrl) document.querySelector('#pay-gateway a').href = d.gatewayUrl;
           if (d.tgUrl) document.querySelector('#step-payment-box a[href*="t.me"]').href = d.tgUrl;
+
           customDesigns = Array.isArray(d.customDesigns) ? d.customDesigns : [];
+          customCalTemplates = Array.isArray(d.customCalTemplates) ? d.customCalTemplates : [];
+
           if (document.getElementById('admPriceTitle')) {
             document.getElementById('admPriceTitle').value = d.priceTitle || '';
             document.getElementById('admBtnText').value = d.btnText || '';
@@ -1350,6 +1216,8 @@
         }
       } catch (e) {}
       renderAdminDesigns();
+      renderAdminCalTplList();
+      renderCustomCalButtons();
     }
 
     async function saveAdminPromoSettings() {
@@ -1362,6 +1230,7 @@
         gatewayUrl: document.getElementById('admGatewayUrl').value.trim(),
         tgUrl: document.getElementById('admTgUrl').value.trim(),
         customDesigns: customDesigns,
+        customCalTemplates: customCalTemplates,
         updatedAt: Date.now()
       };
       try {
@@ -1374,125 +1243,8 @@
         alert('Save error: ' + err.message);
       }
     }
-        let currentCalLayoutMode = 'monthly';
-    const RAINBOW_MONTH_COLORS = [
-      '#f59e0b', '#65a30d', '#14b8a6', '#c084fc',
-      '#f43f5e', '#f97316', '#16a34a', '#0284c7',
-      '#7e22ce', '#dc2626', '#1e3a8a', '#6b21a8'
-    ];
-    const MONTH_NAMES_2027 = [
-      'January','February','March','April','May','June',
-      'July','August','September','October','November','December'
-    ];
 
-    function switchCalendarLayoutMode(mode) {
-      currentCalLayoutMode = mode;
-      const mSheet = document.getElementById('calendar-sheet');
-      const fySheet = document.getElementById('full-year-sheet');
-      const fyCtrl = document.getElementById('fullYearControls');
-      document.getElementById('btnModeMonthly').classList.toggle('active', mode === 'monthly');
-      document.getElementById('btnModeFullYear').classList.toggle('active', mode === 'fullyear');
-
-      if (mode === 'fullyear') {
-        mSheet.style.display = 'none';
-        fySheet.style.display = 'block';
-        fyCtrl.style.display = 'block';
-        renderFullYear2027();
-      } else {
-        fySheet.style.display = 'none';
-        fyCtrl.style.display = 'none';
-        mSheet.style.display = 'block';
-      }
-    }
-
-    function uploadSecondCalPhoto(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const r = new FileReader();
-      r.onload = ev => {
-        document.getElementById('fyPhoto2').src = ev.target.result;
-      };
-      r.readAsDataURL(file);
-    }
-
-    function renderFullYear2027() {
-      const sheet = document.getElementById('full-year-sheet');
-      const inner = document.getElementById('fyInnerContainer');
-      const theme = document.getElementById('fyThemeSelect').value;
-      const orient = document.getElementById('fyOrientSelect').value;
-      const photoCount = document.getElementById('fyPhotoCount').value;
-
-      sheet.className = theme;
-      inner.className = 'fy-inner ' + orient;
-const heroBg = document.getElementById('hero-bg-img');
-const fyBg = document.getElementById('fyBgImg');
-if (heroBg && fyBg) {
-  if (heroBg.style.display !== 'none' && heroBg.src && !heroBg.src.endsWith('.html')) {
-    fyBg.src = heroBg.src;
-    fyBg.style.display = 'block';
-  } else {
-    fyBg.style.display = 'none';
-  }
-}
-      
-      // Sync photos from main uploader
-            const mainImg = document.getElementById('cal-img');
-      if (mainImg && mainImg.src && mainImg.src.startsWith('data:')) {
-        document.getElementById('fyPhoto1').src = mainImg.src;
-        const p2 = document.getElementById('fyPhoto2');
-        if (!p2.src || !p2.src.startsWith('data:')) {
-          p2.src = mainImg.src;
-        }
-      }
-
-
-      const photosBox = document.getElementById('fyPhotosBox');
-      const p2Slot = document.getElementById('fyPhoto2Slot');
-      const p2Row = document.getElementById('fySecondPhotoRow');
-      if (photoCount === '2') {
-        photosBox.classList.add('two-photos');
-        p2Slot.style.display = 'block';
-        p2Row.style.display = 'block';
-      } else {
-        photosBox.classList.remove('two-photos');
-        p2Slot.style.display = 'none';
-        p2Row.style.display = 'none';
-      }
-
-      // Sync greeting, family badge & members
-      document.getElementById('outFyGreeting').innerText = document.getElementById('fyGreetingInput').value || 'Happy New Year';
-      const badgeInput = document.getElementById('captionBadge');
-      const famRaw = badgeInput ? badgeInput.value.replace(/•\s*2027/i, '').trim() : 'THE MILLER FAMILY';
-      document.getElementById('outFyFamily').innerText = famRaw || 'THE MILLER FAMILY';
-      document.getElementById('outFyMembers').innerText = document.getElementById('fyMembersInput').value || '';
-
-      // Render all 12 months of 2027
-      const startMon = document.getElementById('weekStart') && document.getElementById('weekStart').value === '1';
-      const dayHdrs = startMon ? ['M','T','W','T','F','S','S'] : ['S','M','T','W','T','F','S'];
-      let allHtml = '';
-
-      for (let m = 0; m < 12; m++) {
-        const hdrBg = theme === 'fy-rainbow' ? `background:${RAINBOW_MONTH_COLORS[m]};` : '';
-        const firstDay = new Date(2027, m, 1).getDay();
-        const offset = startMon ? (firstDay === 0 ? 6 : firstDay - 1) : firstDay;
-        const daysInMonth = new Date(2027, m + 1, 0).getDate();
-
-        let cells = dayHdrs.map(d => `<span class="wk-hdr">${d}</span>`).join('');
-        for (let i = 0; i < offset; i++) cells += '<span></span>';
-        for (let d = 1; d <= daysInMonth; d++) cells += `<span>${d}</span>`;
-
-        allHtml += `
-          <div class="fy-mini-month">
-            <div class="fy-mini-mtitle" style="${hdrBg}">${MONTH_NAMES_2027[m]}</div>
-            <div class="fy-mini-days">${cells}</div>
-          </div>`;
-      }
-      document.getElementById('fyMonthsGrid').innerHTML = allHtml;
-                                                                 }
-              </script>
-  <script>
-    const auth = firebase.auth();
-
+    /* Admin Gmail Auth */
     window.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
       const isAdminQuery = params.get('admin') === '1';
@@ -1519,7 +1271,7 @@ if (heroBg && fyBg) {
       const btn = document.getElementById('btnAdmLogin');
       if (!email || !pass) {
         errBox.style.display = 'block';
-        errBox.innerText = 'Gmail နှင့် Password နှစ်ခုလုံး ဖြည့်ပါခင်ဗျာ။';
+        errBox.innerText = 'Please enter both Admin Gmail and Password.';
         return;
       }
       btn.disabled = true; btn.innerText = '⏳ Checking...'; errBox.style.display = 'none';
@@ -1529,33 +1281,28 @@ if (heroBg && fyBg) {
         document.getElementById('admin-pass-panel').style.display = 'block';
       } catch (err) {
         errBox.style.display = 'block';
-        errBox.innerText = '❌ Login မအောင်မြင်ပါ: ' + (err.message || 'Gmail သို့မဟုတ် Password မှားယွင်းနေပါသည်');
+        errBox.innerText = '❌ Login failed: ' + (err.message || 'Invalid credentials');
       } finally {
         btn.disabled = false; btn.innerText = '🔓 Sign In to Admin Panel';
       }
     }
 
-        async function logoutAdmin() {
-      const panel = document.getElementById('admin-pass-panel');
-      const loginModal = document.getElementById('admin-login-modal');
-      try {
-        await auth.signOut();
-      } catch (e) {}
-      if (panel) panel.style.display = 'none';
-      if (loginModal) loginModal.style.display = 'none';
+    async function logoutAdmin() {
+      try { await auth.signOut(); } catch (e) {}
+      document.getElementById('admin-pass-panel').style.display = 'none';
+      document.getElementById('admin-login-modal').style.display = 'none';
       if (window.location.search.includes('admin=1')) {
         window.history.replaceState({}, document.title, window.location.pathname);
       }
-      alert('✅ Admin အကောင့်မှ Logout ထွက်ပြီးပါပြီ။');
+      alert('✅ Logged out from Admin Panel.');
     }
 
-          let customCalTemplates = [];
-
+    /* Custom Calendar Templates (Monthly / Full-Year / Desk Split) */
     function renderAdminCalTplList() {
       const listEl = document.getElementById('adminCalTplList');
       if (!listEl) return;
       if (!customCalTemplates.length) {
-        listEl.innerHTML = '<div style="font-size:0.75rem; color:#94a3b8; padding:4px;">Custom Calendar Template မထည့်ရသေးပါ။ အပေါ်မှ ထည့်သွင်းနိုင်ပါသည်။</div>';
+        listEl.innerHTML = '<div style="font-size:0.75rem; color:#94a3b8; padding:4px;">No custom templates yet. Add one above.</div>';
         return;
       }
       listEl.innerHTML = customCalTemplates.map((t, i) => `
@@ -1563,7 +1310,7 @@ if (heroBg && fyBg) {
           <div style="display:flex; align-items:center; gap:6px;">
             <span style="display:inline-block; width:14px; height:14px; border-radius:4px; background:linear-gradient(135deg, ${t.bg1}, ${t.bg2}); border:1px solid ${t.accent};"></span>
             <strong style="color:#f8fafc;">${t.name}</strong>
-            <span style="color:#94a3b8; font-size:0.7rem;">(${t.mode === 'fullyear' ? '12-Month' : 'Monthly'})</span>
+            <span style="color:#94a3b8; font-size:0.7rem;">(${t.mode === 'fullyear' ? '12-Month' : t.mode === 'desk-split' ? 'Desk' : 'Monthly'})</span>
           </div>
           <div style="display:flex; gap:5px;">
             <button type="button" onclick="editCalTemplate(${i})" style="background:#3b82f6; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:0.72rem; cursor:pointer;">Edit</button>
@@ -1574,28 +1321,21 @@ if (heroBg && fyBg) {
     }
 
     function renderCustomCalButtons() {
-      let bar = document.getElementById('customCalTemplateBar');
-      if (!bar) {
-        const modeBar = document.querySelector('.layout-switch-bar');
-        if (!modeBar) return;
-        bar = document.createElement('div');
-        bar.id = 'customCalTemplateBar';
-        bar.style.cssText = 'display:flex; flex-wrap:wrap; gap:6px; margin:10px 0;';
-        modeBar.parentNode.insertBefore(bar, modeBar.nextSibling);
-      }
+      const bar = document.getElementById('customCalTemplateBar');
+      if (!bar) return;
       bar.innerHTML = customCalTemplates.map((t, i) => `
         <button type="button" onclick="applyCustomCalTemplate(${i})" style="background:linear-gradient(135deg, ${t.bg1}, ${t.bg2}); color:${t.textColor || '#1e293b'}; border:1.5px solid ${t.accent}; padding:6px 10px; border-radius:999px; font-size:0.76rem; font-weight:800; cursor:pointer;">
           ${t.name}
         </button>
       `).join('');
     }
+
     function applyCustomCalTemplate(i) {
       const t = customCalTemplates[i];
       if (!t) return;
-      if (t.mode === 'fullyear' && typeof switchCalendarLayoutMode === 'function') switchCalendarLayoutMode('fullyear');
-      else if (typeof switchCalendarLayoutMode === 'function') switchCalendarLayoutMode('monthly');
+      switchCalendarStyle(t.mode || 'monthly');
 
-      const sheet = document.getElementById(t.mode === 'fullyear' ? 'full-year-sheet' : 'calendar-sheet');
+      const sheet = document.getElementById(t.mode === 'fullyear' ? 'full-year-sheet' : t.mode === 'desk-split' ? 'desk-split-sheet' : 'calendar-sheet');
       const bodyEl = document.querySelector('#calendar-sheet .cal-body');
       const heroEl = document.getElementById('calHero');
       const bgImg = document.getElementById('hero-bg-img');
@@ -1606,27 +1346,27 @@ if (heroBg && fyBg) {
             sheet.style.backgroundImage = `url('${t.img}')`;
             sheet.style.backgroundSize = 'cover';
             sheet.style.backgroundPosition = 'center';
-          } else if (bgImg) {
+          } else if (t.mode === 'monthly' && bgImg) {
             bgImg.src = t.img;
             bgImg.style.display = 'block';
           }
         } else {
-          if (bgImg && t.mode !== 'fullyear') bgImg.style.display = 'none';
+          if (bgImg && t.mode === 'monthly') bgImg.style.display = 'none';
           const grad = `linear-gradient(180deg, ${t.bg1} 0%, ${t.bg2} 100%)`;
           sheet.style.backgroundImage = grad;
-          if (bodyEl && t.mode !== 'fullyear') bodyEl.style.background = grad;
-          if (heroEl && t.mode !== 'fullyear') heroEl.style.background = grad;
+          if (bodyEl && t.mode === 'monthly') bodyEl.style.background = grad;
+          if (heroEl && t.mode === 'monthly') heroEl.style.background = grad;
         }
         sheet.style.color = t.textColor || '#1e293b';
       }
       document.getElementById('accentColor').value = t.accent;
-      if (typeof updateCalStyles === 'function') updateCalStyles();
+      updateCalStyles();
       document.querySelectorAll('.cal-month-title, .fy-greeting, .fy-year-big').forEach(el => {
         el.style.color = t.accent;
       });
     }
 
-                 function addOrUpdateCalTemplate() {
+    function addOrUpdateCalTemplate() {
       const name = document.getElementById('calTplName').value.trim();
       const img = document.getElementById('calTplImg').value.trim();
       const mode = document.getElementById('calTplMode').value;
@@ -1636,8 +1376,7 @@ if (heroBg && fyBg) {
       const textColor = document.getElementById('calTplText').value;
       const editIdx = parseInt(document.getElementById('editCalTplIndex').value, 10);
 
-      if (!name) return alert('Template နာမည် ထည့်ပေးပါခင်ဗျာ။');
-
+      if (!name) return alert('Please enter a Template Name.');
       const item = { name, img, mode, bg1, bg2, accent, textColor };
       if (editIdx >= 0) {
         customCalTemplates[editIdx] = item;
@@ -1646,7 +1385,6 @@ if (heroBg && fyBg) {
       } else {
         customCalTemplates.push(item);
       }
-
       document.getElementById('calTplName').value = '';
       document.getElementById('calTplImg').value = '';
       renderAdminCalTplList();
@@ -1671,151 +1409,6 @@ if (heroBg && fyBg) {
       renderAdminCalTplList();
       renderCustomCalButtons();
     }
-
-    const _origCalLoad = window.loadLivePromoSettings;
-    window.loadLivePromoSettings = async function() {
-      if (typeof _origCalLoad === 'function') await _origCalLoad();
-      try {
-        const doc = await db.collection('settings').doc('calendar_pro').get();
-        if (doc.exists && Array.isArray(doc.data().customCalTemplates)) {
-          customCalTemplates = doc.data().customCalTemplates;
-        }
-      } catch (e) {}
-      renderAdminCalTplList();
-      renderCustomCalButtons();
-    };
-
-    const _origCalSave = window.saveAdminPromoSettings;
-    window.saveAdminPromoSettings = async function() {
-      try {
-        await db.collection('settings').doc('calendar_pro').set({
-          customCalTemplates: customCalTemplates
-        }, { merge: true });
-      } catch (e) {}
-      if (typeof _origCalSave === 'function') await _origCalSave();
-    };
-
-// === Calendar Type or Style Switcher (Fixed Image Upload) ===
-(function() {
-  const origRenderCalendar = window.renderCalendar;
-  window.deskSplitPhotoUrl = window.deskSplitPhotoUrl || '';
-
-  // 1) Catch "Upload Child / Family Photo" & "Upload Top Banner Art" file inputs directly
-  document.addEventListener('change', function(e) {
-    if (e.target && e.target.type === 'file' && e.target.files && e.target.files[0]) {
-      const reader = new FileReader();
-      reader.onload = function(ev) {
-        window.deskSplitPhotoUrl = ev.target.result;
-        const styleEl = document.getElementById('calendarStyleSelect');
-        if (styleEl && styleEl.value === 'desk-split') {
-          renderDeskSplitIntoSheet();
-        }
-      };
-      reader.readAsDataURL(e.target.files[0]);
-    }
-  });
-
-  function renderDeskSplitIntoSheet() {
-    const sheet = document.getElementById('calendar-sheet');
-    const fySheet = document.getElementById('full-year-sheet');
-    if (fySheet) fySheet.style.display = 'none';
-    if (!sheet) return;
-
-    const monthEl = document.getElementById('monthSelect');
-    const monthIndex = monthEl ? parseInt(monthEl.value, 10) : 0;
-    const year = 2027;
-    const monthNames = [
-      "January", "February", "March", "April", "May", "June",
-      "July", "August", "September", "October", "November", "December"
-    ];
-    const monthNum = String(monthIndex + 1).padStart(2, '0');
-    const firstDay = new Date(year, monthIndex, 1).getDay();
-    const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-
-    let gridHtml = ['S','M','T','W','T','F','S']
-      .map(d => `<div style="font-weight:800;color:#0f172a;font-size:10px;padding-bottom:4px;">${d}</div>`).join('');
-    for (let i = 0; i < firstDay; i++) gridHtml += `<div></div>`;
-    for (let day = 1; day <= daysInMonth; day++) {
-      gridHtml += `<div style="padding:2px 0;font-size:11px;color:#334155;">${day}</div>`;
-    }
-
-    // Use saved uploaded photo first, otherwise check existing DOM image
-    let photoSrc = window.deskSplitPhotoUrl;
-    if (!photoSrc) {
-      const existingImg = document.querySelector('#cal-photo-wrap img');
-      if (existingImg && existingImg.getAttribute('src')) {
-        photoSrc = existingImg.src;
-        window.deskSplitPhotoUrl = photoSrc;
-      }
-    }
-
-    sheet.style.display = 'block';
-    sheet.style.width = '100%';
-    sheet.style.maxWidth = '680px';
-    sheet.style.aspectRatio = '680 / 440';
-    sheet.style.background = '#ffffff';
-    sheet.style.overflow = 'hidden';
-
-    sheet.innerHTML = `
-      <div style="width:100%;height:100%;display:grid;grid-template-columns:46% 54%;background:#ffffff;">
-        <div style="padding:18px 14px;display:flex;flex-direction:column;justify-content:space-between;background:#ffffff;box-sizing:border-box;">
-          <div style="display:flex;align-items:baseline;gap:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">
-            <span style="font-size:28px;font-weight:800;color:#cbd5e1;line-height:1;">${monthNum}</span>
-            <span style="font-family:'Playfair Display',serif;font-size:20px;font-style:italic;color:#1e293b;">${monthNames[monthIndex]}</span>
-            <span style="font-size:10px;color:#64748b;margin-left:auto;letter-spacing:1px;">${year}</span>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;margin:10px 0;">
-            ${gridHtml}
-          </div>
-          <div style="border-top:1px solid #e2e8f0;padding-top:6px;">
-            <div style="font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-bottom:4px;">Notes</div>
-            <div style="border-bottom:1px dashed #cbd5e1;height:14px;"></div>
-            <div style="border-bottom:1px dashed #cbd5e1;height:14px;"></div>
-          </div>
-        </div>
-        <div style="width:100%;height:100%;background:#f1f5f9;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;">
-          ${photoSrc ? `<img src="${photoSrc}" style="width:100%;height:100%;object-fit:cover;display:block;">` : `<span style="color:#94a3b8;font-size:12px;font-weight:600;">Upload Photo</span>`}
-        </div>
-      </div>
-    `;
-  }
-
-  window.switchCalendarStyle = function(val) {
-    const sheet = document.getElementById('calendar-sheet');
-    const fySheet = document.getElementById('full-year-sheet');
-
-    if (val === 'desk-split') {
-      renderDeskSplitIntoSheet();
-    } else if (val === 'fullyear') {
-      if (sheet) sheet.style.display = 'none';
-      if (fySheet) fySheet.style.display = 'block';
-      if (typeof window.renderFullYear2027 === 'function') window.renderFullYear2027();
-    } else {
-      if (fySheet) fySheet.style.display = 'none';
-      if (sheet) {
-        sheet.style.display = 'flex';
-        sheet.style.maxWidth = '440px';
-        sheet.style.aspectRatio = '8.5 / 11';
-      }
-      if (typeof origRenderCalendar === 'function') origRenderCalendar();
-    }
-  };
-
-  window.renderCalendar = function() {
-    const styleEl = document.getElementById('calendarStyleSelect');
-    if (styleEl && styleEl.value === 'desk-split') {
-      renderDeskSplitIntoSheet();
-    } else if (typeof origRenderCalendar === 'function') {
-      origRenderCalendar();
-    }
-  };
-
-  setTimeout(function() {
-    const styleEl = document.getElementById('calendarStyleSelect');
-    if (styleEl && styleEl.value === 'desk-split') renderDeskSplitIntoSheet();
-  }, 400);
-})();
-</script>
+  </script>
 </body>
 </html>
-
