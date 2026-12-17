@@ -202,8 +202,8 @@
               <h3 style="margin: 6px 0 2px 0; font-size: 1.15rem; font-weight: 800; color: #1e3a8a;">🎂 Free Editable 3D Birthday &amp; Wedding Invitation Makers</h3>
               <p style="margin: 0; font-size: 0.9rem; color: #475569;">Customize names, dates, photos &amp; phone stickers online and download printable PNGs instantly!</p>
             </div>
-            <a href="#design-tools-section" style="background: #4f46e5; color: #ffffff; text-decoration: none; font-weight: 700; padding: 12px 22px; border-radius: 14px; font-size: 0.95rem; white-space: nowrap; box-shadow: 0 4px 12px rgba(79,70,229,0.28);">
-              ✨ Explore All 6 Tools →
+                        <a id="explore-tools-count-btn" href="#design-tools-section" style="background: #4f46e5; color: #ffffff; text-decoration: none; font-weight: 700; padding: 12px 22px; border-radius: 14px; font-size: 0.95rem; white-space: nowrap; box-shadow: 0 4px 12px rgba(79,70,229,0.28);">
+              ✨ Explore All Tools →
             </a>
           </div>
         </div>
@@ -4580,7 +4580,12 @@
             const countBadge = document.getElementById('tools-count-badge');
 
             if (countBadge) countBadge.innerText = `${latestToolsArray.length} Tools`;
-
+            const exploreBtn = document.getElementById('explore-tools-count-btn');
+            if (exploreBtn) {
+                const count = latestToolsArray.length;
+                exploreBtn.innerText = count > 0 ? `✨ Explore All ${count} Tools →` : `✨ Explore Tools →`;
+        }
+        
             if (latestToolsArray.length === 0) {
                 if (grid) grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:#64748b;">No tools published yet.</div>`;
                 if (adminList) adminList.innerHTML = `<div class="bg-white p-6 rounded-xl border border-slate-200 text-center text-sm text-slate-400">No tools yet. Add one on the left or click <strong>Import Original 6 Tools</strong>!</div>`;
