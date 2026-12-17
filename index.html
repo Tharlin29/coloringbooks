@@ -2837,6 +2837,7 @@
             document.getElementById('prod-img').value = p.img || '';
             document.getElementById('prod-link').value = p.rocketrLink || '';
             document.getElementById('prod-nowpayments-link').value = p.nowpaymentsLink || '';
+            document.getElementById('prod-download-url').value = p.downloadUrl || p.pdfUrl || "";
             document.getElementById('prod-direct-crypto').checked = p.directCryptoEnabled !== false;
             document.getElementById('prod-mm-qr').checked = p.mmQrEnabled !== false;
             document.getElementById('prod-mmk-note').value = p.mmkNote || '';
@@ -2863,6 +2864,7 @@
             document.getElementById('prod-direct-crypto').checked = true;
             document.getElementById('prod-mm-qr').checked = true;
             document.getElementById('prod-mmk-note').value = "";
+           document.getElementById('prod-download-url').value = "";
             document.getElementById('prod-nowpayments-link').value = "";
             document.getElementById('product-form-heading').innerText = "Add New Premium Book";
             document.getElementById('cancel-edit-btn').classList.add('hidden');
@@ -4496,7 +4498,8 @@ if (allModalGrid) allModalGrid.innerHTML = userGiftsHtml;
             if (!window.firebaseCurrentUser) return alert("Unauthorized!");
 
             const rawImgUrl = document.getElementById('prod-img').value.trim();
-            const rawRocketrUrl = document.getElementById('prod-link').value.trim();
+          const rawDownloadUrl = document.getElementById('prod-download-url').value.trim();  
+const rawRocketrUrl = document.getElementById('prod-link').value.trim();
             const rawNowUrl = document.getElementById('prod-nowpayments-link').value.trim();
 
             if (!rawImgUrl) return alert("Please enter a Cover Image URL!");
@@ -4522,6 +4525,7 @@ if (allModalGrid) allModalGrid.innerHTML = userGiftsHtml;
                 img: imgUrl,
                 rocketrLink: rocketrUrl,
                 nowpaymentsLink: nowpaymentsUrl,
+downloadUrl: rawDownloadUrl,
                 directCryptoEnabled: directCryptoEnabled,
                 mmQrEnabled: mmQrEnabled,
                 mmkNote: mmkNote
