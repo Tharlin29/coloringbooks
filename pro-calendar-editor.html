@@ -498,11 +498,14 @@
     <div class="controls">
       <div class="section-title">1. 2027 Month & Artwork Theme</div>
              <!-- Layout Mode Switcher -->
-        <div class="layout-switch-bar">
-          <button type="button" id="btnModeMonthly" class="layout-tab-btn active" onclick="switchCalendarLayoutMode('monthly')">📅 Monthly Page</button>
-          <button type="button" id="btnModeFullYear" class="layout-tab-btn" onclick="switchCalendarLayoutMode('fullyear')">🗓️ 2027 12-Month Poster</button>
-        </div>
-
+        <div class="form-group" style="margin-bottom: 12px;">
+  <label style="display:block; font-weight:700; margin-bottom:6px;">Calendar Type or Style</label>
+  <select id="calendarStyleSelect" onchange="switchCalendarStyle(this.value)" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#fff; font-weight:600; font-size:0.9rem;">
+    <option value="monthly">📅 Monthly Page</option>
+    <option value="fullyear">🗓️ 2027 12-Month Poster</option>
+    <option value="desk-split">🗂️ Desk Calendar (Split 01–12)</option>
+  </select>
+</div>
         <!-- Full-Year Poster Options (Shown when 12-Month Poster is selected) -->
         <div id="fullYearControls" style="display:none; background:rgba(15,23,42,0.55); border:1px solid #334155; border-radius:12px; padding:10px; margin-bottom:10px;">
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
@@ -584,7 +587,7 @@
           <option value="botanical">🌿 Sage Botanical Minimal</option>
           <option value="ocean">🌊 Soft Ocean & Sky</option>
           <option value="berry">🍓 Strawberry Cream Pink</option>
-       <option value="desk-split">Minimalist Desk Calendar (Split 01–12)</option>
+    
         </select>
       </div>
 
@@ -1691,14 +1694,17 @@ if (heroBg && fyBg) {
       } catch (e) {}
       if (typeof _origCalSave === 'function') await _origCalSave();
     };
-    // === Desk Split Calendar Theme Hook ===
+// === Calendar Type or Style Switcher (Monthly / Full-Year / Desk Split) ===
 (function() {
-  const origApplyTheme = window.applyTheme;
   const origRenderCalendar = window.renderCalendar;
 
   function renderDeskSplitIntoSheet() {
     const sheet = document.getElementById('calendar-sheet');
+    const fySheet = document.getElementById('full-year-sheet');
+    if (fySheet) fySheet.style.display = 'none';
     if (!sheet) return;
+    sheet.style.display = 'block';
+
     const monthEl = document.getElementById('monthSelect');
     const monthIndex = monthEl ? parseInt(monthEl.value, 10) : 0;
     const year = 2027;
@@ -1743,23 +1749,37 @@ if (heroBg && fyBg) {
     `;
   }
 
-  window.applyTheme = function(val) {
+  window.switchCalendarStyle = function(val) {
+    const sheet = document.getElementById('calendar-sheet');
+    const fySheet = document.getElementById('full-year-sheet');
+
     if (val === 'desk-split') {
       renderDeskSplitIntoSheet();
-    } else if (typeof origApplyTheme === 'function') {
-      origApplyTheme(val);
+    } else if (val === 'fullyear') {
+      if (sheet) sheet.style.display = 'none';
+      if (fySheet) fySheet.style.display = 'block';
+      if (typeof window.renderFullYear2027 === 'function') window.renderFullYear2027();
+    } else {
+      if (fySheet) fySheet.style.display = 'none';
+      if (sheet) {
+        sheet.style.display = 'flex';
+        sheet.style.maxWidth = '440px';
+        sheet.style.aspectRatio = '8.5 / 11';
+      }
+      if (typeof origRenderCalendar === 'function') origRenderCalendar();
     }
   };
 
   window.renderCalendar = function() {
-    const themeEl = document.getElementById('themeSelect');
-    if (themeEl && themeEl.value === 'desk-split') {
+    const styleEl = document.getElementById('calendarStyleSelect');
+    if (styleEl && styleEl.value === 'desk-split') {
       renderDeskSplitIntoSheet();
     } else if (typeof origRenderCalendar === 'function') {
       origRenderCalendar();
     }
   };
 })();
+
       
   </script>
 </body>
