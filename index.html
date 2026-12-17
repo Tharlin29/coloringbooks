@@ -4230,7 +4230,74 @@ if (allModalGrid) allModalGrid.innerHTML = userGiftsHtml;
 
             grid.innerHTML = userHtml;
         };
+// ===== ADMIN ORDERS MANAGER (REAL-TIME + 1-CLICK APPROVE) =====
+const ordersCol = collection(db, "orders");
+onSnapshot(ordersCol, (snapshot) => {
+  const listEl = document.getElementById('admin-orders-list');
+  const countEl = document.getElementById('admin-orders-count');
+  const badgeEl = document.getElementById('orders-pending-badge');
+  if (!listEl) return;
 
+  const orders = [];
+  snapshot.forEach(d => orders.push({ id: d.id, ...d.data() }));
+  orders.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+  const pendingCount = orders.filter(o => o.status !== 'completed').length;
+  if (countEl) countEl.innerText = `${orders.length} Orders`;
+  if (badgeEl) {
+    badgeEl.innerText = pendingCount;
+    badgeEl.classList.toggle('hidden', pendingCount === 0);
+  }
+
+  if (orders.length === 0) {
+    listEl.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-sm text-slate-400">No orders yet.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = orders.map(o => {
+    const isDone = o.status === 'completed';
+    return `
+      <div class="bg-white p-4 rounded-2xl border ${isDone ? 'border-emerald-200' : 'border-amber-300'} shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+              ${isDone ? '✅ Approved' : '⏳ Pending'}
+            </span>
+            <span class="text-xs font-bold text-slate-800 truncate">${o.productTitle || 'Digital Book'}</span>
+          </div>
+          <div class="text-xs text-slate-600">
+            <strong>Amount:</strong> ${o.amount || '-'} ${(o.method || '').toUpperCase()} &nbsp;|&nbsp;
+            <strong>Email:</strong> ${o.email || '-'}
+          </div>
+          <div class="text-[11px] text-slate-500 break-all">
+            <strong>TxID:</strong> ${o.txId || '-'}
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          ${isDone
+            ? `<span class="text-xs font-bold text-emerald-600 px-3 py-1.5 bg-emerald-50 rounded-lg">Unlocked</span>`
+            : `<button onclick="approveAdminOrder('${o.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm cursor-pointer">
+                 <i class="fas fa-check mr-1"></i> Approve
+               </button>`
+          }
+        </div>
+      </div>`;
+  }).join('');
+});
+
+window.approveAdminOrder = async function(orderId) {
+  if (!confirm("Approve this order and unlock the download link for the customer?")) return;
+  try {
+    await updateDoc(doc(db, "orders", orderId), {
+      status: 'completed',
+      approvedAt: serverTimestamp()
+    });
+    alert("✅ Order approved! Customer can now download from My Orders.");
+  } catch (err) {
+    alert("Error approving order: " + err.message);
+  }
+};
+        
         const productsCol = collection(db, "products");
         onSnapshot(productsCol, (snapshot) => {
             const adminList = document.getElementById('admin-products-list');
@@ -5065,86 +5132,7 @@ downloadUrl: rawDownloadUrl,
   window.openAllFreeBooks = function() {
     document.getElementById('gbtkFreeBooksModal').style.display = 'flex';
   };
-        // ===== ADMIN ORDERS MANAGER (REAL-TIME + 1-CLICK APPROVE) =====
-function initAdminOrdersListener() {
-  if (!window.db && typeof db === 'undefined') return;
-  const _db = window.db || db;
-  const ordersCol = collection(_db, "orders");
-  onSnapshot(ordersCol, (snapshot) => {
-    const listEl = document.getElementById('admin-orders-list');
-    const countEl = document.getElementById('admin-orders-count');
-    const badgeEl = document.getElementById('orders-pending-badge');
-    if (!listEl) return;
-
-    const orders = [];
-    snapshot.forEach(d => orders.push({ id: d.id, ...d.data() }));
-    orders.sort((a, b) => {
-      const ta = a.createdAt?.seconds || 0;
-      const tb = b.createdAt?.seconds || 0;
-      return tb - ta;
-    });
-
-    const pendingCount = orders.filter(o => o.status !== 'completed').length;
-    if (countEl) countEl.innerText = `${orders.length} Orders`;
-    if (badgeEl) {
-      badgeEl.innerText = pendingCount;
-      badgeEl.classList.toggle('hidden', pendingCount === 0);
-    }
-
-    if (orders.length === 0) {
-      listEl.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-sm text-slate-400">No orders yet.</div>`;
-      return;
-    }
-
-    listEl.innerHTML = orders.map(o => {
-      const isDone = o.status === 'completed';
-      return `
-        <div class="bg-white p-4 rounded-2xl border ${isDone ? 'border-emerald-200' : 'border-amber-300'} shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="space-y-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
-                ${isDone ? '✅ Approved' : '⏳ Pending'}
-              </span>
-              <span class="text-xs font-bold text-slate-800 truncate">${o.productTitle || 'Digital Book'}</span>
-            </div>
-            <div class="text-xs text-slate-600">
-              <strong>Amount:</strong> ${o.amount || '-'} ${(o.method || '').toUpperCase()} &nbsp;|&nbsp;
-              <strong>Email:</strong> ${o.email || '-'}
-            </div>
-            <div class="text-[11px] text-slate-500 break-all">
-              <strong>TxID:</strong> ${o.txId || '-'}
-            </div>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            ${isDone
-              ? `<span class="text-xs font-bold text-emerald-600 px-3 py-1.5 bg-emerald-50 rounded-lg">Unlocked</span>`
-              : `<button onclick="approveAdminOrder('${o.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm cursor-pointer">
-                   <i class="fas fa-check mr-1"></i> Approve
-                 </button>`
-            }
-          </div>
-        </div>`;
-    }).join('');
-  });
-}
-
-window.approveAdminOrder = async function(orderId) {
-  if (!confirm("Approve this order and unlock the download link for the customer?")) return;
-  try {
-    const _db = window.db || db;
-    await updateDoc(doc(_db, "orders", orderId), {
-      status: 'completed',
-      approvedAt: serverTimestamp()
-    });
-    alert("✅ Order approved! Customer can now download from My Orders.");
-  } catch (err) {
-    alert("Error approving order: " + err.message);
-  }
-};
-
-// Admin Panel ဖွင့်တာနဲ့ အလိုအလျောက် စစ်ပေးရန်
-setTimeout(initAdminOrdersListener, 1500);
-                 
+        
              </script>
                     
 </body>
