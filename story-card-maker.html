@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GBTK STUDIO PRO - 2027 Custom Photo & 3D Calendar Maker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Fredoka:wght@600;700&family=Great+Vibes&family=Montserrat:wght@600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBS6G-mexA_toDRo9RAAFDm1_ExtZj_PMc",
+      authDomain: "coloring-book-b154e.firebaseapp.com",
+      projectId: "coloring-book-b154e",
+      storageBucket: "coloring-book-b154e.appspot.com",
+      messagingSenderId: "949610623419",
+      appId: "1:949610623419:web:10deda5e9c8fda63c9949e"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+  </script>
+  <style>
+    :root {
+      --primary: #ec4899;
+      --accent: #f59e0b;
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 100%);
+      color: var(--text);
+      padding: 16px;
+      min-height: 100vh;
+    }
+    .top-bar {
+      max-width: 1260px; margin: 0 auto 16px auto;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .back-btn {
+      text-decoration: none; color: #e2e8f0; background: #1e293b; border: 1px solid #334155;
+      padding: 8px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700;
+    }
+    .status-pill {
+      padding: 8px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .status-free { background: rgba(245, 158, 11, 0.16); border: 1px solid #f59e0b; color: #fde68a; cursor: pointer; }
+    .status-pro { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+    .workspace {
+      max-width: 1260px; margin: 0 auto;
+      display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 26px; align-items: start;
+    }
+    @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } }
+    .controls {
+      background: var(--panel); padding: 20px; border-radius: 22px;
+      border: 1px solid var(--border); box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+    }
+    .section-title {
+      font-family: 'Fredoka', sans-serif; color: #f472b6; font-size: 0.98rem;
+      margin: 16px 0 10px 0; border-bottom: 1px solid #334155; padding-bottom: 5px;
+    }
+    .section-title:first-child { margin-top: 0; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.77rem; font-weight: 700; color: #cbd5e1; margin-bottom: 4px; }
+    .form-group input[type="text"], .form-group select, .form-group input[type="file"] {
+      width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid #475569;
+      background: #0f172a; color: #fff; font-family: 'Quicksand', sans-serif; font-size: 0.85rem; font-weight: 600;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    input[type="color"] { width: 100%; height: 35px; border: none; border-radius: 8px; cursor: pointer; background: transparent; }
+    input[type="range"] { width: 100%; accent-color: #ec4899; cursor: pointer; }
+    .btn-actions { display: flex; flex-direction: column; gap: 9px; margin-top: 18px; }
+    .btn-pro-dl {
+      padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+      color: #fff; font-family: 'Fredoka', sans-serif; font-size: 0.96rem; cursor: pointer;
+    }
+    .btn-wall-dl {
+      padding: 12px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      color: #fff; font-family: 'Fredoka', sans-serif; font-size: 0.9rem; cursor: pointer;
+    }
+    .preview-area { display: flex; flex-direction: column; align-items: center; position: sticky; top: 16px; width: 100%; }
+    /* === 1. Monthly Calendar Sheet (8.5x11) === */
+    #calendar-sheet {
+      width: 100%; max-width: 440px; aspect-ratio: 8.5 / 11;
+      background: #ffffff; border-radius: 14px; position: relative; overflow: hidden;
+      display: flex; flex-direction: column; border: 6px solid #ffffff;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.6);
+    }
+    .cal-hero {
+      position: relative; width: 100%; height: 42%; overflow: hidden;
+      background: linear-gradient(135deg, #fbcfe8 0%, #ddd6fe 50%, #bae6fd 100%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    #hero-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; display: none; }
+    #cal-photo-wrap {
+      position: relative; z-index: 3; width: 118px; height: 118px;
+      border-radius: 50%; border: 4px solid #ffffff; box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+      overflow: hidden; display: none; background: #fff;
+    }
+    #cal-photo-wrap.cutout-mode {
+      border: none !important; border-radius: 0 !important; box-shadow: none !important;
+      background: transparent !important; overflow: visible !important; width: auto !important; height: auto !important;
+    }
+    #cal-photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    #cal-photo-wrap.cutout-mode img { width: 140px; height: auto; object-fit: contain; }
+    #cal-photo-wrap.shape-square { border-radius: 16px !important; }
+    #cal-photo-wrap.shape-arch { border-radius: 75px 75px 12px 12px !important; }
+    #cal-photo-wrap.shape-heart {
+      border: none !important; border-radius: 0 !important;
+      clip-path: path('M59,110 C59,110 6,74 6,36 C6,17 21,5 37,5 C47,5 54,10 59,18 C64,10 71,5 81,5 C97,5 112,17 112,36 C112,74 59,110 59,110 Z');
+    }
+    #cal-photo-wrap.shape-full {
+      position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+      border: none !important; border-radius: 0 !important; box-shadow: none !important;
+      transform: none !important; z-index: 2 !important;
+    }
+    .hero-badge {
+      position: absolute; bottom: 10px; right: 12px; z-index: 4;
+      background: rgba(255,255,255,0.88); color: #1e293b;
+      padding: 4px 12px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+    .cal-body { flex: 1; padding: 12px 16px 14px 16px; display: flex; flex-direction: column; background: #ffffff; position: relative; z-index: 2; }
+    .cal-header-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; border-bottom: 2px solid #f1f5f9; padding-bottom: 5px; }
+    .cal-month-title { font-family: 'Fredoka', sans-serif; font-size: 1.55rem; color: #ec4899; line-height: 1; }
+    .cal-year-title { font-family: 'Montserrat', sans-serif; font-size: 1.15rem; font-weight: 800; color: #64748b; }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 0.65rem; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 4px; }
+    .cal-grid { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+    .cal-cell { border: 1px solid #e2e8f0; border-radius: 6px; padding: 3px 4px; display: flex; flex-direction: column; justify-content: space-between; background: #ffffff; cursor: pointer; min-height: 34px; transition: background 0.15s; }
+    .cal-cell:hover { background: #fdf2f8; border-color: #f472b6; }
+    .cal-cell.empty { background: #f8fafc; border-color: transparent; cursor: default; }
+    .cal-cell.weekend { background: #fff8fb; }
+    .day-num { font-size: 0.72rem; font-weight: 800; color: #1e293b; line-height: 1; text-align: left; }
+    .cal-cell.weekend .day-num { color: #ec4899; }
+    .day-note { font-size: 0.52rem; font-weight: 700; color: #be185d; background: #fce7f3; border-radius: 4px; padding: 1px 3px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+    .cal-footer { margin-top: 6px; text-align: center; font-size: 0.62rem; font-weight: 700; color: #94a3b8; letter-spacing: 0.5px; }
+
+    /* === 2. Desk Split Calendar Sheet (Standalone) === */
+    #desk-split-sheet {
+      display: none; width: 100%; max-width: 680px; aspect-ratio: 680 / 440;
+      background: #ffffff; border-radius: 14px; overflow: hidden; position: relative;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.55); border: 4px solid #ffffff;
+    }
+    .desk-split-inner { width: 100%; height: 100%; display: grid; grid-template-columns: 46% 54%; background: #ffffff; }
+    .desk-left-panel { padding: 20px 16px; display: flex; flex-direction: column; justify-content: space-between; background: #ffffff; }
+    .desk-month-header { display: flex; align-items: baseline; gap: 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    .desk-month-num { font-size: 32px; font-weight: 800; color: #cbd5e1; line-height: 1; font-family: 'Montserrat', sans-serif; }
+    .desk-month-name { font-family: 'Playfair Display', serif; font-size: 22px; font-style: italic; color: #1e293b; }
+    .desk-year-tag { font-size: 11px; color: #64748b; margin-left: auto; letter-spacing: 1.5px; font-weight: 700; }
+    .desk-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px 2px; text-align: center; margin: 10px 0; }
+    .desk-cal-grid .day-head { font-weight: 800; color: #0f172a; font-size: 10px; padding-bottom: 4px; }
+    .desk-cal-grid .day-val { padding: 2px 0; font-size: 11px; color: #334155; font-weight: 600; }
+    .desk-notes-box { border-top: 1px solid #e2e8f0; padding-top: 6px; }
+    .desk-notes-label { font-size: 9px; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 4px; letter-spacing: 1px; }
+    .desk-note-line { border-bottom: 1px dashed #cbd5e1; height: 15px; }
+    .desk-right-photo { width: 100%; height: 100%; background: #f1f5f9; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+    .desk-right-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        /* === 3. Watermark (Shared) === */
+    .watermark-layer {
+      position: absolute; inset: 0; z-index: 9; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-around; align-items: center; overflow: hidden;
+    }
+    .wm-line {
+      font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.05rem; letter-spacing: 3px;
+      color: rgba(15, 23, 42, 0.2); transform: rotate(-28deg); white-space: nowrap; user-select: none;
+    }
+
+    /* === 4. 2027 Full-Year Poster Sheet === */
+    #full-year-sheet {
+      display: none; position: relative; width: 100%; max-width: 680px; background: #ffffff;
+      border-radius: 12px; box-shadow: 0 22px 55px rgba(0,0,0,0.45);
+      padding: 18px; box-sizing: border-box; color: #1e293b; overflow: hidden;
+    }
+    #full-year-sheet.fy-gold {
+      border: 12px solid transparent;
+      border-image: repeating-linear-gradient(45deg, #d97706 0%, #fde047 15%, #b45309 30%, #fef08a 45%, #d97706 60%) 30;
+      background: #fffbeb;
+    }
+    #full-year-sheet.fy-navy {
+      background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc; border: 8px solid #d97706;
+    }
+    #full-year-sheet.fy-blush {
+      background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%);
+      border: 8px solid #fda4af;
+    }
+    .fy-inner.fy-landscape { display: grid; grid-template-columns: 36% 64%; gap: 14px; align-items: center; }
+    .fy-inner.fy-portrait { display: flex; flex-direction: column; gap: 12px; }
+    .fy-photos-box { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .fy-photos-box.two-photos { grid-template-columns: 1fr 1fr; }
+    .fy-photo-slot {
+      width: 100%; aspect-ratio: 4/3; border-radius: 14px; overflow: hidden;
+      background: #f1f5f9; border: 2px solid rgba(217,119,6,0.35);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .fy-photo-slot img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+    .fy-text-block { text-align: center; padding: 4px 2px; }
+    .fy-greeting { font-family: 'Great Vibes', 'Fredoka', cursive, sans-serif; font-size: 1.6rem; color: #b45309; line-height: 1.2; }
+    .fy-navy .fy-greeting { color: #fde047; }
+    .fy-blush .fy-greeting { color: #e11d48; }
+    .fy-year-big { font-size: 1.75rem; font-weight: 900; letter-spacing: 2px; color: #92400e; margin: 2px 0; }
+    .fy-navy .fy-year-big { color: #fef08a; }
+    .fy-blush .fy-year-big { color: #be123c; }
+    .fy-family-name { font-size: 0.78rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+    .fy-members-list { font-size: 0.68rem; opacity: 0.85; margin-top: 4px; line-height: 1.35; }
+    .fy-months-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .fy-portrait .fy-months-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .fy-mini-month { background: rgba(255,255,255,0.88); border-radius: 8px; padding: 5px; border: 1px solid rgba(148,163,184,0.28); }
+    .fy-navy .fy-mini-month { background: rgba(30,41,59,0.85); border-color: rgba(253,224,71,0.25); }
+    .fy-mini-mtitle { font-size: 0.65rem; font-weight: 800; text-align: center; padding: 2px 4px; border-radius: 5px; margin-bottom: 3px; color: #1e293b; }
+    .fy-navy .fy-mini-mtitle { color: #fde047; }
+    .fy-rainbow .fy-mini-mtitle { color: #ffffff !important; }
+    .fy-mini-days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 0.48rem; line-height: 1.35; font-weight: 600; }
+    .fy-mini-days span.wk-hdr { opacity: 0.6; font-weight: 800; }
+
+    /* === 5. Modal & Admin === */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(6px); z-index: 9999;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      background: #1e293b; border: 2px solid #f59e0b; border-radius: 24px;
+      padding: 24px 20px; max-width: 440px; width: 100%; text-align: center; position: relative;
+    }
+    .modal-close { position: absolute; top: 12px; right: 16px; background: none; border: none; color: #94a3b8; font-size: 1.4rem; cursor: pointer; }
+    .plan-box { background: rgba(245, 158, 11, 0.12); border: 1.5px solid #f59e0b; border-radius: 16px; padding: 14px; margin: 14px 0; text-align: left; }
+    .plan-box ul { list-style: none; font-size: 0.82rem; color: #fef3c7; line-height: 1.65; }
+    .btn-buy-pass {
+      display: block; width: 100%; padding: 13px; border-radius: 12px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, #f59e0b, #ec4899); color: #fff;
+      font-family: 'Fredoka', sans-serif; font-size: 0.96rem; margin-bottom: 10px;
+    }
+    .btn-free-wm {
+      width: 100%; padding: 11px; border-radius: 12px; background: #334155; border: none;
+      color: #e2e8f0; font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    }
+    #admin-pass-panel {
+      max-width: 1260px; margin: 0 auto 16px auto;
+      background: #1e293b; border: 2px dashed #10b981; border-radius: 16px;
+      padding: 16px; display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Admin Gmail Login Modal -->
+  <div id="admin-login-modal" style="max-width:420px; margin:0 auto 16px auto; background:#1e293b; border:2px solid #f59e0b; border-radius:18px; padding:20px; display:none; box-shadow:0 15px 35px rgba(0,0,0,0.5);">
+    <div style="text-align:center; margin-bottom:12px;">
+      <strong style="color:#fbbf24; font-size:1.1rem;">🔐 GBTK Admin Gmail Login</strong>
+      <p style="font-size:0.78rem; color:#94a3b8; margin-top:4px;">Sign in with your Admin Gmail and Password</p>
+    </div>
+    <div style="margin-bottom:10px;">
+      <input type="email" id="admLoginEmail" placeholder="Admin Gmail" style="width:100%; padding:10px 12px; border-radius:10px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.85rem;">
+    </div>
+    <div style="margin-bottom:12px;">
+      <input type="password" id="admLoginPass" placeholder="Password" style="width:100%; padding:10px 12px; border-radius:10px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.85rem;">
+    </div>
+    <button type="button" id="btnAdmLogin" onclick="loginAdminWithGmail()" style="width:100%; background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:none; padding:11px; border-radius:10px; font-weight:800; font-size:0.9rem; cursor:pointer;">
+      🔓 Sign In to Admin Panel
+    </button>
+    <div id="admLoginErr" style="color:#f87171; font-size:0.78rem; margin-top:8px; text-align:center; display:none;"></div>
+  </div>
+
+  <!-- Admin Control Center -->
+  <div id="admin-pass-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; border-bottom:1px solid #334155; padding-bottom:10px;">
+      <div>
+        <strong style="color:#34d399; font-size:1.05rem;">📅 GBTK 2027 Calendar Admin Panel</strong>
+        <p style="font-size:0.8rem; color:#cbd5e1;">Manage live pricing, payment addresses & 3D Calendar Themes.</p>
+      </div>
+      <div>
+        <button onclick="generateSevenDayLink()" style="background:#10b981; color:#fff; border:none; padding:9px 14px; border-radius:10px; font-weight:700; cursor:pointer;">⚡ Generate 7-Day Pass Link</button>
+        <button type="button" onclick="logoutAdmin()" style="background:#ef4444; color:#fff; border:none; padding:9px 14px; border-radius:10px; font-weight:700; cursor:pointer; margin-left:6px;">🚪 Logout</button>
+      </div>
+    </div>
+
+    <div id="generated-link-box" style="margin-bottom:12px; display:none;">
+      <input type="text" id="magicLinkOutput" readonly style="width:100%; padding:9px; border-radius:8px; background:#0f172a; color:#fde047; border:1px solid #475569; font-size:0.82rem;">
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:10px;">
+      <div>
+        <label style="font-size:0.75rem; color:#94a3b8;">Pass Title & Price</label>
+        <input type="text" id="admPriceTitle" value="📅 7-Day Calendar Pass — $3.00 (One-Time)" style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.82rem;">
+      </div>
+      <div>
+        <label style="font-size:0.75rem; color:#94a3b8;">Button Text</label>
+        <input type="text" id="admBtnText" value="💳 Proceed to Payment ($3.00) →" style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.82rem;">
+      </div>
+      <div>
+        <label style="font-size:0.75rem; color:#94a3b8;">Top Bar Badge Text</label>
+        <input type="text" id="admTopBadge" value="📅 Free Preview — Remove Watermark ($3.00 / 7-Day Pass)" style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid #475569; font-size:0.82rem;">
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:10px;">
+      <div>
+        <div class="toolbar" id="toolbar">
+    <div class="toolbar-group">
+      <label>Font:</label>
+      <select id="fontFamily" onchange="applyTextStyle()">
+        <option value="'Georgia', serif">Georgia (Storybook)</option>
+        <option value="'Comic Sans MS', cursive, sans-serif">Playful Kids</option>
+        <option value="'Segoe UI', system-ui, sans-serif">Clean Modern</option>
+      </select>
+    </div>
+    <div class="toolbar-group">
+      <label>Size:</label>
+      <select id="fontSize" onchange="applyTextStyle()">
+        <option value="12px">12px</option>
+        <option value="13px" selected>13px</option>
+        <option value="14.5px">14.5px</option>
+        <option value="16px">16px</option>
+      </select>
+    </div>
+    <div class="toolbar-group">
+      <label>Text:</label>
+      <input type="color" id="textColor" value="#1e293b" onchange="applyTextStyle()" />
+    </div>
+    <div class="toolbar-group">
+      <label>Border:</label>
+      <input type="color" id="borderColor" value="#94a3b8" onchange="applyBorderStyle()" />
+    </div>
+    <div class="toolbar-group">
+      <button class="btn btn-secondary" onclick="window.print()">Print A4</button>
+      <button class="btn" onclick="downloadPDF()">Download PDF (3 Pages)</button>
+    </div>
+  </div>
+
+  <div class="workspace" id="pdf-root"></div>
+    <script>
+    const storyData = [
+      { id: 1, title: "The Sleepy Little Cloud", text: "High up in the evening sky, as the bright sun began to yawn, lived a tiny, fluffy cloud named Pip. It was almost time for sleep, and the whole world was turning soft and blue." },
+      { id: 2, title: "", text: "Pip stretched his puffy arms wide and floated slowly over the quiet pine forest. Below him, the tall trees gently swayed, humming a soft wind lullaby." },
+      { id: 3, title: "", text: "In the meadow, Pip saw Little Fox curling up inside his warm den. Little Fox tucked his bushy tail over his nose. \"Goodnight, Pip,\" he whispered sleepily." },
+      { id: 4, title: "", text: "Next, Pip drifted past the sparkling pond. Three little ducks sat neatly in a row, tucking their beaks under their feathery wings. \"Goodnight, quiet pond,\" Pip sighed." },
+      { id: 5, title: "", text: "One by one, the golden stars began to blink awake. They twinkled brightly like tiny nightlights hanging across a dark velvet blanket." },
+      { id: 6, title: "", text: "Pip floated up to greet the smiling Crescent Moon. \"Are you ready for bed, little cloud?\" asked the Moon in a voice as soft as silver silk." },
+      { id: 7, title: "", text: "\"Almost,\" Pip yawned, puffing out a tiny mist. He wanted to find the coziest spot in the entire sky to rest his sleepy head." },
+      { id: 8, title: "", text: "So Pip floated past the sleepy owls, over the silent hills, and right above a cozy little house with one warm yellow light glowing in the window." },
+      { id: 9, title: "", text: "Inside that window, a little child was pulling up a soft blanket, listening to the quiet night and closing two heavy, sleepy eyes." },
+      { id: 10, title: "", text: "Pip smiled and settled gently on a pillow of twilight blue. He felt safe, warm, and wrapped up in the peaceful hush of the evening." },
+      { id: 11, title: "", text: "The Moon tucked a beam of silver light over Pip like a blanket. The forest was asleep, the pond was asleep, and the stars kept gentle watch." },
+      { id: 12, title: "The End", text: "With one last happy sigh, Pip drifted into sweet, fluffy dreams. Goodnight, little cloud. Goodnight, stars. And goodnight to you, too." }
+    ];
+
+    function buildPages() {
+      const root = document.getElementById("pdf-root");
+      root.innerHTML = "";
+      for (let p = 0; p < 3; p++) {
+        const page = document.createElement("div");
+        page.className = "a4-page";
+        for (let i = 0; i < 4; i++) {
+          const item = storyData[p * 4 + i];
+          const card = document.createElement("div");
+          card.className = "story-card";
+          card.innerHTML = `
+            <div class="card-badge">Card ${item.id}</div>
+            <label class="img-slot" title="Tap to upload image">
+              <input type="file" accept="image/*" onchange="previewImage(event, this)" />
+              <div class="img-placeholder">Tap to Upload<br/>Card ${item.id} Image</div>
+            </label>
+            <div class="text-slot">
+              ${item.title ? `<div class="card-title">${item.title}</div>` : ""}
+              <textarea class="card-text">${item.text}</textarea>
+            </div>
+          `;
+          page.appendChild(card);
+        }
+        const tag = document.createElement("div");
+        tag.className = "page-tag";
+        tag.textContent = `GBTK STUDIO • Page ${p + 1} of 3`;
+        page.appendChild(tag);
+        root.appendChild(page);
+      }
+      applyTextStyle();
+    }
+
+    function previewImage(event, input) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const slot = input.parentElement;
+        slot.querySelectorAll("img, .img-placeholder").forEach(el => el.remove());
+        const img = document.createElement("img");
+        img.src = e.target.result;
+        slot.appendChild(img);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyTextStyle() {
+      const ff = document.getElementById("fontFamily").value;
+      const fs = document.getElementById("fontSize").value;
+      const tc = document.getElementById("textColor").value;
+      document.querySelectorAll(".card-text").forEach(el => {
+        el.style.fontFamily = ff;
+        el.style.fontSize = fs;
+        el.style.color = tc;
+      });
+    }
+
+    function applyBorderStyle() {
+      const bc = document.getElementById("borderColor").value;
+      document.querySelectorAll(".story-card").forEach(el => {
+        el.style.borderColor = bc;
+      });
+    }
+
+    function downloadPDF() {
+      const element = document.getElementById("pdf-root");
+      const opt = {
+        margin: 0,
+        filename: "GBTK-Bedtime-Story-Cards-12.pdf",
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+      };
+      html2pdf().set(opt).from(element).save();
+    }
+
+    buildPages();
+  </script>
+</body>
+</html>
