@@ -1695,9 +1695,25 @@ if (heroBg && fyBg) {
       if (typeof _origCalSave === 'function') await _origCalSave();
     };
 
-// === Calendar Type or Style Switcher (Fixed for Mobile & Desktop) ===
+// === Calendar Type or Style Switcher (Fixed Image Upload) ===
 (function() {
   const origRenderCalendar = window.renderCalendar;
+  window.deskSplitPhotoUrl = window.deskSplitPhotoUrl || '';
+
+  // 1) Catch "Upload Child / Family Photo" & "Upload Top Banner Art" file inputs directly
+  document.addEventListener('change', function(e) {
+    if (e.target && e.target.type === 'file' && e.target.files && e.target.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        window.deskSplitPhotoUrl = ev.target.result;
+        const styleEl = document.getElementById('calendarStyleSelect');
+        if (styleEl && styleEl.value === 'desk-split') {
+          renderDeskSplitIntoSheet();
+        }
+      };
+      reader.readAsDataURL(e.target.files[0]);
+    }
+  });
 
   function renderDeskSplitIntoSheet() {
     const sheet = document.getElementById('calendar-sheet');
@@ -1723,8 +1739,15 @@ if (heroBg && fyBg) {
       gridHtml += `<div style="padding:2px 0;font-size:11px;color:#334155;">${day}</div>`;
     }
 
-    const photoImg = document.querySelector('#cal-photo-wrap img');
-    const photoSrc = (photoImg && photoImg.getAttribute('src')) ? photoImg.src : '';
+    // Use saved uploaded photo first, otherwise check existing DOM image
+    let photoSrc = window.deskSplitPhotoUrl;
+    if (!photoSrc) {
+      const existingImg = document.querySelector('#cal-photo-wrap img');
+      if (existingImg && existingImg.getAttribute('src')) {
+        photoSrc = existingImg.src;
+        window.deskSplitPhotoUrl = photoSrc;
+      }
+    }
 
     sheet.style.display = 'block';
     sheet.style.width = '100%';
@@ -1750,7 +1773,7 @@ if (heroBg && fyBg) {
             <div style="border-bottom:1px dashed #cbd5e1;height:14px;"></div>
           </div>
         </div>
-        <div style="width:100%;height:100%;background:#f1f5f9;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+        <div style="width:100%;height:100%;background:#f1f5f9;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;">
           ${photoSrc ? `<img src="${photoSrc}" style="width:100%;height:100%;object-fit:cover;display:block;">` : `<span style="color:#94a3b8;font-size:12px;font-weight:600;">Upload Photo</span>`}
         </div>
       </div>
@@ -1795,3 +1818,4 @@ if (heroBg && fyBg) {
 </script>
 </body>
 </html>
+
