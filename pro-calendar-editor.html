@@ -584,6 +584,7 @@
           <option value="botanical">🌿 Sage Botanical Minimal</option>
           <option value="ocean">🌊 Soft Ocean & Sky</option>
           <option value="berry">🍓 Strawberry Cream Pink</option>
+       <option value="desk-split">Minimalist Desk Calendar (Split 01–12)</option>
         </select>
       </div>
 
@@ -1690,7 +1691,76 @@ if (heroBg && fyBg) {
       } catch (e) {}
       if (typeof _origCalSave === 'function') await _origCalSave();
     };
-    
+    // === Desk Split Calendar Theme Hook ===
+(function() {
+  const origApplyTheme = window.applyTheme;
+  const origRenderCalendar = window.renderCalendar;
+
+  function renderDeskSplitIntoSheet() {
+    const sheet = document.getElementById('calendar-sheet');
+    if (!sheet) return;
+    const monthEl = document.getElementById('monthSelect');
+    const monthIndex = monthEl ? parseInt(monthEl.value, 10) : 0;
+    const year = 2027;
+    const monthNames = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    const monthNum = String(monthIndex + 1).padStart(2, '0');
+    const firstDay = new Date(year, monthIndex, 1).getDay();
+    const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+
+    let gridHtml = ['S','M','T','W','T','F','S']
+      .map(d => `<div class="day-head">${d}</div>`).join('');
+    for (let i = 0; i < firstDay; i++) gridHtml += `<div></div>`;
+    for (let day = 1; day <= daysInMonth; day++) gridHtml += `<div>${day}</div>`;
+
+    const photoImg = document.querySelector('#cal-photo-wrap img');
+    const photoSrc = photoImg && photoImg.src ? photoImg.src : '';
+
+    sheet.style.maxWidth = '680px';
+    sheet.style.aspectRatio = '680 / 440';
+    sheet.innerHTML = `
+      <div class="desk-split-card" style="width:100%;height:100%;box-shadow:none;border:none;border-radius:0;">
+        <div class="desk-left-panel">
+          <div class="desk-month-header">
+            <div class="desk-month-num">${monthNum}</div>
+            <div class="desk-month-name">${monthNames[monthIndex]}</div>
+            <div class="desk-year-tag">${year}</div>
+          </div>
+          <div class="desk-cal-grid">${gridHtml}</div>
+          <div class="desk-notes-box">
+            <div class="desk-notes-label">Notes</div>
+            <div class="desk-note-line"></div>
+            <div class="desk-note-line"></div>
+            <div class="desk-note-line"></div>
+          </div>
+        </div>
+        <div class="desk-right-photo">
+          ${photoSrc ? `<img src="${photoSrc}" alt="Calendar Photo">` : `<span style="color:#94a3b8;font-size:12px;">Upload Photo</span>`}
+        </div>
+      </div>
+    `;
+  }
+
+  window.applyTheme = function(val) {
+    if (val === 'desk-split') {
+      renderDeskSplitIntoSheet();
+    } else if (typeof origApplyTheme === 'function') {
+      origApplyTheme(val);
+    }
+  };
+
+  window.renderCalendar = function() {
+    const themeEl = document.getElementById('themeSelect');
+    if (themeEl && themeEl.value === 'desk-split') {
+      renderDeskSplitIntoSheet();
+    } else if (typeof origRenderCalendar === 'function') {
+      origRenderCalendar();
+    }
+  };
+})();
+      
   </script>
 </body>
 </html>
