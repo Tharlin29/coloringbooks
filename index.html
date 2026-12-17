@@ -3825,8 +3825,9 @@
             const likedPosts = JSON.parse(localStorage.getItem("gbtk_liked_posts") || "{}");
             const isAdmin = !!window.firebaseCurrentUser;
             let userGiftsHtml = '';
-
-            filteredGifts.forEach((g) => {
+let top3GiftsHtml = '';
+        
+            filteredGifts.forEach((g, idx) => {
                 const id = g.id;
                 const hearts = g.hearts || 0;
                 const feedbacks = Array.isArray(g.feedbacks) ? g.feedbacks : [];
@@ -3895,9 +3896,17 @@
                         </div>
                     </div>
                 `;
+                if (idx < 3) top3GiftsHtml += userGiftsHtml.slice(userGiftsHtml.lastIndexOf('<div id="gift-'));
+        
             });
 
-            grid.innerHTML = userGiftsHtml;
+            // Homepage မှာ နောက်ဆုံး ၃ အုပ်ပဲ ပြမယ်
+grid.innerHTML = top3GiftsHtml || userGiftsHtml;
+
+// Modal ထဲမှာ Free Book အားလုံး ပြမယ်
+const allModalGrid = document.getElementById('allFreeBooksGrid');
+if (allModalGrid) allModalGrid.innerHTML = userGiftsHtml;
+        
         };
           const freeGiftsCol = collection(db, "freeGifts");
         onSnapshot(freeGiftsCol, (snapshot) => {
