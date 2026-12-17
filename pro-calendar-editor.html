@@ -1694,7 +1694,8 @@ if (heroBg && fyBg) {
       } catch (e) {}
       if (typeof _origCalSave === 'function') await _origCalSave();
     };
-// === Calendar Type or Style Switcher (Monthly / Full-Year / Desk Split) ===
+
+// === Calendar Type or Style Switcher (Fixed for Mobile & Desktop) ===
 (function() {
   const origRenderCalendar = window.renderCalendar;
 
@@ -1703,7 +1704,6 @@ if (heroBg && fyBg) {
     const fySheet = document.getElementById('full-year-sheet');
     if (fySheet) fySheet.style.display = 'none';
     if (!sheet) return;
-    sheet.style.display = 'block';
 
     const monthEl = document.getElementById('monthSelect');
     const monthIndex = monthEl ? parseInt(monthEl.value, 10) : 0;
@@ -1717,33 +1717,41 @@ if (heroBg && fyBg) {
     const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
 
     let gridHtml = ['S','M','T','W','T','F','S']
-      .map(d => `<div class="day-head">${d}</div>`).join('');
+      .map(d => `<div style="font-weight:800;color:#0f172a;font-size:10px;padding-bottom:4px;">${d}</div>`).join('');
     for (let i = 0; i < firstDay; i++) gridHtml += `<div></div>`;
-    for (let day = 1; day <= daysInMonth; day++) gridHtml += `<div>${day}</div>`;
+    for (let day = 1; day <= daysInMonth; day++) {
+      gridHtml += `<div style="padding:2px 0;font-size:11px;color:#334155;">${day}</div>`;
+    }
 
     const photoImg = document.querySelector('#cal-photo-wrap img');
-    const photoSrc = photoImg && photoImg.src ? photoImg.src : '';
+    const photoSrc = (photoImg && photoImg.getAttribute('src')) ? photoImg.src : '';
 
+    sheet.style.display = 'block';
+    sheet.style.width = '100%';
     sheet.style.maxWidth = '680px';
     sheet.style.aspectRatio = '680 / 440';
+    sheet.style.background = '#ffffff';
+    sheet.style.overflow = 'hidden';
+
     sheet.innerHTML = `
-      <div class="desk-split-card" style="width:100%;height:100%;box-shadow:none;border:none;border-radius:0;">
-        <div class="desk-left-panel">
-          <div class="desk-month-header">
-            <div class="desk-month-num">${monthNum}</div>
-            <div class="desk-month-name">${monthNames[monthIndex]}</div>
-            <div class="desk-year-tag">${year}</div>
+      <div style="width:100%;height:100%;display:grid;grid-template-columns:46% 54%;background:#ffffff;">
+        <div style="padding:18px 14px;display:flex;flex-direction:column;justify-content:space-between;background:#ffffff;box-sizing:border-box;">
+          <div style="display:flex;align-items:baseline;gap:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">
+            <span style="font-size:28px;font-weight:800;color:#cbd5e1;line-height:1;">${monthNum}</span>
+            <span style="font-family:'Playfair Display',serif;font-size:20px;font-style:italic;color:#1e293b;">${monthNames[monthIndex]}</span>
+            <span style="font-size:10px;color:#64748b;margin-left:auto;letter-spacing:1px;">${year}</span>
           </div>
-          <div class="desk-cal-grid">${gridHtml}</div>
-          <div class="desk-notes-box">
-            <div class="desk-notes-label">Notes</div>
-            <div class="desk-note-line"></div>
-            <div class="desk-note-line"></div>
-            <div class="desk-note-line"></div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;margin:10px 0;">
+            ${gridHtml}
+          </div>
+          <div style="border-top:1px solid #e2e8f0;padding-top:6px;">
+            <div style="font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;margin-bottom:4px;">Notes</div>
+            <div style="border-bottom:1px dashed #cbd5e1;height:14px;"></div>
+            <div style="border-bottom:1px dashed #cbd5e1;height:14px;"></div>
           </div>
         </div>
-        <div class="desk-right-photo">
-          ${photoSrc ? `<img src="${photoSrc}" alt="Calendar Photo">` : `<span style="color:#94a3b8;font-size:12px;">Upload Photo</span>`}
+        <div style="width:100%;height:100%;background:#f1f5f9;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+          ${photoSrc ? `<img src="${photoSrc}" style="width:100%;height:100%;object-fit:cover;display:block;">` : `<span style="color:#94a3b8;font-size:12px;font-weight:600;">Upload Photo</span>`}
         </div>
       </div>
     `;
@@ -1778,9 +1786,12 @@ if (heroBg && fyBg) {
       origRenderCalendar();
     }
   };
-})();
 
-      
-  </script>
+  setTimeout(function() {
+    const styleEl = document.getElementById('calendarStyleSelect');
+    if (styleEl && styleEl.value === 'desk-split') renderDeskSplitIntoSheet();
+  }, 400);
+})();
+</script>
 </body>
 </html>
