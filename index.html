@@ -4915,6 +4915,11 @@ if (allModalGrid) allModalGrid.innerHTML = userGiftsHtml;
       activeUniqueAmount = generateUniqueCryptoAmount(activeProduct.price);
       const addr = GBTK_WALLETS[method];
       body.innerHTML = `
+                <div style="background: rgba(245, 158, 11, 0.14); border: 1px solid #f59e0b; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; color: #fde68a; font-size: 0.78rem; line-height: 1.45;">
+          <strong style="color: #fbbf24; display: block; margin-bottom: 3px;">⚠️ Important Payment Notice:</strong>
+          Please send the <strong>exact unique amount</strong> shown below (including the last decimals). Sending a rounded or wrong amount may delay automatic verification and download unlock.
+        </div>
+                 
         <div class="pay-detail-card">
           <div style="color:#34d399; font-weight:800; margin-bottom:6px;">Send EXACT ${coin} Amount:</div>
           <div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:8px 10px; border-radius:8px; margin-bottom:8px;">
