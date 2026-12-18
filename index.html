@@ -2713,7 +2713,7 @@
                 actions.innerHTML = `
                     <button type="button" onclick="closeDetailModal(); openPaymentModal('${id}');" class="w-full inline-flex items-center justify-center gap-2 bg-[#FF500A] hover:bg-[#e04304] text-white font-extrabold text-sm py-3.5 px-6 rounded-full shadow-lg shadow-orange-500/25 transition active:scale-95">
                         <i class="fas fa-wallet"></i>
-                        <span>Payment Method (${window.escapeHTML(p.price)})</span>
+                        <span>🛒BUY NOW (${window.escapeHTML(p.price)})</span>
                     </button>
                     <div class="flex items-center gap-2 pt-1">
                         <button onclick="toggleHeart('book', '${id}'); openItemDetail('book', '${id}');" class="flex-1 py-2.5 px-3 rounded-full border ${isLiked ? 'bg-rose-50 border-rose-200 text-rose-600' : 'bg-slate-50 border-slate-200 text-slate-600'} text-xs font-bold flex items-center justify-center gap-1.5 transition">
