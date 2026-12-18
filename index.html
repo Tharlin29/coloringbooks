@@ -2397,11 +2397,6 @@
         // ==================== EXACT PAID BOOK JUMP & DEEP-LINK SYSTEM ====================
         window.jumpToPaidBook = function(bookId, customBuyUrl) {
             window.closeDetailModal();
-                if (bookId && window.productsCache[bookId] && typeof window.openGbtkCheckout === 'function') {
-    const p = window.productsCache[bookId];
-    window.openGbtkCheckout(p.title, p.price, p.downloadUrl || p.pdfUrl || "");
-    return;
-  }
         window.switchView('user');
 
             if (bookId && window.productsCache[bookId]) {
