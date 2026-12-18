@@ -2089,7 +2089,7 @@
             const p = window.productsCache[bookId];
             if (!p) return;
   if (typeof window.openGbtkCheckout === 'function') {
-    window.openGbtkCheckout(p.title, p.price, p.downloadUrl || p.pdfUrl || "");
+    window.openGbtkCheckout(p.title, p.price, p.downloadUrl || p.pdfUrl || "", p.mmkNote || "");
     return;
   }
  window.appliedPromo = null;
@@ -4980,8 +4980,9 @@ downloadUrl: rawDownloadUrl,
   let activeUniqueAmount = "0.0000";
 
   // 1) Open BUY NOW Checkout Modal
-  window.openGbtkCheckout = function(title, price, downloadUrl) {
-    activeProduct = { title, price: parseFloat(String(price).replace(/[^0-9.]/g, '')) || 0, downloadUrl: downloadUrl || "" };
+  window.openGbtkCheckout = function(title, price, downloadUrl, mmkNote) {
+  const cleanMmk = mmkNote ? String(mmkNote).trim() : "";
+  activeProduct = { title, price: parseFloat(String(price).replace(/[^0-9.]/g, '')) || 0, downloadUrl: downloadUrl || "", mmkNote: cleanMmk };
 
     document.getElementById('chkTitle').innerText = title;
     document.getElementById('chkSubtitle').innerText = `Price: $${activeProduct.price.toFixed(2)} — Select payment method:`;
@@ -5052,6 +5053,16 @@ downloadUrl: rawDownloadUrl,
           <a href="${GBTK_WALLETS.nowpay}" target="_blank" class="btn-buy-now" style="display:block; text-decoration:none;">🌐 Proceed to NOWPayments →</a>
         </div>`;
     } else if (method === 'local') {
+          } else if (method === 'local') {
+    const mmkLine = activeProduct.mmkNote
+      ? `<div style="margin-bottom:6px; color:#fde047; font-weight:700;">Amount: ${activeProduct.mmkNote}</div>`
+      : `<div style="margin-bottom:6px; color:#cbd5e1;">Amount: $${activeProduct.price.toFixed(2)}</div>`;
+    body.innerHTML = `
+      <div class="pay-detail-card">
+        <div style="color:#38bdf8; font-weight:800; margin-bottom:6px;">🇲🇲 KBZ Pay / Wave Money (Local)</div>
+        ${mmkLine}
+        <div style="margin-bottom:6px;">Account / Phone: <strong>${GBTK_WALLETS.mmPay}</strong></div>
+                 
       body.innerHTML = `
         <div class="pay-detail-card">
           <div style="color:#38bdf8; font-weight:800; margin-bottom:6px;">🇲🇲 KBZ Pay / Wave Money (Local)</div>
