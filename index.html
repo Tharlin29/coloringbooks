@@ -1584,21 +1584,34 @@
 
     <!-- ==================== FOOTER ==================== -->
     <footer class="bg-white border-t border-slate-200 py-8 mt-12">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
-            <p>© 2026 GBTK STUDIO. All digital downloads are for personal use.</p>
-            <div class="flex items-center gap-4">
-                <button type="button" onclick="openSupportModal()" class="text-slate-600 hover:text-[#FF500A] font-bold text-xs flex items-center gap-1.5 transition">
-                    <i class="fas fa-headset text-[#FF500A]"></i> <span>Customer Support</span>
-                </button>
-                <a id="footer-telegram-link" href="https://t.me/" target="_blank" rel="noopener noreferrer" class="hidden text-[#229ED9] hover:underline font-bold text-xs items-center gap-1">
-                    <i class="fab fa-telegram-plane"></i> <span>Telegram</span>
-                </a>
-                <button id="footer-admin-btn" onclick="openLoginModal()" class="text-slate-400 hover:text-slate-700 transition text-xs flex items-center gap-1.5 p-2">
-                    <i class="fas fa-lock"></i> <span>Admin Login</span>
-                </button>
-            </div>
-        </div>
-    </footer>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+    <!-- ဘယ်ဘက်: Admin Login + GBTK Logo + All digital downloads စာသား -->
+    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+      <button id="footer-admin-btn" type="button" onclick="openLoginModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition cursor-pointer">
+        <i class="fas fa-lock text-[#FF500A]"></i>
+        <span>Admin Login</span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <img src="https://ik.imagekit.io/wypbjws3i/IMG_20261218_071836.jpg?updatedAt=1797556567795" alt="GBTK STUDIO" class="h-6 w-6 rounded-md object-cover shadow-sm">
+        <span>© 2026 <strong>GBTK STUDIO</strong>. All digital downloads are for personal use.</span>
+      </div>
+    </div>
+
+    <!-- ညာဘက်: Customer Support & Telegram -->
+    <div class="flex items-center gap-4 sm:pr-28">
+      <button type="button" onclick="openSupportModal()" class="inline-flex items-center gap-1.5 text-slate-600 hover:text-[#FF500A] font-medium transition cursor-pointer">
+        <i class="fas fa-headset text-[#FF500A]"></i>
+        <span>Customer Support</span>
+      </button>
+      <a id="footer-telegram-link" href="https://t.me/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sky-600 hover:text-sky-700 font-medium transition">
+        <i class="fab fa-telegram-plane"></i>
+        <span>Telegram</span>
+      </a>
+    </div>
+  </div>
+</footer>
+
 
     <!-- ==================== ADMIN LOGIN MODAL ==================== -->
     <div id="login-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
