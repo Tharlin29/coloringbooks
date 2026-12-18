@@ -2088,8 +2088,11 @@
         window.openPaymentModal = function(bookId) {
             const p = window.productsCache[bookId];
             if (!p) return;
-
-            window.appliedPromo = null;
+  if (typeof window.openGbtkCheckout === 'function') {
+    window.openGbtkCheckout(p.title, p.price, p.downloadUrl || p.pdfUrl || "");
+    return;
+  }
+ window.appliedPromo = null;
             const activeRef = window.getActiveReferralCode();
             document.getElementById('pay-modal-book-title').innerText = `${p.title} (${p.price})`;
 
