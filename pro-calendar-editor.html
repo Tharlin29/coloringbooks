@@ -1279,34 +1279,52 @@
     }
 
 
-    function applyCustomCalTemplate(i) {
-      const t = customCalTemplates[i]; if (!t) return;
-      applyTemplateObject(t);
-    }
-
     function applyTemplateObject(t) {
-      switchCalendarStyle(t.mode || 'monthly');
-      const sheet = document.getElementById(t.mode === 'fullyear' ? 'full-year-sheet' : t.mode === 'desk-split' ? 'desk-split-sheet' : 'calendar-sheet');
+      // လက်ရှိရွေးထားတဲ့ Mode (monthly / desk-split / fullyear) အတိုင်းပဲ ဆက်ထားမယ်
+      const mode = currentStyle;
+      const sheet = document.getElementById(
+        mode === 'fullyear' ? 'full-year-sheet' :
+        mode === 'desk-split' ? 'desk-split-sheet' :
+        'calendar-sheet'
+      );
       const bodyEl = document.querySelector('#calendar-sheet .cal-body');
       const heroEl = document.getElementById('calHero');
       const bgImg = document.getElementById('hero-bg-img');
+      const fyBg = document.getElementById('fyBgImg');
+      const deskImg = document.getElementById('deskPhotoImg');
+      const deskPh = document.getElementById('deskPhotoPlaceholder');
+
       if (sheet) {
         if (t.img) {
-          if (t.mode === 'fullyear') { sheet.style.backgroundImage = `url('${t.img}')`; sheet.style.backgroundSize = 'cover'; sheet.style.backgroundPosition = 'center'; }
-          else if (t.mode === 'monthly' && bgImg) { bgImg.src = t.img; bgImg.style.display = 'block'; }
+          if (mode === 'fullyear' && fyBg) {
+            fyBg.src = t.img;
+            fyBg.style.display = 'block';
+          } else if (mode === 'desk-split' && deskImg) {
+            deskImg.src = t.img;
+            deskImg.style.display = 'block';
+            if (deskPh) deskPh.style.display = 'none';
+          } else if (mode === 'monthly' && bgImg) {
+            bgImg.src = t.img;
+            bgImg.style.display = 'block';
+          }
         } else {
-          if (bgImg && t.mode === 'monthly') bgImg.style.display = 'none';
+          if (bgImg && mode === 'monthly') bgImg.style.display = 'none';
+          if (fyBg && mode === 'fullyear') fyBg.style.display = 'none';
           const grad = `linear-gradient(135deg, ${t.bg1} 0%, ${t.bg2} 100%)`;
-          if (heroEl && t.mode === 'monthly') heroEl.style.background = grad;
+          if (heroEl && mode === 'monthly') heroEl.style.background = grad;
           else sheet.style.backgroundImage = grad;
-          if (bodyEl && t.mode === 'monthly') bodyEl.style.background = '#ffffff';
+          if (bodyEl && mode === 'monthly') bodyEl.style.background = '#ffffff';
         }
         sheet.style.color = t.textColor || '#1e293b';
       }
+
       document.getElementById('accentColor').value = t.accent || '#ec4899';
       updateCalStyles();
-      document.querySelectorAll('.cal-month-title, .fy-greeting, .fy-year-big').forEach(el => { el.style.color = t.accent || '#ec4899'; });
+      document.querySelectorAll('.cal-month-title, .fy-greeting, .fy-year-big').forEach(el => {
+        el.style.color = t.accent || '#ec4899';
+      });
     }
+
 
     function addOrUpdateCalTemplate() {
       const name = document.getElementById('calTplName').value.trim();
