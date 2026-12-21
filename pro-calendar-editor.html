@@ -43,10 +43,12 @@
       max-width: 1260px; margin: 0 auto 16px auto;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
-    .back-btn {
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .back-btn, .guide-btn {
       text-decoration: none; color: #e2e8f0; background: #1e293b; border: 1px solid #334155;
-      padding: 8px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700;
+      padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
     }
+    .guide-btn { border-color: #38bdf8; color: #7dd3fc; background: rgba(56, 189, 248, 0.12); }
     .status-pill {
       padding: 8px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 800;
       display: inline-flex; align-items: center; gap: 6px;
@@ -88,6 +90,14 @@
       background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
       color: #fff; font-family: 'Fredoka', sans-serif; font-size: 0.9rem; cursor: pointer;
     }
+    .vip-box {
+      background: rgba(16, 185, 129, 0.08); border: 1.5px solid #10b981;
+      border-radius: 14px; padding: 12px; margin: 12px 0;
+    }
+    .vip-box-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.84rem; font-weight: 800; color: #34d399; margin-bottom: 8px;
+    }
     .preview-area { display: flex; flex-direction: column; align-items: center; position: sticky; top: 16px; width: 100%; }
 
     /* === 1. Monthly Calendar Sheet (8.5x11) === */
@@ -99,7 +109,7 @@
     }
     .cal-hero {
       position: relative; width: 100%; height: 42%; overflow: hidden;
-      background: linear-gradient(135deg, #fbcfe8 0%, #ddd6fe 50%, #bae6fd 100%);
+      background: linear-gradient(135deg, #991b1b 0%, #dc2626 50%, #f59e0b 100%);
       display: flex; align-items: center; justify-content: center;
     }
     #hero-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; display: none; }
@@ -127,13 +137,13 @@
     }
     .hero-badge {
       position: absolute; bottom: 10px; right: 12px; z-index: 4;
-      background: rgba(255,255,255,0.88); color: #1e293b;
+      background: rgba(255,255,255,0.9); color: #1e293b;
       padding: 4px 12px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
       box-shadow: 0 3px 10px rgba(0,0,0,0.1);
     }
     .cal-body { flex: 1; padding: 12px 16px 14px 16px; display: flex; flex-direction: column; background: #ffffff; position: relative; z-index: 2; }
     .cal-header-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; border-bottom: 2px solid #f1f5f9; padding-bottom: 5px; }
-    .cal-month-title { font-family: 'Fredoka', sans-serif; font-size: 1.55rem; color: #ec4899; line-height: 1; }
+    .cal-month-title { font-family: 'Fredoka', sans-serif; font-size: 1.55rem; color: #b91c1c; line-height: 1; }
     .cal-year-title { font-family: 'Montserrat', sans-serif; font-size: 1.15rem; font-weight: 800; color: #64748b; }
     .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 0.65rem; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 4px; }
     .cal-grid { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
@@ -230,7 +240,7 @@
     .fy-mini-days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 0.48rem; line-height: 1.35; font-weight: 600; }
     .fy-mini-days span.wk-hdr { opacity: 0.6; font-weight: 800; }
 
-    /* === 5. Modal & Admin === */
+    /* === 5. Modals & Admin === */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88);
       backdrop-filter: blur(6px); z-index: 9999;
@@ -238,9 +248,19 @@
     }
     .modal-card {
       background: #1e293b; border: 2px solid #f59e0b; border-radius: 24px;
-      padding: 24px 20px; max-width: 440px; width: 100%; text-align: center; position: relative;
+      padding: 24px 20px; max-width: 480px; width: 100%; text-align: center; position: relative;
+      max-height: 90vh; overflow-y: auto;
     }
-    .modal-close { position: absolute; top: 12px; right: 16px; background: none; border: none; color: #94a3b8; font-size: 1.4rem; cursor: pointer; }
+    .modal-close { position: absolute; top: 12px; right: 16px; background: none; border: none; color: #94a3b8; font-size: 1.5rem; cursor: pointer; }
+    .guide-lang-switch { display: flex; justify-content: center; gap: 8px; margin: 10px 0 14px 0; }
+    .guide-lang-btn {
+      padding: 6px 14px; border-radius: 999px; border: 1px solid #475569; background: #0f172a;
+      color: #cbd5e1; font-weight: 700; font-size: 0.8rem; cursor: pointer;
+    }
+    .guide-lang-btn.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+    .guide-content { text-align: left; font-size: 0.84rem; line-height: 1.65; color: #e2e8f0; }
+    .guide-item { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .guide-item strong { color: #fde047; display: block; margin-bottom: 2px; font-size: 0.86rem; }
     .plan-box { background: rgba(245, 158, 11, 0.12); border: 1.5px solid #f59e0b; border-radius: 16px; padding: 14px; margin: 14px 0; text-align: left; }
     .plan-box ul { list-style: none; font-size: 0.82rem; color: #fef3c7; line-height: 1.65; }
     .btn-buy-pass {
@@ -259,7 +279,7 @@
     }
   </style>
 </head>
-  <body>
+<body>
   <!-- Admin Gmail Login Modal -->
   <div id="admin-login-modal" style="max-width:420px; margin:0 auto 16px auto; background:#1e293b; border:2px solid #f59e0b; border-radius:18px; padding:20px; display:none; box-shadow:0 15px 35px rgba(0,0,0,0.5);">
     <div style="text-align:center; margin-bottom:12px;">
@@ -283,7 +303,7 @@
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; border-bottom:1px solid #334155; padding-bottom:10px;">
       <div>
         <strong style="color:#34d399; font-size:1.05rem;">📅 GBTK 2027 Calendar Admin Panel</strong>
-        <p style="font-size:0.8rem; color:#cbd5e1;">Manage live pricing, payment addresses & 3D Calendar Themes.</p>
+        <p style="font-size:0.8rem; color:#cbd5e1;">Manage live pricing, payment addresses & ALL Default + Custom Calendar Templates.</p>
       </div>
       <div>
         <button onclick="generateSevenDayLink()" style="background:#10b981; color:#fff; border:none; padding:9px 14px; border-radius:10px; font-weight:700; cursor:pointer;">⚡ Generate 7-Day Pass Link</button>
@@ -310,7 +330,7 @@
       </div>
     </div>
 
-    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:10px;">
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:12px;">
       <div>
         <label style="font-size:0.75rem; color:#94a3b8;">USDT (BEP20) / BNB Address</label>
         <input type="text" id="admUsdt" placeholder="0x..." style="width:100%; padding:8px; border-radius:8px; background:#0f172a; color:#fde047; border:1px solid #475569; font-size:0.82rem;">
@@ -329,18 +349,12 @@
       </div>
     </div>
 
-    <div style="background:#0f172a; border:1px solid #334155; border-radius:12px; padding:10px; margin-bottom:10px;">
-      <div style="font-weight:800; color:#fbbf24; font-size:0.86rem; margin-bottom:6px;">🖼️ Add Custom 3D Calendar Artwork URLs</div>
-      <div style="display:grid; grid-template-columns: 1fr 1.5fr auto; gap:8px; margin-bottom:8px;">
-        <input type="text" id="newDesignName" placeholder="Theme Name (e.g. 🐐 3D Fire Goat 2027)" style="padding:8px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.8rem;">
-        <input type="text" id="newDesignImg" placeholder="Image URL (https://raw.github...)" style="padding:8px; border-radius:8px; background:#1e293b; color:#fde047; border:1px solid #475569; font-size:0.8rem;">
-        <button type="button" onclick="addCalendarDesign()" style="background:#ec4899; color:#fff; border:none; padding:8px 12px; border-radius:8px; font-weight:700; font-size:0.8rem; cursor:pointer;">+ Add</button>
-      </div>
-      <div id="adminDesignList" style="display:flex; flex-direction:column; gap:5px; max-height:150px; overflow-y:auto;"></div>
-    </div>
-
+    <!-- Add / Edit Default & Custom Styled Calendar Templates -->
     <div style="background:#0f172a; border:1.5px solid #ec4899; border-radius:12px; padding:12px; margin-bottom:12px;">
-      <div style="font-weight:800; color:#f472b6; font-size:0.88rem; margin-bottom:8px;">🗓️ Add / Edit Styled Calendar Templates</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <span style="font-weight:800; color:#f472b6; font-size:0.88rem;">🗓️ Add / Edit Styled Calendar Templates (Default + Custom)</span>
+        <button type="button" onclick="resetDefaultTemplates()" style="background:#334155; color:#fde68a; border:none; padding:5px 10px; border-radius:6px; font-size:0.72rem; cursor:pointer;">↺ Restore Default Presets</button>
+      </div>
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-bottom:8px;">
         <input type="text" id="calTplName" placeholder="Template Name (e.g. 🐐 Fire Goat CNY)" style="padding:8px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.8rem;">
         <input type="text" id="calTplImg" placeholder="Optional BG Image URL (https://...)" style="padding:8px; border-radius:8px; background:#1e293b; color:#fff; border:1px solid #475569; font-size:0.8rem;">
@@ -351,14 +365,14 @@
         </select>
       </div>
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap:8px; margin-bottom:8px; align-items:center;">
-        <div style="display:flex; align-items:center; gap:5px;"><span style="font-size:0.72rem; color:#94a3b8;">BG Top:</span><input type="color" id="calTplBg1" value="#fff1f2" style="height:30px; width:40px;"></div>
-        <div style="display:flex; align-items:center; gap:5px;"><span style="font-size:0.72rem; color:#94a3b8;">BG Bottom:</span><input type="color" id="calTplBg2" value="#fce7f3" style="height:30px; width:40px;"></div>
-        <div style="display:flex; align-items:center; gap:5px;"><span style="font-size:0.72rem; color:#94a3b8;">Accent:</span><input type="color" id="calTplAccent" value="#db2777" style="height:30px; width:40px;"></div>
+        <div style="display:flex; align-items:center; gap:5px;"><span style="font-size:0.72rem; color:#94a3b8;">BG Top:</span><input type="color" id="calTplBg1" value="#991b1b" style="height:30px; width:40px;"></div>
+        <div style="display:flex; align-items:center; gap:5px;"><span style="font-size:0.72rem; color:#94a3b8;">BG Bottom:</span><input type="color" id="calTplBg2" value="#f59e0b" style="height:30px; width:40px;"></div>
+        <div style="display:flex; align-items:center; gap:5px;"><span style="font-size:0.72rem; color:#94a3b8;">Accent:</span><input type="color" id="calTplAccent" value="#b91c1c" style="height:30px; width:40px;"></div>
         <div style="display:flex; align-items:center; gap:5px;"><span style="font-size:0.72rem; color:#94a3b8;">Grid Text:</span><input type="color" id="calTplText" value="#1e293b" style="height:30px; width:40px;"></div>
         <button type="button" id="btnSaveCalTpl" onclick="addOrUpdateCalTemplate()" style="background:#ec4899; color:#fff; border:none; padding:8px 12px; border-radius:8px; font-weight:800; font-size:0.8rem; cursor:pointer;">+ Add Template</button>
       </div>
       <input type="hidden" id="editCalTplIndex" value="-1">
-      <div id="adminCalTplList" style="display:flex; flex-direction:column; gap:6px; max-height:160px; overflow-y:auto;"></div>
+      <div id="adminCalTplList" style="display:flex; flex-direction:column; gap:6px; max-height:200px; overflow-y:auto;"></div>
     </div>
 
     <button onclick="saveAdminPromoSettings()" style="width:100%; background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:none; padding:11px; border-radius:10px; font-weight:800; cursor:pointer;">💾 Save & Publish Live Calendar Settings</button>
@@ -368,12 +382,14 @@
   <!-- Top Bar -->
   <div class="top-bar">
     <a href="index.html" class="back-btn">← Back to GBTK STUDIO</a>
-    <button type="button" onclick="document.getElementById('admin-login-modal').style.display='block'" style="background:#1e293b; color:#fbbf24; border:1px solid #f59e0b; padding:7px 12px; border-radius:999px; font-size:0.78rem; font-weight:700; cursor:pointer;">🔐 Admin</button>
-    <div id="passStatusBadge" class="status-pill status-free" onclick="openUpgradeModal('single')">
-      📅 Free Preview — Remove Watermark ($3.00 / 7-Day Pass)
+    <div class="top-actions">
+      <button type="button" class="guide-btn" onclick="openGuideModal()">📖 Guide (EN / MM)</button>
+      <button type="button" onclick="document.getElementById('admin-login-modal').style.display='block'" style="background:#1e293b; color:#fbbf24; border:1px solid #f59e0b; padding:7px 12px; border-radius:999px; font-size:0.78rem; font-weight:700; cursor:pointer;">🔐 Admin</button>
+      <div id="passStatusBadge" class="status-pill status-free" onclick="openUpgradeModal()">
+        📅 Free Preview — Remove Watermark ($3.00 / 7-Day Pass)
+      </div>
     </div>
   </div>
-
   <div class="workspace">
     <!-- Left Controls -->
     <div class="controls">
@@ -388,7 +404,27 @@
         </select>
       </div>
 
-      <div id="customCalTemplateBar" style="display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 12px 0;"></div>
+      <!-- Admin Managed Templates Bar -->
+      <div style="font-size:0.75rem; color:#94a3b8; font-weight:700; margin-bottom:4px;">Studio Templates (Click to Apply):</div>
+      <div id="customCalTemplateBar" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
+
+      <!-- VIP Local Storage Custom Template Box -->
+      <div id="vipCustomTplBox" class="vip-box" style="display:none;">
+        <div class="vip-box-header">
+          <span>⭐ VIP Local Custom Templates (Saved on Your Device)</span>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:6px;">
+          <input type="text" id="vipTplName" placeholder="My Template Name" style="padding:7px 9px; border-radius:8px; background:#0f172a; color:#fff; border:1px solid #334155; font-size:0.78rem;">
+          <input type="text" id="vipTplImg" placeholder="BG Image URL (Optional)" style="padding:7px 9px; border-radius:8px; background:#0f172a; color:#fde047; border:1px solid #334155; font-size:0.78rem;">
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr auto; gap:6px; align-items:center; margin-bottom:8px;">
+          <div style="display:flex; align-items:center; gap:4px;"><span style="font-size:0.68rem; color:#cbd5e1;">BG1</span><input type="color" id="vipTplBg1" value="#fdf2f8" style="height:26px;"></div>
+          <div style="display:flex; align-items:center; gap:4px;"><span style="font-size:0.68rem; color:#cbd5e1;">BG2</span><input type="color" id="vipTplBg2" value="#e0e7ff" style="height:26px;"></div>
+          <div style="display:flex; align-items:center; gap:4px;"><span style="font-size:0.68rem; color:#cbd5e1;">Accent</span><input type="color" id="vipTplAccent" value="#ec4899" style="height:26px;"></div>
+          <button type="button" onclick="saveVipLocalTemplate()" style="background:#10b981; color:#fff; border:none; padding:6px 10px; border-radius:8px; font-weight:800; font-size:0.75rem; cursor:pointer;">+ Save</button>
+        </div>
+        <div id="vipTplList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
 
       <div id="fullYearControls" style="display:none; background:rgba(15,23,42,0.65); border:1px solid #334155; border-radius:12px; padding:10px; margin-bottom:12px;">
         <div class="row-2" style="margin-bottom:8px;">
@@ -452,18 +488,6 @@
             <option value="mon">Monday First (UK/EU)</option>
           </select>
         </div>
-      </div>
-
-      <div class="form-group">
-        <label>Header Artwork Theme (Monthly View)</label>
-        <select id="themeSelect" onchange="applyTheme(this.value)">
-          <option value="firegoat">🐐 2027 Fire Goat (CNY Red & Gold)</option>
-          <option value="pastel">🦄 Pastel Rainbow & Clouds</option>
-          <option value="gold">✨ Luxury Gold & Champagne</option>
-          <option value="botanical">🌿 Sage Botanical Minimal</option>
-          <option value="ocean">🌊 Soft Ocean & Sky</option>
-          <option value="berry">🍓 Strawberry Cream Pink</option>
-        </select>
       </div>
 
       <div class="row-2">
@@ -532,7 +556,7 @@
             <option value="'Montserrat', sans-serif">Montserrat (Modern)</option>
           </select>
         </div>
-        <div class="form-group"><label>Accent Color</label><input type="color" id="accentColor" value="#ec4899" oninput="updateCalStyles()"></div>
+        <div class="form-group"><label>Accent Color</label><input type="color" id="accentColor" value="#b91c1c" oninput="updateCalStyles()"></div>
         <div class="form-group"><label>Year & Header Color</label><input type="color" id="yearColor" value="#64748b" oninput="updateCalStyles()"></div>
       </div>
 
@@ -543,7 +567,6 @@
     </div>
     <!-- Right Preview Area -->
     <div class="preview-area">
-      <!-- 1. Monthly Page Sheet -->
       <div id="calendar-sheet">
         <div id="watermark-layer" class="watermark-layer">
           <div class="wm-line">GBTK STUDIO PREVIEW</div>
@@ -566,7 +589,6 @@
         </div>
       </div>
 
-      <!-- 2. Desk Calendar Split Sheet -->
       <div id="desk-split-sheet">
         <div id="desk-watermark-layer" class="watermark-layer">
           <div class="wm-line">GBTK STUDIO PREVIEW</div>
@@ -594,7 +616,6 @@
         </div>
       </div>
 
-      <!-- 3. 2027 Full-Year 12-Month Poster Sheet -->
       <div id="full-year-sheet" class="fy-firegoat">
         <div id="fy-watermark-layer" class="watermark-layer">
           <div class="wm-line">GBTK STUDIO PREVIEW</div>
@@ -626,17 +647,46 @@
     </div>
   </div>
 
+  <!-- Bilingual User Guide Modal (EN / MM) -->
+  <div id="guideModal" class="modal-backdrop">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeGuideModal()">×</button>
+      <h3 style="font-family:'Fredoka',sans-serif; color:#38bdf8; font-size:1.3rem;">📖 Complete User Guide</h3>
+      <div class="guide-lang-switch">
+        <button type="button" id="btnGuideEN" class="guide-lang-btn active" onclick="setGuideLang('en')">🇬🇧 English</button>
+        <button type="button" id="btnGuideMM" class="guide-lang-btn" onclick="setGuideLang('mm')">🇲🇲 မြန်မာ</button>
+      </div>
+      <div id="guideContentEN" class="guide-content">
+        <div class="guide-item"><strong>1. Calendar Type or Style</strong>Switch between <em>Monthly Page (8.5"x11")</em> for wall printing, <em>2027 12-Month Poster</em> for a full-year overview, or <em>Desk Calendar (Split 01–12)</em> for tabletop displays.</div>
+        <div class="guide-item"><strong>2. Studio Templates & VIP Local Templates</strong>Click any Studio Template pill to instantly apply colors and layouts. If you have an active <strong>7-Day VIP Pass</strong>, the green VIP box appears—allowing you to create and save your own custom templates locally on your device!</div>
+        <div class="guide-item"><strong>3. Upload Photos & AI Background Removal</strong>Upload a top banner image or a child/family photo. Tap <em>✂️ Remove BG</em> to automatically cut out the photo background with AI and place your subject cleanly in the banner.</div>
+        <div class="guide-item"><strong>4. Photo Shapes, Size & Position</strong>Choose Circle, Heart, Square, Arch, Full Banner, or Cutout mode. Use the sliders to resize and move your photo left/right (X) or up/down (Y).</div>
+        <div class="guide-item"><strong>5. Birthday & Event Notes</strong>Tap directly on any date cell in Monthly View to add custom birthdays, anniversaries, or notes. Notes are saved automatically in your browser.</div>
+        <div class="guide-item"><strong>6. Download Printable & Phone Wallpaper</strong>Tap <em>Download Printable Calendar (300 DPI)</em> for high-resolution printing, or <em>Download Phone Lock-Screen Wallpaper (9:16)</em> for your mobile screen. Active VIP Pass removes all watermarks.</div>
+      </div>
+      <div id="guideContentMM" class="guide-content" style="display:none;">
+        <div class="guide-item"><strong>၁။ ပြက္ခဒိန် ပုံစံ ရွေးချယ်ခြင်း (Calendar Type or Style)</strong>နံရံကပ် Print ထုတ်ရန် <em>Monthly Page (8.5"x11")</em>၊ ၁၂ လလုံး တစ်မျက်နှာတည်း ကြည့်ရန် <em>2027 12-Month Poster</em> နှင့် စားပွဲတင် ပြက္ခဒိန်အတွက် <em>Desk Calendar (Split 01–12)</em> ကို ရွေးချယ်နိုင်ပါသည်။</div>
+        <div class="guide-item"><strong>၂။ Studio Templates နှင့် VIP ကိုယ်ပိုင် Template သိမ်းဆည်းခြင်း</strong>အသင့်ပါဝင်သော Studio Template များကို တစ်ချက်နှိပ်ရုံဖြင့် အသုံးပြုနိုင်ပါသည်။ <strong>7-Day VIP Pass</strong> ဝယ်ယူထားသူများအတွက် အစိမ်းရောင် VIP Box ပေါ်လာမည်ဖြစ်ပြီး မိမိစိတ်ကြိုက် BG အရောင်၊ Accent အရောင်နှင့် Image URL များဖြင့် ကိုယ်ပိုင် Template များကို မိမိဖုန်း/ကွန်ပျူတာ (Local Storage) ထဲတွင် သိမ်းဆည်းအသုံးပြုနိုင်ပါသည်။</div>
+        <div class="guide-item"><strong>၃။ ဓာတ်ပုံတင်ခြင်းနှင့် AI နောက်ခံဖျက်ခြင်း (Remove BG)</strong>Banner နောက်ခံပုံနှင့် မိသားစု/ကလေး ဓာတ်ပုံများကို တင်နိုင်ပါသည်။ <em>✂️ Remove BG</em> ခလုတ်ကို နှိပ်ပါက AI စနစ်ဖြင့် ဓာတ်ပုံနောက်ခံကို အလိုအလျောက် ဖျက်ပေးမည်ဖြစ်သည်။</div>
+        <div class="guide-item"><strong>၄။ ဓာတ်ပုံ ပုံသဏ္ဍာန်၊ အရွယ်အစားနှင့် နေရာချိန်ညှိခြင်း</strong>Circle, Heart, Square, Arch, Full Banner နှင့် Cutout ပုံစံများ ရွေးချယ်နိုင်ပြီး Slider များဖြင့် အရွယ်အစားနှင့် ဘယ်/ညာ (X)၊ အပေါ်/အောက် (Y) နေရာရွှေ့နိုင်ပါသည်။</div>
+        <div class="guide-item"><strong>၅။ မွေးနေ့နှင့် မှတ်စုများ ထည့်သွင်းခြင်း</strong>Monthly View ရှိ မည်သည့် ရက်စွဲအကွက်ကိုမဆို တိုက်ရိုက်နှိပ်၍ မွေးနေ့၊ အမှတ်တရနေ့နှင့် မှတ်စုများ ရေးထည့်နိုင်ပါသည်။ Browser ထဲတွင် အလိုအလျောက် သိမ်းပေးထားပါသည်။</div>
+        <div class="guide-item"><strong>၆။ Download ဆွဲယူခြင်း (300 DPI Print & Wallpaper)</strong>အရည်အသွေးမြင့် Print ထုတ်ရန် <em>Download Printable Calendar (300 DPI)</em> ကိုနှိပ်ပါ။ ဖုန်း Lock-Screen အဖြစ် သုံးရန် <em>Download Phone Lock-Screen Wallpaper (9:16)</em> ကိုနှိပ်ပါ။ VIP Pass ရှိပါက Watermark မပါဘဲ ဒေါင်းလုဒ်ဆွဲနိုင်ပါသည်။</div>
+      </div>
+    </div>
+  </div>
+
   <!-- Upgrade Modal -->
   <div id="upgradeModal" class="modal-backdrop">
-    <div class="modal-card" style="max-height:92vh; overflow-y:auto;">
+    <div class="modal-card">
       <button class="modal-close" onclick="closeUpgradeModal()">×</button>
       <h3 style="font-family:'Fredoka',sans-serif; color:#fbbf24; font-size:1.35rem; margin-bottom:6px;">📅 Your 2027 Calendar Looks Amazing!</h3>
-      <p style="font-size:0.85rem; color:#cbd5e1;">Unlock <strong>Zero Watermark</strong> 300 DPI printable calendars for all 12 months ($3.00 one-time):</p>
+      <p style="font-size:0.85rem; color:#cbd5e1;">Unlock <strong>Zero Watermark</strong> 300 DPI printable calendars & <strong>VIP Local Custom Templates</strong> ($3.00 one-time):</p>
       <div id="step-plan-info">
         <div class="plan-box">
           <div style="font-weight:800; color:#fbbf24; font-size:0.95rem; margin-bottom:6px;">📅 7-Day Calendar Pass — $3.00 (One-Time)</div>
           <ul>
             <li>✅ <strong>Zero Watermark</strong> 8.5"x11" Print & Phone Wallpapers</li>
+            <li>✅ Save & manage your own <strong>Custom Templates (Local Storage)</strong></li>
             <li>✅ Create & download all <strong>12 Months of 2027</strong></li>
             <li>✅ Unlimited edits & AI photo cutouts for <strong>7 Full Days</strong></li>
           </ul>
@@ -675,16 +725,24 @@
     let pendingExportType = 'single';
     let currentStyle = 'monthly';
     let customNotes = JSON.parse(localStorage.getItem('gbtk_cal_2027_notes') || '{}');
-    let customDesigns = [];
-    let customCalTemplates = [];
+    let vipLocalTemplates = JSON.parse(localStorage.getItem('gbtk_vip_cal_templates') || '[]');
     let mainUploadedPhoto = '';
     let secondUploadedPhoto = '';
 
+    const DEFAULT_CAL_TEMPLATES = [
+      { name: '🐐 2027 Fire Goat', img: '', mode: 'monthly', bg1: '#991b1b', bg2: '#f59e0b', accent: '#b91c1c', textColor: '#1e293b' },
+      { name: '🦄 Pastel Rainbow', img: '', mode: 'monthly', bg1: '#fbcfe8', bg2: '#bae6fd', accent: '#ec4899', textColor: '#1e293b' },
+      { name: '✨ Luxury Gold', img: '', mode: 'monthly', bg1: '#fef3c7', bg2: '#f59e0b', accent: '#b45309', textColor: '#1e293b' },
+      { name: '🌿 Sage Botanical', img: '', mode: 'monthly', bg1: '#dcfce7', bg2: '#86efac', accent: '#15803d', textColor: '#1e293b' },
+      { name: '🌊 Soft Ocean', img: '', mode: 'monthly', bg1: '#e0f2fe', bg2: '#7dd3fc', accent: '#0284c7', textColor: '#1e293b' },
+      { name: '🍓 Berry Cream', img: '', mode: 'monthly', bg1: '#ffe4e6', bg2: '#fda4af', accent: '#e11d48', textColor: '#1e293b' }
+    ];
+    let customCalTemplates = [...DEFAULT_CAL_TEMPLATES];
+
     const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const RAINBOW_MONTH_COLORS = [
-      '#f59e0b', '#65a30d', '#14b8a6', '#c084fc',
-      '#f43f5e', '#f97316', '#16a34a', '#0284c7',
-      '#7e22ce', '#dc2626', '#1e3a8a', '#6b21a8'
+      '#f59e0b', '#65a30d', '#14b8a6', '#c084fc', '#f43f5e', '#f97316',
+      '#16a34a', '#0284c7', '#7e22ce', '#dc2626', '#1e3a8a', '#6b21a8'
     ];
     const HOLIDAYS_2027 = {
       '0-1': "New Year's Day", '0-18': "MLK Jr. Day", '1-6': "Lunar New Year 🐐",
@@ -694,6 +752,15 @@
       '9-31': "Halloween 🎃", '10-11': "Veterans Day", '10-25': "Thanksgiving",
       '11-25': "Christmas Day 🎄", '11-31': "New Year's Eve"
     };
+
+    function openGuideModal() { document.getElementById('guideModal').style.display = 'flex'; }
+    function closeGuideModal() { document.getElementById('guideModal').style.display = 'none'; }
+    function setGuideLang(lang) {
+      document.getElementById('btnGuideEN').classList.toggle('active', lang === 'en');
+      document.getElementById('btnGuideMM').classList.toggle('active', lang === 'mm');
+      document.getElementById('guideContentEN').style.display = (lang === 'en') ? 'block' : 'none';
+      document.getElementById('guideContentMM').style.display = (lang === 'mm') ? 'block' : 'none';
+    }
 
     function openUpgradeModal() { document.getElementById('upgradeModal').style.display = 'flex'; }
     function switchModalPay(val) {
@@ -715,7 +782,9 @@
       const savedExp = parseInt(localStorage.getItem('gbtk_cal_pass_exp') || '0', 10);
       if (savedExp > Date.now()) activateSevenDayPass(savedExp);
 
-      applyTheme('firegoat');
+      renderCustomCalButtons();
+      renderAdminCalTplList();
+      renderVipLocalTemplates();
       renderAllActive();
       loadLivePromoSettings();
     });
@@ -726,9 +795,7 @@
       const url = `${window.location.origin}${window.location.pathname}?pass=${encoded}`;
       const box = document.getElementById('generated-link-box');
       const input = document.getElementById('magicLinkOutput');
-      box.style.display = 'block';
-      input.value = url;
-      input.select();
+      box.style.display = 'block'; input.value = url; input.select();
       navigator.clipboard?.writeText(url);
     }
 
@@ -752,7 +819,45 @@
       const badge = document.getElementById('passStatusBadge');
       badge.className = 'status-pill status-pro';
       badge.onclick = null;
-      badge.innerText = `📅 7-Day Calendar Pass Active (${d}d ${h}h left)`;
+      badge.innerText = `📅 7-Day VIP Pass Active (${d}d ${h}h left)`;
+      document.getElementById('vipCustomTplBox').style.display = 'block';
+    }
+
+    /* VIP Local Storage Custom Templates */
+    function saveVipLocalTemplate() {
+      if (!isPassActive) return alert('Active 7-Day VIP Pass required to save custom templates locally.');
+      const name = document.getElementById('vipTplName').value.trim();
+      if (!name) return alert('Please enter a name for your custom template.');
+      const item = {
+        name,
+        img: document.getElementById('vipTplImg').value.trim(),
+        bg1: document.getElementById('vipTplBg1').value,
+        bg2: document.getElementById('vipTplBg2').value,
+        accent: document.getElementById('vipTplAccent').value,
+        mode: currentStyle,
+        textColor: '#1e293b'
+      };
+      vipLocalTemplates.push(item);
+      localStorage.setItem('gbtk_vip_cal_templates', JSON.stringify(vipLocalTemplates));
+      document.getElementById('vipTplName').value = '';
+      document.getElementById('vipTplImg').value = '';
+      renderVipLocalTemplates();
+    }
+
+    function deleteVipLocalTemplate(i) {
+      vipLocalTemplates.splice(i, 1);
+      localStorage.setItem('gbtk_vip_cal_templates', JSON.stringify(vipLocalTemplates));
+      renderVipLocalTemplates();
+    }
+
+    function renderVipLocalTemplates() {
+      const el = document.getElementById('vipTplList');
+      if (!el) return;
+      el.innerHTML = vipLocalTemplates.map((t, i) => `
+        <div style="display:inline-flex; align-items:center; gap:4px; background:linear-gradient(135deg,${t.bg1},${t.bg2}); border:1.5px solid ${t.accent}; border-radius:999px; padding:3px 8px;">
+          <button type="button" onclick='applyTemplateObject(${JSON.stringify(t)})' style="background:none; border:none; font-weight:800; font-size:0.74rem; color:#0f172a; cursor:pointer;">${t.name}</button>
+          <button type="button" onclick="deleteVipLocalTemplate(${i})" style="background:#ef4444; color:#fff; border:none; border-radius:50%; width:15px; height:15px; font-size:0.62rem; line-height:1; cursor:pointer;">×</button>
+        </div>`).join('');
     }
 
     function switchCalendarStyle(mode) {
@@ -766,25 +871,18 @@
       renderAllActive();
     }
 
-    function renderAllActive() {
-      renderCalendar();
-      renderDeskSplit();
-      renderFullYear2027();
-    }
+    function renderAllActive() { renderCalendar(); renderDeskSplit(); renderFullYear2027(); }
 
     function renderCalendar() {
       const m = parseInt(document.getElementById('monthSelect').value, 10);
       const startMon = document.getElementById('weekStart').value === 'mon';
       const showHol = document.getElementById('showHolidays').value === 'yes';
-
       document.getElementById('outMonth').innerText = MONTHS[m];
       const daysHeader = startMon ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
       document.getElementById('calWeekdays').innerHTML = daysHeader.map(d => `<div>${d}</div>`).join('');
-
       const firstDay = new Date(2027, m, 1).getDay();
       const offset = startMon ? (firstDay === 0 ? 6 : firstDay - 1) : firstDay;
       const daysInMonth = new Date(2027, m + 1, 0).getDate();
-
       let html = '';
       for (let i = 0; i < offset; i++) html += `<div class="cal-cell empty"></div>`;
       for (let d = 1; d <= daysInMonth; d++) {
@@ -803,78 +901,43 @@
       const startMon = document.getElementById('weekStart').value === 'mon';
       document.getElementById('deskMonthNum').innerText = String(m + 1).padStart(2, '0');
       document.getElementById('deskMonthName').innerText = MONTHS[m];
-
       const daysHeader = startMon ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
       const firstDay = new Date(2027, m, 1).getDay();
       const offset = startMon ? (firstDay === 0 ? 6 : firstDay - 1) : firstDay;
       const daysInMonth = new Date(2027, m + 1, 0).getDate();
-
       let gridHtml = daysHeader.map(d => `<div class="day-head">${d}</div>`).join('');
       for (let i = 0; i < offset; i++) gridHtml += `<div></div>`;
       for (let d = 1; d <= daysInMonth; d++) gridHtml += `<div class="day-val">${d}</div>`;
       document.getElementById('deskCalGrid').innerHTML = gridHtml;
-
-      const dImg = document.getElementById('deskPhotoImg');
-      const dPh = document.getElementById('deskPhotoPlaceholder');
-      if (mainUploadedPhoto) {
-        dImg.src = mainUploadedPhoto; dImg.style.display = 'block'; dPh.style.display = 'none';
-      } else {
-        dImg.style.display = 'none'; dPh.style.display = 'block';
-      }
+      const dImg = document.getElementById('deskPhotoImg'), dPh = document.getElementById('deskPhotoPlaceholder');
+      if (mainUploadedPhoto) { dImg.src = mainUploadedPhoto; dImg.style.display = 'block'; dPh.style.display = 'none'; }
+      else { dImg.style.display = 'none'; dPh.style.display = 'block'; }
     }
 
     function renderFullYear2027() {
-      const sheet = document.getElementById('full-year-sheet');
-      const inner = document.getElementById('fyInnerContainer');
-      const theme = document.getElementById('fyThemeSelect').value;
-      const orient = document.getElementById('fyOrientSelect').value;
+      const sheet = document.getElementById('full-year-sheet'), inner = document.getElementById('fyInnerContainer');
+      const theme = document.getElementById('fyThemeSelect').value, orient = document.getElementById('fyOrientSelect').value;
       const photoCount = document.getElementById('fyPhotoCount').value;
-
-      sheet.className = theme;
-      inner.className = 'fy-inner ' + orient;
-
-      const heroBg = document.getElementById('hero-bg-img');
-      const fyBg = document.getElementById('fyBgImg');
+      sheet.className = theme; inner.className = 'fy-inner ' + orient;
+      const heroBg = document.getElementById('hero-bg-img'), fyBg = document.getElementById('fyBgImg');
       if (heroBg && fyBg) {
-        if (heroBg.style.display !== 'none' && heroBg.src && !heroBg.src.endsWith('.html')) {
-          fyBg.src = heroBg.src; fyBg.style.display = 'block';
-        } else {
-          fyBg.style.display = 'none';
-        }
+        if (heroBg.style.display !== 'none' && heroBg.src && !heroBg.src.endsWith('.html')) { fyBg.src = heroBg.src; fyBg.style.display = 'block'; }
+        else fyBg.style.display = 'none';
       }
-
-      const p1 = document.getElementById('fyPhoto1');
-      const p1Ph = document.getElementById('fyPhoto1Placeholder');
-      if (mainUploadedPhoto) {
-        p1.src = mainUploadedPhoto; p1.style.display = 'block'; if (p1Ph) p1Ph.style.display = 'none';
-      } else {
-        p1.style.display = 'none'; if (p1Ph) p1Ph.style.display = 'block';
-      }
-
-      const p2 = document.getElementById('fyPhoto2');
-      const p2Ph = document.getElementById('fyPhoto2Placeholder');
+      const p1 = document.getElementById('fyPhoto1'), p1Ph = document.getElementById('fyPhoto1Placeholder');
+      if (mainUploadedPhoto) { p1.src = mainUploadedPhoto; p1.style.display = 'block'; if (p1Ph) p1Ph.style.display = 'none'; }
+      else { p1.style.display = 'none'; if (p1Ph) p1Ph.style.display = 'block'; }
+      const p2 = document.getElementById('fyPhoto2'), p2Ph = document.getElementById('fyPhoto2Placeholder');
       const activeP2 = secondUploadedPhoto || mainUploadedPhoto;
-      if (activeP2) {
-        p2.src = activeP2; p2.style.display = 'block'; if (p2Ph) p2Ph.style.display = 'none';
-      } else {
-        p2.style.display = 'none'; if (p2Ph) p2Ph.style.display = 'block';
-      }
-
-      const photosBox = document.getElementById('fyPhotosBox');
-      const p2Slot = document.getElementById('fyPhoto2Slot');
-      const p2Row = document.getElementById('fySecondPhotoRow');
-      if (photoCount === '2') {
-        photosBox.classList.add('two-photos'); p2Slot.style.display = 'flex'; p2Row.style.display = 'block';
-      } else {
-        photosBox.classList.remove('two-photos'); p2Slot.style.display = 'none'; p2Row.style.display = 'none';
-      }
-
+      if (activeP2) { p2.src = activeP2; p2.style.display = 'block'; if (p2Ph) p2Ph.style.display = 'none'; }
+      else { p2.style.display = 'none'; if (p2Ph) p2Ph.style.display = 'block'; }
+      const photosBox = document.getElementById('fyPhotosBox'), p2Slot = document.getElementById('fyPhoto2Slot'), p2Row = document.getElementById('fySecondPhotoRow');
+      if (photoCount === '2') { photosBox.classList.add('two-photos'); p2Slot.style.display = 'flex'; p2Row.style.display = 'block'; }
+      else { photosBox.classList.remove('two-photos'); p2Slot.style.display = 'none'; p2Row.style.display = 'none'; }
       document.getElementById('outFyGreeting').innerText = document.getElementById('fyGreetingInput').value || 'Happy New Year';
       const badgeInput = document.getElementById('inBadge');
-      const famRaw = badgeInput ? badgeInput.value.replace(/•\s*2027/i, '').trim() : 'THE MILLER FAMILY';
-      document.getElementById('outFyFamily').innerText = famRaw || 'THE MILLER FAMILY';
+      document.getElementById('outFyFamily').innerText = (badgeInput ? badgeInput.value.replace(/•\s*2027/i, '').trim() : '') || 'THE MILLER FAMILY';
       document.getElementById('outFyMembers').innerText = document.getElementById('fyMembersInput').value || '';
-
       const startMon = document.getElementById('weekStart').value === 'mon';
       const dayHdrs = startMon ? ['M','T','W','T','F','S','S'] : ['S','M','T','W','T','F','S'];
       let allHtml = '';
@@ -893,8 +956,7 @@
 
     function editDateNote(m, d) {
       const key = `${m}-${d}`;
-      const current = customNotes[key] || HOLIDAYS_2027[key] || '';
-      const val = prompt(`Add Birthday or Event for ${MONTHS[m]} ${d}, 2027 (leave blank to clear):`, current);
+      const val = prompt(`Add Birthday or Event for ${MONTHS[m]} ${d}, 2027 (leave blank to clear):`, customNotes[key] || HOLIDAYS_2027[key] || '');
       if (val === null) return;
       customNotes[key] = val.trim();
       localStorage.setItem('gbtk_cal_2027_notes', JSON.stringify(customNotes));
@@ -914,38 +976,6 @@
       renderFullYear2027();
     }
 
-    function applyTheme(val) {
-      const hero = document.getElementById('calHero');
-      const img = document.getElementById('hero-bg-img');
-      if (val.startsWith('custom_')) {
-        const item = customDesigns[parseInt(val.replace('custom_', ''), 10)];
-        if (item) { img.src = item.img; img.style.display = 'block'; }
-        renderFullYear2027(); return;
-      }
-      img.style.display = 'none';
-      if (val === 'firegoat') {
-        hero.style.background = 'linear-gradient(135deg, #991b1b 0%, #dc2626 50%, #f59e0b 100%)';
-        document.getElementById('accentColor').value = '#b91c1c';
-      } else if (val === 'pastel') {
-        hero.style.background = 'linear-gradient(135deg, #fbcfe8 0%, #ddd6fe 50%, #bae6fd 100%)';
-        document.getElementById('accentColor').value = '#ec4899';
-      } else if (val === 'gold') {
-        hero.style.background = 'linear-gradient(135deg, #fef3c7 0%, #fde68a 50%, #f59e0b 100%)';
-        document.getElementById('accentColor').value = '#b45309';
-      } else if (val === 'botanical') {
-        hero.style.background = 'linear-gradient(135deg, #dcfce7 0%, #bbf7d0 50%, #86efac 100%)';
-        document.getElementById('accentColor').value = '#15803d';
-      } else if (val === 'ocean') {
-        hero.style.background = 'linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #7dd3fc 100%)';
-        document.getElementById('accentColor').value = '#0284c7';
-      } else if (val === 'berry') {
-        hero.style.background = 'linear-gradient(135deg, #ffe4e6 0%, #fecdd3 50%, #fda4af 100%)';
-        document.getElementById('accentColor').value = '#e11d48';
-      }
-      updateCalStyles();
-      renderFullYear2027();
-    }
-
     function updateCalStyles() {
       const accent = document.getElementById('accentColor').value;
       const yearCol = document.getElementById('yearColor').value;
@@ -954,14 +984,10 @@
       mTitle.style.color = accent;
       document.getElementById('outYear').style.color = yearCol;
       document.querySelectorAll('.cal-cell.weekend .day-num').forEach(el => el.style.color = accent);
-
-      const wrap = document.getElementById('cal-photo-wrap');
-      const img = document.getElementById('cal-img');
+      const wrap = document.getElementById('cal-photo-wrap'), img = document.getElementById('cal-img');
       const sz = parseInt(document.getElementById('photoSize').value, 10);
       const shape = document.getElementById('photoShape') ? document.getElementById('photoShape').value : 'circle';
-
-      wrap.className = '';
-      img.style.width = '100%'; img.style.height = '100%';
+      wrap.className = ''; img.style.width = '100%'; img.style.height = '100%';
       if (shape === 'full') { wrap.classList.add('shape-full'); return; }
       else if (shape === 'cutout') { wrap.classList.add('cutout-mode'); img.style.width = (sz * 1.25) + 'px'; img.style.height = 'auto'; }
       else {
@@ -978,30 +1004,20 @@
     }
 
     function uploadHeroBg(e) {
-      const file = e.target.files[0]; if (!file) return;
-      const r = new FileReader();
-      r.onload = ev => { const img = document.getElementById('hero-bg-img'); img.src = ev.target.result; img.style.display = 'block'; renderFullYear2027(); };
-      r.readAsDataURL(file);
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = ev => { const img = document.getElementById('hero-bg-img'); img.src = ev.target.result; img.style.display = 'block'; renderFullYear2027(); }; r.readAsDataURL(f);
     }
-
     function uploadCalPhoto(e) {
-      const file = e.target.files[0]; if (!file) return;
-      const r = new FileReader();
-      r.onload = ev => {
-        mainUploadedPhoto = ev.target.result;
-        document.getElementById('cal-img').src = mainUploadedPhoto;
-        const wrap = document.getElementById('cal-photo-wrap');
-        wrap.classList.remove('cutout-mode'); wrap.style.display = 'block';
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = ev => {
+        mainUploadedPhoto = ev.target.result; document.getElementById('cal-img').src = mainUploadedPhoto;
+        const wrap = document.getElementById('cal-photo-wrap'); wrap.classList.remove('cutout-mode'); wrap.style.display = 'block';
         updateCalStyles(); renderDeskSplit(); renderFullYear2027();
-      };
-      r.readAsDataURL(file);
+      }; r.readAsDataURL(f);
     }
-
     function uploadSecondCalPhoto(e) {
-      const file = e.target.files[0]; if (!file) return;
-      const r = new FileReader();
-      r.onload = ev => { secondUploadedPhoto = ev.target.result; renderFullYear2027(); };
-      r.readAsDataURL(file);
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = ev => { secondUploadedPhoto = ev.target.result; renderFullYear2027(); }; r.readAsDataURL(f);
     }
 
     let imglyRemoveBgFn = null;
@@ -1010,80 +1026,46 @@
         const img = new Image(); img.crossOrigin = 'anonymous';
         img.onload = () => {
           let w = img.width, h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-            else { w = Math.round(w * maxDim / h); h = maxDim; }
-          }
-          const c = document.createElement('canvas'); c.width = w; c.height = h;
-          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          if (w > maxDim || h > maxDim) { if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; } else { w = Math.round(w * maxDim / h); h = maxDim; } }
+          const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
           c.toBlob(b => b ? resolve(b) : reject(new Error('Resize failed')), 'image/jpeg', 0.9);
-        };
-        img.onerror = () => reject(new Error('Load failed'));
-        img.src = src;
+        }; img.onerror = () => reject(new Error('Load failed')); img.src = src;
       });
     }
 
     async function removeCalPhotoBackground() {
-      const calImg = document.getElementById('cal-img');
-      const btn = document.getElementById('btnRemoveCalBg');
-      const status = document.getElementById('bgRemoveStatus');
+      const calImg = document.getElementById('cal-img'), btn = document.getElementById('btnRemoveCalBg'), status = document.getElementById('bgRemoveStatus');
       if (!mainUploadedPhoto) return alert('Please upload a child or family photo first!');
-      btn.disabled = true; btn.innerText = '⏳ HD Cutout...';
-      status.style.display = 'block'; status.style.color = '#fbbf24'; status.innerText = 'Preparing HD image & AI model...';
+      btn.disabled = true; btn.innerText = '⏳ HD Cutout...'; status.style.display = 'block'; status.style.color = '#fbbf24'; status.innerText = 'Preparing HD image & AI model...';
       try {
-        const origImg = new Image();
-        await new Promise((res, rej) => { origImg.onload = res; origImg.onerror = rej; origImg.src = mainUploadedPhoto; });
+        const origImg = new Image(); await new Promise((res, rej) => { origImg.onload = res; origImg.onerror = rej; origImg.src = mainUploadedPhoto; });
         const resizedBlob = await resizeImageForAI(mainUploadedPhoto, 768);
-        if (!imglyRemoveBgFn) {
-          const mod = await import('https://esm.sh/@imgly/background-removal@1.4.5');
-          imglyRemoveBgFn = mod.removeBackground || mod.default;
-        }
-        const blob = await imglyRemoveBgFn(resizedBlob, {
-          model: 'medium',
-          progress: (key, cur, tot) => {
-            if (tot > 0) status.innerText = key.includes('fetch') ? `Downloading AI: ${Math.round((cur/tot)*100)}%` : `Cutting out HD: ${Math.round((cur/tot)*100)}%`;
-          }
-        });
-        const maskUrl = URL.createObjectURL(blob);
-        const maskImg = new Image();
-        await new Promise((res, rej) => { maskImg.onload = res; maskImg.onerror = rej; maskImg.src = maskUrl; });
+        if (!imglyRemoveBgFn) { const mod = await import('https://esm.sh/@imgly/background-removal@1.4.5'); imglyRemoveBgFn = mod.removeBackground || mod.default; }
+        const blob = await imglyRemoveBgFn(resizedBlob, { model: 'medium', progress: (key, cur, tot) => { if (tot > 0) status.innerText = key.includes('fetch') ? `Downloading AI: ${Math.round((cur/tot)*100)}%` : `Cutting out HD: ${Math.round((cur/tot)*100)}%`; } });
+        const maskUrl = URL.createObjectURL(blob), maskImg = new Image(); await new Promise((res, rej) => { maskImg.onload = res; maskImg.onerror = rej; maskImg.src = maskUrl; });
         const w = origImg.naturalWidth || origImg.width, h = origImg.naturalHeight || origImg.height;
         const maskCanvas = document.createElement('canvas'); maskCanvas.width = w; maskCanvas.height = h;
         const mCtx = maskCanvas.getContext('2d'); mCtx.drawImage(maskImg, 0, 0, w, h);
         const mData = mCtx.getImageData(0, 0, w, h), px = mData.data;
-        for (let i = 3; i < px.length; i += 4) {
-          const a = px[i]; px[i] = a < 130 ? 0 : a > 215 ? 255 : Math.round(((a - 130) / 85) * 255);
-        }
+        for (let i = 3; i < px.length; i += 4) { const a = px[i]; px[i] = a < 130 ? 0 : a > 215 ? 255 : Math.round(((a - 130) / 85) * 255); }
         mCtx.putImageData(mData, 0, 0);
         const outCanvas = document.createElement('canvas'); outCanvas.width = w; outCanvas.height = h;
-        const oCtx = outCanvas.getContext('2d'); oCtx.drawImage(origImg, 0, 0, w, h);
-        oCtx.globalCompositeOperation = 'destination-in'; oCtx.drawImage(maskCanvas, 0, 0, w, h);
-        mainUploadedPhoto = outCanvas.toDataURL('image/png');
-        calImg.src = mainUploadedPhoto; URL.revokeObjectURL(maskUrl);
-        if (document.getElementById('photoShape')) document.getElementById('photoShape').value = 'cutout';
-        updateCalStyles(); renderDeskSplit(); renderFullYear2027();
+        const oCtx = outCanvas.getContext('2d'); oCtx.drawImage(origImg, 0, 0, w, h); oCtx.globalCompositeOperation = 'destination-in'; oCtx.drawImage(maskCanvas, 0, 0, w, h);
+        mainUploadedPhoto = outCanvas.toDataURL('image/png'); calImg.src = mainUploadedPhoto; URL.revokeObjectURL(maskUrl);
+        document.getElementById('photoShape').value = 'cutout'; updateCalStyles(); renderDeskSplit(); renderFullYear2027();
         status.style.color = '#34d399'; status.innerText = '✨ HD Background removed!';
-      } catch (err) {
-        status.style.color = '#f87171'; status.innerText = '⚠️ Cutout failed. Please try another photo.';
-      } finally {
-        btn.disabled = false; btn.innerText = '✂️ Remove BG';
-      }
+      } catch (err) { status.style.color = '#f87171'; status.innerText = '⚠️ Cutout failed. Please try another photo.'; }
+      finally { btn.disabled = false; btn.innerText = '✂️ Remove BG'; }
     }
 
-    function handleExport(type) {
-      pendingExportType = type;
-      if (isPassActive) runExport(type);
-      else document.getElementById('upgradeModal').style.display = 'flex';
-    }
+    function handleExport(type) { pendingExportType = type; if (isPassActive) runExport(type); else openUpgradeModal(); }
     function closeUpgradeModal() { document.getElementById('upgradeModal').style.display = 'none'; }
     function exportWithWatermark() { closeUpgradeModal(); runExport(pendingExportType); }
     function triggerBlobDownload(canvas, filename) {
       canvas.toBlob(blob => {
         if (!blob) return alert('Export failed. Please try again.');
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = filename;
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 5000);
       }, 'image/png');
     }
 
@@ -1091,11 +1073,9 @@
       const targetId = currentStyle === 'fullyear' ? 'full-year-sheet' : currentStyle === 'desk-split' ? 'desk-split-sheet' : 'calendar-sheet';
       const sheet = document.getElementById(targetId);
       const mName = currentStyle === 'fullyear' ? 'FullYear-12Month' : currentStyle === 'desk-split' ? `Desk-${MONTHS[parseInt(document.getElementById('monthSelect').value, 10)]}` : MONTHS[parseInt(document.getElementById('monthSelect').value, 10)];
-
       html2canvas(sheet, { scale: 3, useCORS: true, allowTaint: true }).then(canvas => {
-        if (type === 'single') {
-          triggerBlobDownload(canvas, `${isPassActive ? 'GBTK-PRO' : 'GBTK-FREE'}-2027-${mName}-Calendar.png`);
-        } else {
+        if (type === 'single') triggerBlobDownload(canvas, `${isPassActive ? 'GBTK-PRO' : 'GBTK-FREE'}-2027-${mName}-Calendar.png`);
+        else {
           const wall = document.createElement('canvas'); wall.width = 1080; wall.height = 1920;
           const ctx = wall.getContext('2d'); ctx.fillStyle = '#fdf2f8'; ctx.fillRect(0, 0, 1080, 1920);
           const ratio = Math.min(980 / canvas.width, 1650 / canvas.height);
@@ -1106,30 +1086,7 @@
       });
     }
 
-    function addCalendarDesign() {
-      const name = document.getElementById('newDesignName').value.trim();
-      const img = document.getElementById('newDesignImg').value.trim();
-      if (!name || !img) return alert('Enter Theme Name & Image URL.');
-      customDesigns.push({ name, img });
-      document.getElementById('newDesignName').value = ''; document.getElementById('newDesignImg').value = '';
-      renderAdminDesigns();
-    }
-    function deleteCalendarDesign(i) { customDesigns.splice(i, 1); renderAdminDesigns(); }
-    function renderAdminDesigns() {
-      const list = document.getElementById('adminDesignList');
-      const sel = document.getElementById('themeSelect');
-      sel.querySelectorAll('.adm-opt').forEach(e => e.remove());
-      customDesigns.forEach((d, i) => {
-        const opt = document.createElement('option'); opt.value = `custom_${i}`; opt.className = 'adm-opt'; opt.innerText = d.name; sel.appendChild(opt);
-      });
-      if (!list) return;
-      list.innerHTML = customDesigns.map((d, i) => `
-        <div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:5px 9px; border-radius:7px; font-size:0.78rem;">
-          <span><strong>${d.name}</strong></span>
-          <button type="button" onclick="deleteCalendarDesign(${i})" style="background:#dc2626; color:#fff; border:none; padding:3px 8px; border-radius:5px; cursor:pointer;">Del</button>
-        </div>`).join('');
-    }
-
+    /* Admin Firestore Sync */
     async function loadLivePromoSettings() {
       try {
         const doc = await db.collection('settings').doc('calendar_pro').get();
@@ -1142,8 +1099,9 @@
           if (d.mmPay) document.querySelector('#pay-mm_qr strong').innerText = d.mmPay;
           if (d.gatewayUrl) document.querySelector('#pay-gateway a').href = d.gatewayUrl;
           if (d.tgUrl) document.querySelector('#step-payment-box a[href*="t.me"]').href = d.tgUrl;
-          customDesigns = Array.isArray(d.customDesigns) ? d.customDesigns : [];
-          customCalTemplates = Array.isArray(d.customCalTemplates) ? d.customCalTemplates : [];
+          if (Array.isArray(d.customCalTemplates) && d.customCalTemplates.length > 0) {
+            customCalTemplates = d.customCalTemplates;
+          }
           if (document.getElementById('admPriceTitle')) {
             document.getElementById('admPriceTitle').value = d.priceTitle || '';
             document.getElementById('admBtnText').value = d.btnText || '';
@@ -1155,7 +1113,7 @@
           }
         }
       } catch (e) {}
-      renderAdminDesigns(); renderAdminCalTplList(); renderCustomCalButtons();
+      renderAdminCalTplList(); renderCustomCalButtons();
     }
 
     async function saveAdminPromoSettings() {
@@ -1167,7 +1125,7 @@
         mmPay: document.getElementById('admMmPay').value.trim(),
         gatewayUrl: document.getElementById('admGatewayUrl').value.trim(),
         tgUrl: document.getElementById('admTgUrl').value.trim(),
-        customDesigns, customCalTemplates, updatedAt: Date.now()
+        customCalTemplates, updatedAt: Date.now()
       };
       try {
         await db.collection('settings').doc('calendar_pro').set(payload, { merge: true });
@@ -1179,8 +1137,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       const isAdminQuery = new URLSearchParams(window.location.search).get('admin') === '1';
-      const panel = document.getElementById('admin-pass-panel');
-      const loginModal = document.getElementById('admin-login-modal');
+      const panel = document.getElementById('admin-pass-panel'), loginModal = document.getElementById('admin-login-modal');
       if (panel) panel.style.display = 'none';
       if (loginModal) loginModal.style.display = isAdminQuery ? 'block' : 'none';
       auth.onAuthStateChanged((user) => {
@@ -1190,21 +1147,13 @@
     });
 
     async function loginAdminWithGmail() {
-      const email = document.getElementById('admLoginEmail').value.trim();
-      const pass = document.getElementById('admLoginPass').value;
-      const errBox = document.getElementById('admLoginErr');
-      const btn = document.getElementById('btnAdmLogin');
+      const email = document.getElementById('admLoginEmail').value.trim(), pass = document.getElementById('admLoginPass').value;
+      const errBox = document.getElementById('admLoginErr'), btn = document.getElementById('btnAdmLogin');
       if (!email || !pass) { errBox.style.display = 'block'; errBox.innerText = 'Please enter both Admin Gmail and Password.'; return; }
       btn.disabled = true; btn.innerText = '⏳ Checking...'; errBox.style.display = 'none';
-      try {
-        await auth.signInWithEmailAndPassword(email, pass);
-        document.getElementById('admin-login-modal').style.display = 'none';
-        document.getElementById('admin-pass-panel').style.display = 'block';
-      } catch (err) {
-        errBox.style.display = 'block'; errBox.innerText = '❌ Login failed: ' + (err.message || 'Invalid credentials');
-      } finally {
-        btn.disabled = false; btn.innerText = '🔓 Sign In to Admin Panel';
-      }
+      try { await auth.signInWithEmailAndPassword(email, pass); document.getElementById('admin-login-modal').style.display = 'none'; document.getElementById('admin-pass-panel').style.display = 'block'; }
+      catch (err) { errBox.style.display = 'block'; errBox.innerText = '❌ Login failed: ' + (err.message || 'Invalid credentials'); }
+      finally { btn.disabled = false; btn.innerText = '🔓 Sign In to Admin Panel'; }
     }
 
     async function logoutAdmin() {
@@ -1215,12 +1164,15 @@
       alert('✅ Logged out from Admin Panel.');
     }
 
+    function resetDefaultTemplates() {
+      if (!confirm('Restore all 6 default calendar templates?')) return;
+      customCalTemplates = [...DEFAULT_CAL_TEMPLATES];
+      renderAdminCalTplList(); renderCustomCalButtons();
+    }
+
     function renderAdminCalTplList() {
       const listEl = document.getElementById('adminCalTplList');
       if (!listEl) return;
-      if (!customCalTemplates.length) {
-        listEl.innerHTML = '<div style="font-size:0.75rem; color:#94a3b8; padding:4px;">No custom templates yet. Add one above.</div>'; return;
-      }
       listEl.innerHTML = customCalTemplates.map((t, i) => `
         <div style="display:flex; justify-content:space-between; align-items:center; background:#1e293b; padding:6px 10px; border-radius:8px; border:1px solid #334155; font-size:0.78rem;">
           <div style="display:flex; align-items:center; gap:6px;">
@@ -1246,6 +1198,10 @@
 
     function applyCustomCalTemplate(i) {
       const t = customCalTemplates[i]; if (!t) return;
+      applyTemplateObject(t);
+    }
+
+    function applyTemplateObject(t) {
       switchCalendarStyle(t.mode || 'monthly');
       const sheet = document.getElementById(t.mode === 'fullyear' ? 'full-year-sheet' : t.mode === 'desk-split' ? 'desk-split-sheet' : 'calendar-sheet');
       const bodyEl = document.querySelector('#calendar-sheet .cal-body');
@@ -1257,16 +1213,16 @@
           else if (t.mode === 'monthly' && bgImg) { bgImg.src = t.img; bgImg.style.display = 'block'; }
         } else {
           if (bgImg && t.mode === 'monthly') bgImg.style.display = 'none';
-          const grad = `linear-gradient(180deg, ${t.bg1} 0%, ${t.bg2} 100%)`;
-          sheet.style.backgroundImage = grad;
-          if (bodyEl && t.mode === 'monthly') bodyEl.style.background = grad;
+          const grad = `linear-gradient(135deg, ${t.bg1} 0%, ${t.bg2} 100%)`;
           if (heroEl && t.mode === 'monthly') heroEl.style.background = grad;
+          else sheet.style.backgroundImage = grad;
+          if (bodyEl && t.mode === 'monthly') bodyEl.style.background = '#ffffff';
         }
         sheet.style.color = t.textColor || '#1e293b';
       }
-      document.getElementById('accentColor').value = t.accent;
+      document.getElementById('accentColor').value = t.accent || '#ec4899';
       updateCalStyles();
-      document.querySelectorAll('.cal-month-title, .fy-greeting, .fy-year-big').forEach(el => { el.style.color = t.accent; });
+      document.querySelectorAll('.cal-month-title, .fy-greeting, .fy-year-big').forEach(el => { el.style.color = t.accent || '#ec4899'; });
     }
 
     function addOrUpdateCalTemplate() {
@@ -1309,4 +1265,3 @@
   </script>
 </body>
 </html>
-
