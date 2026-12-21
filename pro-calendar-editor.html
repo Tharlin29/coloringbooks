@@ -333,6 +333,41 @@
       font-family: 'Great Vibes', cursive; font-size: 0.95rem;
       color: #92400e; border-bottom: 1px dashed #fcd34d; border-radius: 0;
     }
+        /* === 12-Month Monthly Photo Cards Design === */
+    #full-year-sheet.fy-monthly-cards {
+      background: linear-gradient(180deg, #fffdf7 0%, #fdf2f8 55%, #eff6ff 100%);
+      border: 8px solid #f472b6; color: #334155;
+    }
+    #full-year-sheet.fy-monthly-cards .fy-photos-box { display: none; }
+    #full-year-sheet.fy-monthly-cards .fy-months-grid {
+      grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    #full-year-sheet.fy-monthly-cards .fy-mini-month {
+      background: #ffffff; border: 1.5px solid #fbcfe8; border-radius: 10px;
+      overflow: hidden; padding: 0 0 6px 0;
+      box-shadow: 0 2px 8px rgba(244,114,182,0.12);
+    }
+    .fy-month-img-slot {
+      position: relative; height: 58px; width: 100%;
+      display: flex; align-items: flex-end; justify-content: center;
+      background-size: cover; background-position: center;
+      cursor: pointer; overflow: hidden; margin-bottom: 4px;
+    }
+    .fy-month-img-slot img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1;
+    }
+    .fy-month-img-slot .fy-m-label {
+      position: relative; z-index: 2; font-family: 'Great Vibes', cursive;
+      font-size: 1.05rem; color: #ffffff; line-height: 1.1;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.75); padding: 2px 6px 4px 6px;
+    }
+    .fy-month-img-slot .fy-m-hint {
+      position: absolute; top: 3px; right: 4px; z-index: 2;
+      font-size: 0.55rem; background: rgba(0,0,0,0.45); color: #fff;
+      padding: 1px 4px; border-radius: 999px;
+    }
+    #full-year-sheet.fy-monthly-cards .fy-mini-grid { padding: 0 4px; }
+    
   </style>
 </head>
 <body>
@@ -503,6 +538,7 @@
                           <option value="fy-purple-vert">💜 Purple Vertical 2027</option>
               <option value="fy-floral-pills">💐 Floral Pill Headers</option>
               <option value="fy-royal-cards">👑 Royal Gold Floral Cards</option>
+                         <option value="fy-monthly-cards">🖼️ Monthly Photo Cards (12 Images)</option>
             </select>
           </div>
           <div>
@@ -535,7 +571,8 @@
           <input type="file" accept="image/*" onchange="uploadSecondCalPhoto(event)">
         </div>
       </div>
-
+        <input type="file" id="fyMonthImgPicker" accept="image/*" style="display:none;" onchange="handleFyMonthImage(event)">
+      
       <div class="row-2">
         <div class="form-group">
           <label>Select 2027 Month</label>
@@ -1021,7 +1058,32 @@
       if (mainUploadedPhoto) { dImg.src = mainUploadedPhoto; dImg.style.display = 'block'; dPh.style.display = 'none'; }
       else { dImg.style.display = 'none'; dPh.style.display = 'block'; }
     }
-
+    // လတစ်လချင်းစီအတွက် Custom Image သိမ်းရန် & Default Gradient များ
+    let fyMonthImages = JSON.parse(localStorage.getItem('gbtk_fy_month_imgs') || '{}');
+    let activeFyMonthIdx = 0;
+    const FY_MONTH_DEFAULTS = [
+      'linear-gradient(135deg,#93c5fd,#e0f2fe)', 'linear-gradient(135deg,#f9a8d4,#fce7f3)',
+      'linear-gradient(135deg,#86efac,#dcfce7)', 'linear-gradient(135deg,#c4b5fd,#ede9fe)',
+      'linear-gradient(135deg,#fde047,#fef9c3)', 'linear-gradient(135deg,#67e8f9,#cffafe)',
+      'linear-gradient(135deg,#fb923c,#ffedd5)', 'linear-gradient(135deg,#facc15,#fef08a)',
+      'linear-gradient(135deg,#fdba74,#fed7aa)', 'linear-gradient(135deg,#a78bfa,#f3e8ff)',
+      'linear-gradient(135deg,#d97706,#fef3c7)', 'linear-gradient(135deg,#ef4444,#fee2e2)'
+    ];
+    function pickFyMonthImage(m) {
+      activeFyMonthIdx = m;
+      document.getElementById('fyMonthImgPicker').click();
+    }
+    function handleFyMonthImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        fyMonthImages[activeFyMonthIdx] = r.result;
+        try { localStorage.setItem('gbtk_fy_month_imgs', JSON.stringify(fyMonthImages)); } catch (err) {}
+        renderFullYear2027();
+      };
+      r.readAsDataURL(file);
+    }
     function renderFullYear2027() {
       const sheet = document.getElementById('full-year-sheet'), inner = document.getElementById('fyInnerContainer');
       const theme = document.getElementById('fyThemeSelect').value, orient = document.getElementById('fyOrientSelect').value;
@@ -1059,8 +1121,20 @@
         let cells = dayHdrs.map(d => `<span class="wk-hdr">${d}</span>`).join('');
         for (let i = 0; i < offset; i++) cells += '<span></span>';
         for (let d = 1; d <= daysInMonth; d++) cells += `<span>${d}</span>`;
-        allHtml += `<div class="fy-mini-month"><div class="fy-mini-mtitle" style="${hdrBg}">${MONTHS[m]}</div><div class="fy-mini-days">${cells}</div></div>`;
-      }
+                if (theme === 'fy-monthly-cards') {
+          const mImg = fyMonthImages[m] ? `<img src="${fyMonthImages[m]}" alt="">` : '';
+          allHtml += `<div class="fy-mini-month">
+            <div class="fy-month-img-slot" style="background:${FY_MONTH_DEFAULTS[m]};" onclick="pickFyMonthImage(${m})" title="Tap to add image for ${MONTHS[m]}">
+              ${mImg}
+              <span class="fy-m-hint">📷</span>
+              <span class="fy-m-label">${MONTHS[m]}</span>
+            </div>
+            <div class="fy-mini-grid">${cells}</div>
+          </div>`;
+        } else {
+          allHtml += `<div class="fy-mini-month"><div class="fy-mini-mtitle" style="${hdrBg}">${MONTHS[m]}</div><div class="fy-mini-grid">${cells}</div></div>`;
+        }
+
       document.getElementById('fyMonthsGrid').innerHTML = allHtml;
     }
 
