@@ -1128,12 +1128,13 @@
         let cells = dayHdrs.map(d => `<span class="wk-hdr">${d}</span>`).join('');
         for (let i = 0; i < offset; i++) cells += '<span></span>';
         for (let d = 1; d <= daysInMonth; d++) cells += `<span>${d}</span>`;
-                if (theme === 'fy-monthly-cards') {
-          const mImg = fyMonthImages[m] ? `<img src="${fyMonthImages[m]}" alt="">` : '';
+                        if (theme === 'fy-monthly-cards') {
+          const bgStyle = fyMonthImages[m]
+            ? `background-image: url('${fyMonthImages[m]}'); background-size: cover; background-position: center;`
+            : `background: ${FY_MONTH_DEFAULTS[m]};`;
           allHtml += `<div class="fy-mini-month">
-            <div class="fy-month-img-slot" style="background:${FY_MONTH_DEFAULTS[m]};" onclick="pickFyMonthImage(${m})" title="Tap to add image for ${MONTHS[m]}">
-                            ${mImg}${fyMonthImages[m] ? '' : '<span class="fy-m-hint">📷</span>'}
-                            
+            <div class="fy-month-img-slot" style="${bgStyle}" onclick="pickFyMonthImage(${m})" title="Tap to add image for ${MONTHS[m]}">
+              ${fyMonthImages[m] ? '' : '<span class="fy-m-hint">📷</span>'}
               <span class="fy-m-label">${MONTHS[m]}</span>
             </div>
             <div class="fy-mini-grid">${cells}</div>
