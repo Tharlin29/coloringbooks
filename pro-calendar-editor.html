@@ -1050,7 +1050,9 @@
       const dayHdrs = startMon ? ['M','T','W','T','F','S','S'] : ['S','M','T','W','T','F','S'];
       let allHtml = '';
       for (let m = 0; m < 12; m++) {
-        const hdrBg = theme === 'fy-rainbow' ? `background:${RAINBOW_MONTH_COLORS[m]};` : '';
+               const hdrBg = (theme === 'fy-rainbow' || theme === 'fy-floral-pills')
+          ? `background:${RAINBOW_MONTH_COLORS[m]};`
+          : '';
         const firstDay = new Date(2027, m, 1).getDay();
         const offset = startMon ? (firstDay === 0 ? 6 : firstDay - 1) : firstDay;
         const daysInMonth = new Date(2027, m + 1, 0).getDate();
