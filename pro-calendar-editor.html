@@ -411,9 +411,10 @@
       </div>
 
       
-      <!-- Admin Managed Templates Bar -->
-      <div style="font-size:0.75rem; color:#94a3b8; font-weight:700; margin-bottom:4px;">Studio Templates (Click to Apply):</div>
-      <div id="customCalTemplateBar" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
+            <!-- Admin Managed Templates Bar (Hidden for cleaner UI) -->
+      <div style="display:none;">Studio Templates (Click to Apply):</div>
+      <div id="customCalTemplateBar" style="display:none;"></div>
+
 
       <!-- VIP Local Storage Custom Template Box -->
       <div id="vipCustomTplBox" class="vip-box" style="display:none;">
@@ -1018,8 +1019,12 @@
       renderCalendar();
     }
 
-    function updateText() {
-      document.getElementById('outBadge').innerText = document.getElementById('inBadge').value;
+        function updateText() {
+      const badgeVal = document.getElementById('inBadge').value.trim();
+      const outBadge = document.getElementById('outBadge');
+      outBadge.innerText = badgeVal;
+      outBadge.style.display = badgeVal === '' ? 'none' : 'block';
+
       document.getElementById('outFooter').innerText = document.getElementById('inFooter').value;
       renderFullYear2027();
     }
