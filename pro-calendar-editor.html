@@ -277,6 +277,62 @@
       background: #1e293b; border: 2px dashed #10b981; border-radius: 16px;
       padding: 16px; display: none;
     }
+        /* === Extra 12-Month Poster Designs === */
+    /* 1. Purple Vertical 2027 */
+    #full-year-sheet.fy-purple-vert {
+      background: linear-gradient(160deg, #faf5ff 0%, #f3e8ff 50%, #e9d5ff 100%);
+      border: 8px solid #9333ea; color: #581c87;
+    }
+    #full-year-sheet.fy-purple-vert .fy-inner {
+      display: grid; grid-template-columns: 22% 78%; gap: 10px; align-items: center;
+    }
+    #full-year-sheet.fy-purple-vert .fy-photos-box { display: none; }
+    #full-year-sheet.fy-purple-vert .fy-greeting,
+    #full-year-sheet.fy-purple-vert .fy-family-name,
+    #full-year-sheet.fy-purple-vert .fy-members-list { display: none; }
+    #full-year-sheet.fy-purple-vert .fy-year-big {
+      writing-mode: vertical-rl; text-orientation: upright;
+      font-size: 4.1rem; letter-spacing: 0.15em; color: #7e22ce;
+      text-shadow: 2px 3px 0px #ffffff, 4px 5px 10px rgba(126,34,206,0.28);
+      margin: 0 auto; line-height: 1;
+    }
+    #full-year-sheet.fy-purple-vert .fy-months-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    #full-year-sheet.fy-purple-vert .fy-mini-month {
+      background: rgba(255,255,255,0.72); border: 1px solid #d8b4fe;
+    }
+    #full-year-sheet.fy-purple-vert .fy-mini-mtitle { color: #7e22ce; font-size: 0.72rem; }
+
+    /* 2. Floral Pill Headers */
+    #full-year-sheet.fy-floral-pills {
+      background: linear-gradient(180deg, #eff6ff 0%, #f5f3ff 50%, #fdf2f8 100%);
+      border: 8px solid #818cf8; color: #1e293b;
+    }
+    #full-year-sheet.fy-floral-pills .fy-mini-month {
+      background: rgba(255,255,255,0.9); border: none;
+      box-shadow: 0 2px 6px rgba(99,102,241,0.1);
+    }
+    #full-year-sheet.fy-floral-pills .fy-mini-mtitle {
+      color: #ffffff !important; border-radius: 999px;
+      font-family: 'Playfair Display', serif; font-style: italic;
+      padding: 3px 6px; margin-bottom: 4px;
+    }
+
+    /* 3. Royal Gold Floral Cards */
+    #full-year-sheet.fy-royal-cards {
+      background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 45%, #fce7f3 100%);
+      border: 10px solid #d97706; color: #451a03;
+    }
+    #full-year-sheet.fy-royal-cards .fy-greeting { color: #b45309; }
+    #full-year-sheet.fy-royal-cards .fy-year-big { color: #92400e; }
+    #full-year-sheet.fy-royal-cards .fy-mini-month {
+      background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+      border: 2px solid #f59e0b; border-radius: 12px;
+      box-shadow: 0 3px 8px rgba(180,83,9,0.15);
+    }
+    #full-year-sheet.fy-royal-cards .fy-mini-mtitle {
+      font-family: 'Great Vibes', cursive; font-size: 0.95rem;
+      color: #92400e; border-bottom: 1px dashed #fcd34d; border-radius: 0;
+    }
   </style>
 </head>
 <body>
