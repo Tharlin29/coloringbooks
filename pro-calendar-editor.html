@@ -884,7 +884,11 @@
         renderFullYear2027();
         return;
       }
-      
+            if (val.startsWith('caltpl_')) {
+        applyCustomCalTemplate(parseInt(val.replace('caltpl_', ''), 10));
+        return;
+            }
+                                                    
       if (val === 'firegoat') {
         hero.style.background = 'linear-gradient(135deg, #991b1b 0%, #dc2626 50%, #f59e0b 100%)';
         document.getElementById('accentColor').value = '#b91c1c';
@@ -1250,14 +1254,29 @@
         </div>`).join('');
     }
 
-    function renderCustomCalButtons() {
+        function renderCustomCalButtons() {
       const bar = document.getElementById('customCalTemplateBar');
-      if (!bar) return;
-      bar.innerHTML = customCalTemplates.map((t, i) => `
-        <button type="button" onclick="applyCustomCalTemplate(${i})" style="background:linear-gradient(135deg, ${t.bg1}, ${t.bg2}); color:${t.textColor || '#1e293b'}; border:1.5px solid ${t.accent}; padding:6px 10px; border-radius:999px; font-size:0.76rem; font-weight:800; cursor:pointer;">
-          ${t.name}
-        </button>`).join('');
+      if (bar) {
+        bar.innerHTML = customCalTemplates.map((t, i) => `
+          <button type="button" onclick="applyCustomCalTemplate(${i})" style="background:linear-gradient(135deg, ${t.bg1}, ${t.bg2}); color:${t.textColor || '#1e293b'}; border:1.5px solid ${t.accent}; padding:6px 10px; border-radius:999px; font-size:0.76rem; font-weight:800; cursor:pointer;">
+            ${t.name}
+          </button>`).join('');
+      }
+
+      // Admin Panel က customCalTemplates တွေကိုပါ Dropdown (#themeSelect) ထဲ ထည့်ပေးရန်
+      const sel = document.getElementById('themeSelect');
+      if (sel) {
+        sel.querySelectorAll('.cal-tpl-opt').forEach(e => e.remove());
+        customCalTemplates.forEach((t, i) => {
+          const opt = document.createElement('option');
+          opt.value = `caltpl_${i}`;
+          opt.className = 'cal-tpl-opt';
+          opt.innerText = t.name;
+          sel.appendChild(opt);
+        });
+      }
     }
+
 
     function applyCustomCalTemplate(i) {
       const t = customCalTemplates[i]; if (!t) return;
