@@ -5022,7 +5022,43 @@ downloadUrl: rawDownloadUrl,
     const offset = (Math.floor(Math.random() * 99) + 1) / 10000;
     return (parseFloat(basePrice) + offset).toFixed(4);
   }
+window.startNowPaymentsCheckout = async function(orderId, btnEl) {
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = 'Creating payment...';
+  }
 
+  try {
+    const res = await fetch('/api/create-payment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        price_amount: Number(activeProduct.price),
+        order_id: orderId,
+        order_description: activeProduct.title
+      })
+    });
+
+    const data = await res.json();
+
+    if (data.invoice_url) {
+      window.location.href = data.invoice_url;
+    } else {
+      alert('Payment link ဖန်တီး၍ မရပါ: ' + (data.message || data.error || 'Unknown error'));
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.textContent = 'Pay with NOWPayments';
+      }
+    }
+  } catch (err) {
+    alert('Error: ' + err.message);
+    if (btnEl) {
+      btnEl.disabled = false;
+      btnEl.textContent = 'Pay with NOWPayments';
+    }
+  }
+};
+      
   window.selectPayMethod = function(method) {
     document.getElementById('chkStepMethods').style.display = 'none';
     document.getElementById('chkStepDetails').style.display = 'block';
@@ -5063,11 +5099,14 @@ downloadUrl: rawDownloadUrl,
           <a href="${GBTK_WALLETS.rocketr}" target="_blank" class="btn-buy-now" style="display:block; text-decoration:none;">🚀 Proceed to Rocketr →</a>
         </div>`;
     } else if (method === 'nowpay') {
-      body.innerHTML = `
-        <div class="pay-detail-card" style="text-align:center;">
-          <p style="margin-bottom:10px;">Pay $${activeProduct.price.toFixed(2)} with global crypto via NOWPayments:</p>
-          <a href="${GBTK_WALLETS.nowpay}" target="_blank" class="btn-buy-now" style="display:block; text-decoration:none;">🌐 Proceed to NOWPayments →</a>
-        </div>`;
+  const orderId = 'GBTK-' + Date.now().toString().slice(-6);
+  body.innerHTML = `
+    <div class="pay-detail-card" style="text-align:center;">
+      <p style="margin-bottom:10px;">Pay $${activeProduct.price.toFixed(2)} with global crypto via NOWPayments</p>
+      <p style="font-size:0.75rem; color:#94a3b8; margin-bottom:10px;">Order ID: <strong>${orderId}</strong></p>
+      <button type="button" class="btn-buy-now" style="width:100%;" onclick="startNowPaymentsCheckout('${orderId}', this)">Pay with NOWPayments</button>
+    </div>
+  `;
     } else if (method === 'local') {
             
     const mmkLine = activeProduct.mmkNote
