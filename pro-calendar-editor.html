@@ -1132,8 +1132,8 @@
           const mImg = fyMonthImages[m] ? `<img src="${fyMonthImages[m]}" alt="">` : '';
           allHtml += `<div class="fy-mini-month">
             <div class="fy-month-img-slot" style="background:${FY_MONTH_DEFAULTS[m]};" onclick="pickFyMonthImage(${m})" title="Tap to add image for ${MONTHS[m]}">
-              ${mImg}
-              <span class="fy-m-hint">📷</span>
+                            ${mImg}${fyMonthImages[m] ? '' : '<span class="fy-m-hint">📷</span>'}
+                            
               <span class="fy-m-label">${MONTHS[m]}</span>
             </div>
             <div class="fy-mini-grid">${cells}</div>
