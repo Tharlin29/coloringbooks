@@ -874,7 +874,17 @@
       const hero = document.getElementById('calHero');
       const img = document.getElementById('hero-bg-img');
       if (img) img.style.display = 'none';
-
+      if (val.startsWith('custom_')) {
+        const list = window._fbCustomDesigns || [];
+        const item = list[parseInt(val.replace('custom_', ''), 10)];
+        if (item && img) {
+          img.src = item.img;
+          img.style.display = 'block';
+        }
+        renderFullYear2027();
+        return;
+      }
+      
       if (val === 'firegoat') {
         hero.style.background = 'linear-gradient(135deg, #991b1b 0%, #dc2626 50%, #f59e0b 100%)';
         document.getElementById('accentColor').value = '#b91c1c';
@@ -1137,6 +1147,21 @@
           if (d.mmPay) document.querySelector('#pay-mm_qr strong').innerText = d.mmPay;
           if (d.gatewayUrl) document.querySelector('#pay-gateway a').href = d.gatewayUrl;
           if (d.tgUrl) document.querySelector('#step-payment-box a[href*="t.me"]').href = d.tgUrl;
+                  // Firebase ထဲက အရင် customDesigns (3D Artwork URLs) တွေကို ပြန်ဆွဲယူပြီး Dropdown ထဲ ထည့်ပေးရန်
+          const savedDesigns = Array.isArray(d.customDesigns) ? d.customDesigns : [];
+          const sel = document.getElementById('themeSelect');
+          if (sel) {
+            sel.querySelectorAll('.adm-opt').forEach(e => e.remove());
+            savedDesigns.forEach((item, i) => {
+              const opt = document.createElement('option');
+              opt.value = `custom_${i}`;
+              opt.className = 'adm-opt';
+              opt.innerText = item.name;
+              sel.appendChild(opt);
+            });
+          }
+          window._fbCustomDesigns = savedDesigns;
+          
           if (Array.isArray(d.customCalTemplates) && d.customCalTemplates.length > 0) {
             customCalTemplates = d.customCalTemplates;
           }
