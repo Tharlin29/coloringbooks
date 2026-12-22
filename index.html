@@ -5321,7 +5321,126 @@ window.startNowPaymentsCheckout = async function(orderId, btnEl) {
   // 5) Free Books View (All Free Books Modal)
   window.openAllFreeBooks = function() {
     document.getElementById('gbtkFreeBooksModal').style.display = 'flex';
-  };
+  };let fbPages = [];
+let fbCurrent = 0;
+let fbTouchStartX = 0;
+let fbAudioCtx = null;
+
+// စာရွက်လှန်သံ ထုတ်ပေးသည့် Function (MP3 ဖိုင်မလိုပါ)
+function playPageFlipSound() {
+  try {
+    if (!fbAudioCtx) fbAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (fbAudioCtx.state === 'suspended') fbAudioCtx.resume();
+
+    const duration = 0.22;
+    const bufferSize = fbAudioCtx.sampleRate * duration;
+    const buffer = fbAudioCtx.createBuffer(1, bufferSize, fbAudioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (fbAudioCtx.sampleRate * 0.08));
+    }
+
+    const noise = fbAudioCtx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = fbAudioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1200, fbAudioCtx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(2800, fbAudioCtx.currentTime + duration);
+    filter.Q.value = 1.4;
+
+    const gain = fbAudioCtx.createGain();
+    gain.gain.setValueAtTime(0.35, fbAudioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, fbAudioCtx.currentTime + duration);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(fbAudioCtx.destination);
+    noise.start();
+  } catch (e) {}
+}
+
+// Flipbook ဖွင့်ရန် Function
+window.openFlipbook = function(title, imageUrls, priceText) {
+  document.getElementById('fbTitle').textContent = title + ' (Preview)';
+  const stage = document.getElementById('fbStage');
+  stage.innerHTML = '';
+  fbCurrent = 0;
+
+  // ပုံများ + နောက်ဆုံး Buy Now စာမျက်နှာ
+  fbPages = [...imageUrls, '__CTA__'];
+
+  fbPages.forEach((src, i) => {
+    const page = document.createElement('div');
+    page.className = 'fb-page';
+    page.style.zIndex = fbPages.length - i;
+
+    if (src === '__CTA__') {
+      page.innerHTML = `
+        <div class="fb-cta">
+          <div style="font-size:2.5rem;">📚</div>
+          <h3 style="margin:0;">End of Preview</h3>
+          <p style="font-size:0.9rem; color:#cbd5e1; margin:0;">
+            စာမျက်နှာအပြည့်အစုံကို ရယူပြီး ပရင့်ထုတ်အသုံးပြုနိုင်ပါပြီ။
+          </p>
+          <button type="button" class="btn-buy-now" style="padding:12px 24px;" onclick="closeFlipbook()">
+            Buy Full Edition ${priceText ? '(' + priceText + ')' : ''}
+          </button>
+        </div>`;
+    } else {
+      page.innerHTML = `
+        <img src="${src}" alt="Preview page ${i + 1}" />
+        <div class="fb-watermark">GBTK STUDIO PREVIEW</div>`;
+    }
+    stage.appendChild(page);
+  });
+
+  updateFlipbookUI();
+  document.getElementById('flipbookModal').classList.add('active');
+};
+
+window.closeFlipbook = function() {
+  document.getElementById('flipbookModal').classList.remove('active');
+};
+
+function updateFlipbookUI() {
+  const pageEls = document.querySelectorAll('#fbStage .fb-page');
+  pageEls.forEach((el, i) => {
+    el.classList.toggle('flipped', i < fbCurrent);
+  });
+  document.getElementById('fbCounter').textContent = `${fbCurrent + 1} / ${fbPages.length}`;
+  document.getElementById('fbPrevBtn').disabled = fbCurrent === 0;
+  document.getElementById('fbNextBtn').disabled = fbCurrent === fbPages.length - 1;
+}
+
+window.flipNext = function() {
+  if (fbCurrent < fbPages.length - 1) {
+    playPageFlipSound();
+    fbCurrent++;
+    updateFlipbookUI();
+  }
+};
+
+window.flipPrev = function() {
+  if (fbCurrent > 0) {
+    playPageFlipSound();
+    fbCurrent--;
+    updateFlipbookUI();
+  }
+};
+
+// ဖုန်းပေါ်မှာ လက်နဲ့ ဘေးပွတ်ဆွဲပြီး စာရွက်လှန်ရန် (Touch Swipe)
+document.getElementById('fbStage').addEventListener('touchstart', e => {
+  fbTouchStartX = e.changedTouches[0].screenX;
+}, { passive: true });
+
+document.getElementById('fbStage').addEventListener('touchend', e => {
+  const diff = e.changedTouches[0].screenX - fbTouchStartX;
+  if (diff < -40) flipNext();
+  if (diff > 40) flipPrev();
+}, { passive: true });
+                 
         
              </script>
         <!-- Line 5326: </script> -->
