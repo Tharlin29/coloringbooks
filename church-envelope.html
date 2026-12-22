@@ -1038,19 +1038,31 @@
     }
 
     async function downloadEnvelope() {
-      const target = document.getElementById("envelopeCanvas");
-      const canvas = await html2canvas(target, { scale: 2, useCORS: true });
+  const target = document.getElementById("envelopeCanvas");
+  try {
+    const canvas = await html2canvas(target, { scale: 2, useCORS: true });
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.download = "GBTK-Church-Envelope-CutAndFold.png";
-      link.href = canvas.toDataURL("image/png");
+      link.download = `GBTK-Church-Envelope-${Date.now()}.png`;
+      link.href = url;
+      document.body.appendChild(link);
       link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, "image/png");
 
-      if (!state.isVip && !state.isAdmin && state.freeUsed === 0 && state.selectedTplIndex === 0) {
-        state.freeUsed = 1;
-        localStorage.setItem("gbtk_church_free_used", "1");
-        checkWatermarkVisibility();
-      }
+    if (!state.isVip && !state.isAdmin && state.freeUsed == 0 && state.selectedTplIndex === 0) {
+      state.freeUsed = 1;
+      localStorage.setItem("gbtk_church_free_used", "1");
+      checkWatermarkVisibility();
     }
+  } catch (err) {
+    console.error("Download error:", err);
+  }
+}
+
 
     function printEnvelope() { window.print(); }
 
