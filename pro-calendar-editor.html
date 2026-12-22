@@ -471,8 +471,6 @@
   background-color: transparent !important;
 }
 
-
-
 /* Dark Navy & Gold အတွက် စာလုံးအရောင်များ သေချာအောင် ထပ်ဖြည့်ခြင်း */
 #desk-split-sheet.ds-dark-navy-gold * {
   color: #f1f5f9 !important;
@@ -480,21 +478,25 @@
 #desk-split-sheet.ds-dark-navy-gold .day-head {
   color: #fcd34d !important;
 }
-/* Desk Calendar ဓာတ်ပုံ PNG ထုတ်ရာတွင် ပြားမသွားစေရန် */
-#desk-split-sheet .desk-photo-col,
-#desk-split-sheet > div > :last-child {
+/* Desk Calendar ဓာတ်ပုံ PNG ထုတ်ရာတွင် လုံးဝ မပြားစေရန် */
+#desk-split-sheet.ds-portrait > div > :last-child {
+  width: 100% !important;
+  height: 260px !important;
   overflow: hidden !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
+  padding: 0 !important;
 }
-#desk-split-sheet img {
-  width: 100% !important;
-  height: auto !important;
-  max-height: none !important;
-  object-fit: initial !important;
+#desk-split-sheet.ds-portrait img#deskPhotoImg {
+  width: auto !important;
+  height: 100% !important;
+  min-width: 100% !important;
+  max-width: none !important;
+  object-fit: cover !important;
   display: block !important;
 }
+
   </style>
 </head>
 <body>
