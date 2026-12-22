@@ -1134,9 +1134,10 @@
     }
 
     function renderDeskSplit() {
-                      const dSheet = document.getElementById('desk-split-sheet');
+                            const dSheet = document.getElementById('desk-split-sheet');
       const dTheme = document.getElementById('deskThemeSelect')?.value || 'ds-pastel-aesthetic';
-      if (dSheet) dSheet.className = dTheme;
+      const dOrient = document.getElementById('deskOrientSelect')?.value || 'ds-landscape';
+      if (dSheet) dSheet.className = `${dTheme} ${dOrient}`;
       const m = parseInt(document.getElementById('monthSelect').value, 10);
       const startMon = document.getElementById('weekStart').value === 'mon';
       document.getElementById('deskMonthNum').innerText = String(m + 1).padStart(2, '0');
