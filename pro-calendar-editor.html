@@ -1062,17 +1062,9 @@
     }
 
     function renderDeskSplit() {
-                <div class="form-group" id="deskThemeWrap">
-            <label>Desk Calendar Style (01–12)</label>
-            <select id="deskThemeSelect" onchange="renderDeskSplit()">
-              <option value="ds-pastel-aesthetic">🌸 Pastel Aesthetic (Soft Pink & Lavender)</option>
-              <option value="ds-minimalist-gold">✨ Minimalist Linen & Gold (Luxury Ivory)</option>
-              <option value="ds-polaroid-retro">📸 Polaroid Retro Frame (Memory Card)</option>
-              <option value="ds-botanical-watercolor">🌿 Botanical Watercolor (Eucalyptus & Florals)</option>
-              <option value="ds-dark-navy-gold">🌙 Executive Navy & Gold (Modern Dark)</option>
-            </select>
-          </div>
-    
+                      const dSheet = document.getElementById('desk-split-sheet');
+      const dTheme = document.getElementById('deskThemeSelect')?.value || 'ds-pastel-aesthetic';
+      if (dSheet) dSheet.className = dTheme;
       const m = parseInt(document.getElementById('monthSelect').value, 10);
       const startMon = document.getElementById('weekStart').value === 'mon';
       document.getElementById('deskMonthNum').innerText = String(m + 1).padStart(2, '0');
