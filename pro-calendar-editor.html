@@ -440,6 +440,29 @@
 #desk-split-sheet.ds-dark-navy-gold .day-head {
   color: #fcd34d !important;
 }
+    /* === DESK CALENDAR ORIENTATION (LANDSCAPE & PORTRAIT) === */
+#desk-split-sheet.ds-landscape {
+  display: flex !important;
+  flex-direction: row !important;
+  aspect-ratio: 16 / 9;
+}
+#desk-split-sheet.ds-portrait {
+  display: flex !important;
+  flex-direction: column-reverse !important;
+  max-width: 420px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  height: auto !important;
+  aspect-ratio: 3 / 4;
+}
+#desk-split-sheet.ds-portrait > div {
+  width: 100% !important;
+  height: auto !important;
+  flex: none !important;
+}
+#desk-split-sheet.ds-portrait .desk-photo-col {
+  min-height: 220px !important;
+}
     
   </style>
 </head>
