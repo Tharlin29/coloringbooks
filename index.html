@@ -4360,14 +4360,17 @@ if (allModalGrid) allModalGrid.innerHTML = userGiftsHtml;
                             </button>
                         </div>
 
-                        <div class="mt-auto">
-                       <button type="button" onclick="openGbtkCheckout('${safeTitleAttr}', '${p.price || 0}', '${(p.downloadUrl || p.pdfUrl || '').replace(/'/g, "\\'")}', '${(p.mmkNote || '').replace(/'/g, "\\'")}')" class="w-full inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#FF500A] to-amber-500 hover:opacity-95 text-white font-bold text-xs py-2.5 px-3 rounded-xl shadow-sm transition cursor-pointer">
-        
-  <i class="fas fa-shopping-cart text-[11px]"></i>
-  <span>BUY NOW</span>
-</button>
+                        <div class="mt-auto flex flex-col gap-1.5">
+  <button type="button" onclick="openFlipbook('${safeTitleAttr}', ['${p.img}'], '$${p.price || ''}')" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+    <i class="fas fa-book-open text-[10px]"></i>
+    <span>Preview</span>
+  </button>
+  <button type="button" onclick="openGbtkCheckout('${safeTitleAttr}', '${p.price || ''}', ...)" class="w-full ...">
+    <i class="fas fa-shopping-cart text-[11px]"></i>
+    <span>BUY NOW</span>
+  </button>
+</div>
 
-                        </div>
                     </div>
                 `;
             });
