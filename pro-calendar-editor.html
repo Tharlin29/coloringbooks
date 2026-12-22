@@ -463,19 +463,36 @@
 #desk-split-sheet.ds-portrait .desk-photo-col {
   min-height: 220px !important;
 }
-    /* Portrait တွင် အတွင်းပိုင်း ပြက္ခဒိန်နှင့် ဓာတ်ပုံကို အပေါ်အောက် (Vertical) စီရန် */
-#desk-split-sheet.ds-portrait > div,
-#desk-split-sheet.ds-portrait > div > div {
+/* === DESK CALENDAR PORTRAIT & TRANSPARENT FIX (FINAL) === */
+#desk-split-sheet[class*="ds-"] > div,
+#desk-split-sheet[class*="ds-"] > div > div,
+#desk-split-sheet[class*="ds-"] > div > div > div {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* အပြင်ဘောင်ကိုပဲ ဓာတ်ပုံအပေါ်၊ ပြက္ခဒိန်အောက် စီမယ် */
+#desk-split-sheet.ds-portrait > div {
   display: flex !important;
   flex-direction: column-reverse !important;
   width: 100% !important;
-  grid-template-columns: 1fr !important;
 }
-#desk-split-sheet.ds-portrait > div > div > div {
+
+/* အတွင်းပိုင်း (01 January -> ရက်စွဲ -> NOTES) ကို ပုံမှန်အတိုင်း အပေါ်ကနေ အောက် ပြန်စီမယ် */
+#desk-split-sheet.ds-portrait > div > div {
+  display: flex !important;
+  flex-direction: column !important;
   width: 100% !important;
-  background: transparent !important;
 }
-    
+
+/* Dark Navy & Gold အတွက် စာလုံးအရောင်များ သေချာအောင် ထပ်ဖြည့်ခြင်း */
+#desk-split-sheet.ds-dark-navy-gold * {
+  color: #f1f5f9 !important;
+}
+#desk-split-sheet.ds-dark-navy-gold .day-head {
+  color: #fcd34d !important;
+}
+
   </style>
 </head>
 <body>
