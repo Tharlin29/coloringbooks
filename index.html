@@ -5431,16 +5431,21 @@ window.flipPrev = function() {
 };
 
 // ဖုန်းပေါ်မှာ လက်နဲ့ ဘေးပွတ်ဆွဲပြီး စာရွက်လှန်ရန် (Touch Swipe)
-document.getElementById('fbStage').addEventListener('touchstart', e => {
-  fbTouchStartX = e.changedTouches[0].screenX;
-}, { passive: true });
+document.addEventListener('DOMContentLoaded', () => {
+  const fbStageEl = document.getElementById('fbStage');
+  if (fbStageEl) {
+    fbStageEl.addEventListener('touchstart', e => {
+      fbTouchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
 
-document.getElementById('fbStage').addEventListener('touchend', e => {
-  const diff = e.changedTouches[0].screenX - fbTouchStartX;
-  if (diff < -40) flipNext();
-  if (diff > 40) flipPrev();
-}, { passive: true });
-                 
+    fbStageEl.addEventListener('touchend', e => {
+      const diff = e.changedTouches[0].screenX - fbTouchStartX;
+      if (diff < -40) flipNext();
+      if (diff > 40) flipPrev();
+    }, { passive: true });
+  }
+});
+
         
              </script>
         <!-- Line 5326: </script> -->
