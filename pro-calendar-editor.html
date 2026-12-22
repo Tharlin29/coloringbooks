@@ -440,30 +440,30 @@
 #desk-split-sheet.ds-dark-navy-gold .day-head {
   color: #fcd34d !important;
 }
-    /* === DESK CALENDAR ORIENTATION (LANDSCAPE & PORTRAIT) === */
+    /* === DESK CALENDAR ORIENTATION (FIXED) === */
 #desk-split-sheet.ds-landscape {
-  display: flex !important;
-  flex-direction: row !important;
+  display: flex;
+  flex-direction: row;
   aspect-ratio: 16 / 9;
 }
 #desk-split-sheet.ds-portrait {
-  display: flex !important;
-  flex-direction: column-reverse !important;
-  max-width: 420px !important;
-  width: 100% !important;
-  margin: 0 auto !important;
-  height: auto !important;
+  display: flex;
+  flex-direction: column;
+  max-width: 420px;
+  width: 100%;
+  margin: 0 auto;
+  height: auto;
   aspect-ratio: 3 / 4;
 }
-#desk-split-sheet.ds-portrait > div {
-  width: 100% !important;
-  height: auto !important;
-  flex: none !important;
+#desk-split-sheet.ds-portrait > div,
+#desk-split-sheet.ds-portrait > div > div {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
 }
-#desk-split-sheet.ds-portrait .desk-photo-col {
-  min-height: 220px !important;
+#desk-split-sheet.ds-portrait > div > :last-child {
+  order: -1; /* ဓာတ်ပုံအကွက်ကို အပေါ်ဆုံး ပို့ရန် */
 }
-/* === DESK CALENDAR PORTRAIT & TRANSPARENT FIX (FINAL) === */
 #desk-split-sheet[class*="ds-"] > div,
 #desk-split-sheet[class*="ds-"] > div > div,
 #desk-split-sheet[class*="ds-"] > div > div > div {
@@ -471,16 +471,6 @@
   background-color: transparent !important;
 }
 
-/* Portrait တွင် အကုန်လုံးကို အတည့် (column) စီပြီး ဓာတ်ပုံကို အပေါ်ဆုံး ပို့မယ် */
-#desk-split-sheet.ds-portrait > div,
-#desk-split-sheet.ds-portrait > div > div {
-  display: flex !important;
-  flex-direction: column !important;
-  width: 100% !important;
-}
-#desk-split-sheet.ds-portrait .desk-photo-col {
-  order: -1 !important; /* ဓာတ်ပုံကို အပေါ်ဆုံးသို့ ပို့ရန် */
-}
 
 
 /* Dark Navy & Gold အတွက် စာလုံးအရောင်များ သေချာအောင် ထပ်ဖြည့်ခြင်း */
