@@ -463,6 +463,18 @@
 #desk-split-sheet.ds-portrait .desk-photo-col {
   min-height: 220px !important;
 }
+    /* Portrait တွင် အတွင်းပိုင်း ပြက္ခဒိန်နှင့် ဓာတ်ပုံကို အပေါ်အောက် (Vertical) စီရန် */
+#desk-split-sheet.ds-portrait > div,
+#desk-split-sheet.ds-portrait > div > div {
+  display: flex !important;
+  flex-direction: column-reverse !important;
+  width: 100% !important;
+  grid-template-columns: 1fr !important;
+}
+#desk-split-sheet.ds-portrait > div > div > div {
+  width: 100% !important;
+  background: transparent !important;
+}
     
   </style>
 </head>
