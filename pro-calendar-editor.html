@@ -480,17 +480,21 @@
 #desk-split-sheet.ds-dark-navy-gold .day-head {
   color: #fcd34d !important;
 }
-    /* Desk Calendar ဓာတ်ပုံ ပြားမသွားစေရန် */
+/* Desk Calendar ဓာတ်ပုံ PNG ထုတ်ရာတွင် ပြားမသွားစေရန် */
+#desk-split-sheet .desk-photo-col,
+#desk-split-sheet > div > :last-child {
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
 #desk-split-sheet img {
   width: 100% !important;
   height: auto !important;
-  max-height: 100% !important;
-  object-fit: cover !important;
-  object-position: center !important;
-  display: block;
+  max-height: none !important;
+  object-fit: initial !important;
+  display: block !important;
 }
-    
-
   </style>
 </head>
 <body>
