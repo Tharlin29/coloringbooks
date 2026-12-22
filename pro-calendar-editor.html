@@ -471,19 +471,17 @@
   background-color: transparent !important;
 }
 
-/* အပြင်ဘောင်ကိုပဲ ဓာတ်ပုံအပေါ်၊ ပြက္ခဒိန်အောက် စီမယ် */
-#desk-split-sheet.ds-portrait > div {
-  display: flex !important;
-  flex-direction: column-reverse !important;
-  width: 100% !important;
-}
-
-/* အတွင်းပိုင်း (01 January -> ရက်စွဲ -> NOTES) ကို ပုံမှန်အတိုင်း အပေါ်ကနေ အောက် ပြန်စီမယ် */
+/* Portrait တွင် အကုန်လုံးကို အတည့် (column) စီပြီး ဓာတ်ပုံကို အပေါ်ဆုံး ပို့မယ် */
+#desk-split-sheet.ds-portrait > div,
 #desk-split-sheet.ds-portrait > div > div {
   display: flex !important;
   flex-direction: column !important;
   width: 100% !important;
 }
+#desk-split-sheet.ds-portrait .desk-photo-col {
+  order: -1 !important; /* ဓာတ်ပုံကို အပေါ်ဆုံးသို့ ပို့ရန် */
+}
+
 
 /* Dark Navy & Gold အတွက် စာလုံးအရောင်များ သေချာအောင် ထပ်ဖြည့်ခြင်း */
 #desk-split-sheet.ds-dark-navy-gold * {
