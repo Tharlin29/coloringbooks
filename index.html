@@ -182,6 +182,51 @@
   background: #1e293b !important;
   border-color: #334155 !important;
         }
+        /* စာအုပ်ကတ်ပြားများအတွက် 3D ဖောင်းကြွ style */
+.product-card, .pay-detail-card {
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 12px 24px rgba(0, 0, 0, 0.25),              /* အပြင်ဘက် အောက်ခြေ အရိပ် */
+    inset 0 4px 8px rgba(255, 255, 255, 0.25),    /* အပေါ်ဘက် အလင်းပြန်မှု */
+    inset 0 -6px 10px rgba(0, 0, 0, 0.2);         /* အောက်ဘက် အတွင်းအရိပ် */
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Mouse တင်လိုက်ရင်/ဖုန်းနဲ့ ထိလိုက်ရင် ကြွတက်လာစေရန် */
+.product-card:hover {
+  transform: translateY(-6px);
+  box-shadow:
+    0 18px 32px rgba(0, 0, 0, 0.35),
+    inset 0 4px 8px rgba(255, 255, 255, 0.3),
+    inset 0 -6px 10px rgba(0, 0, 0, 0.2);
+}
+        .btn-buy-now {
+  border-radius: 16px;
+  border: none;
+  box-shadow:
+    0 6px 0 #1e40af,                  /* ခလုတ်ရဲ့ အထူ (အရောင်ရင့်ရင့်) */
+    0 10px 18px rgba(0, 0, 0, 0.28),  /* အောက်ခံ အရိပ် */
+    inset 0 2px 3px rgba(255, 255, 255, 0.35);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+/* ခလုတ်ကို နှိပ်လိုက်တဲ့အချိန် တကယ်ချိုင့်ဝင်သွားစေရန် */
+.btn-buy-now:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 2px 0 #1e40af,
+    0 4px 8px rgba(0, 0, 0, 0.25);
+}
+.product-card img {
+  border-radius: 16px;
+  transition: transform 0.3s ease;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.25);
+}
+
+.product-card:hover img {
+  transform: perspective(600px) rotateX(6deg) rotateY(-6deg) scale(1.03);
+        }
         
     </style>
 </head>
