@@ -4365,11 +4365,12 @@ if (allModalGrid) allModalGrid.innerHTML = userGiftsHtml;
     <i class="fas fa-book-open text-[10px]"></i>
     <span>Preview</span>
   </button>
-  <button type="button" onclick="openGbtkCheckout('${safeTitleAttr}', '${p.price || ''}', ...)" class="w-full ...">
+  <button type="button" onclick="openGbtkCheckout('${safeTitleAttr}', '${p.price || ''}', '${p.downloadUrl || p.pdfUrl || ''}', '${p.mmkNote || ''}')" class="w-full py-2 rounded-xl bg-gradient-to-b from-orange-400 to-orange-600 hover:from-orange-500 hover:to-orange-700 text-white text-[11px] font-extrabold tracking-wide flex items-center justify-center gap-1.5 shadow-[0_4px_0_#c2410c,0_6px_12px_rgba(234,88,12,0.3)] active:translate-y-[3px] active:shadow-[0_1px_0_#c2410c] transition-all">
     <i class="fas fa-shopping-cart text-[11px]"></i>
     <span>BUY NOW</span>
   </button>
 </div>
+
 
                     </div>
                 `;
